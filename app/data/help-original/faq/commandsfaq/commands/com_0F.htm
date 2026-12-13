@@ -1,0 +1,130 @@
+<html>
+
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<meta http-equiv="Content-Language" content="en-gb">
+<meta name="GENERATOR" content="Microsoft FrontPage 4.0">
+<meta name="ProgId" content="FrontPage.Editor.Document">
+<title>Med command 0D</title>
+<style type="text/css"><!-- A {text-decoration:none} A:visited {text-decoration:none} A:hover {color:black}----></STYLE>
+<base target="_self">
+</head>
+
+<body link="#FFFFFF" vlink="#FFFFFF" alink="#800080">
+
+<table border="0" cellpadding="0" cellspacing="1" width="100%">
+<tr>
+<td width="100%" height="20" bgcolor="#3366CC" colspan="10"><b><i><font face="Arial" color="#FFFFFF" size="2">Welcome
+to the MED Command section</font></i></b></td>
+</tr>
+<tr>
+<td width="100%" colspan="10" height="20">
+<hr color="#FFFFFF">
+</td>
+</tr>
+
+<tr>
+<td width="100%" colspan="10" nowrap height="20">
+<hr noshade color="#FFFFFF">
+</td>
+</tr>
+<tr>
+<td width="100%" colspan="10" bgcolor="#6699FF" height="20"><font color="#FFFFFF"><i><b><font face="Arial" size="2">Med
+</font></b></i></font><b><font size="2" face="Arial" color="#FFFFFF"><i>Command
+0F: Miscellaneous</i></font></b></td>
+</tr>
+<tr>
+<td width="100%" colspan="10" bgcolor="#FFFFFF" height="20">
+<hr color="#FFFFFF">
+</td>
+</tr>
+<tr>
+<td width="100%" colspan="10" height="20">
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><span style="FONT-WEIGHT: normal; FONT-FAMILY: Times New Roman"><font color="#ff0000" size="2">All
+instruments</font></span></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px">&nbsp;</p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'"><u><font color="#004080">Explanation</font></u></span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><br>
+The effect of this command depends on the value of command level 1. (Level 2 is
+ignored.)&nbsp;</font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'"><br>
+Jump To Next Playing Sequence Entry (level 1 = 00)</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2">Causes
+an immediate jump to the next entry in the playing sequence (or to the beginning
+of the block, if you are using Play Block). It is equivalent to command 1D0000.&nbsp;
+It is less memory-consuming to make the block shorter, but this command can be
+useful as a temporary measure.</font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'"><br>
+Set Tempo (level 1 = 0B-F0)</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">Changes
+the Primary Tempo. (Levels 01-0A exist for compatibility only.)</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">Delay/Repeat
+Note (level 1 = F1-F5)</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">Delays
+or repeats a note. Ticks/Line should be set to 6 (the usual value) for these
+commands to work accurately.</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">#
+F1 makes a single note play twice in the same line. It is equivalent to 1F0300.</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">#
+F2 delays the start of a note by half a line. It is equivalent to 1F3000.</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">#
+F3 makes a single note play three times in the same line. It is equivalent to
+1F0200.</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">#
+F4 delays the note one-third of a line.</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">#
+F5 delays the note two-thirds of a line.</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'"><br>
+Stop Song/Block (level 1 = FE)</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2">Stops
+playing the song or block.&nbsp; The same effect can be achieved with the Stop
+playing sequence command, although it cannot occur in the middle of a block.</font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span>&nbsp;&nbsp;</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">Stop
+Note (level 1 = FF)</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">Stops
+playing the note. It is equivalent to the special note STP (entered using
+Shift+S).</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'"><br>
+When used with non-MIDI instruments, it is nearly like type 0C with level 1 =
+00. However,</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">0C0000
+sets the note’s volume to zero, while 0FFF00 stops the note completely.</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'"><br>
+Samples and synthsounds: Change Note’s Pitch (level 1 = FD)</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">This
+changes the pitch of the previous note, without actually replaying it.</span></font></p>
+<p class="MsoPlainText" style="MARGIN-TOP: 0px; MARGIN-BOTTOM: 0px; WORD-SPACING: 0px"><font color="#004080" size="2"><span style="FONT-WEIGHT: normal; FONT-FAMILY: 'Times New Roman'">Especially
+useful for samples with an introduction (e.g. an ‘attack’ part) and a main
+part.<br>
+If the note is currently playing its main part, use 0FFD00 to play a new note
+without returning to the sample’s introduction.&nbsp;<br>
+<br>
+It can also eliminate the ‘click’ that is sometimes heard when playing a new
+note.</span></font><br>
+</td>
+</tr>
+<tr>
+<td width="100%" colspan="10" height="20"><font face="Arial" size="2" color="#000080"><b><i>Catzwolf</i></b></font></td>
+</tr>
+<tr>
+<td width="100%" colspan="10" height="20"></td>
+</tr>
+  <tr>
+    
+    <td width="10%" nowrap bgcolor="#6666FF" height="20">
+      <p align="center"><a href="javascript:history.back(1)"><font face="Arial" size="1">Back</font></a></td>
+    <td width="10%" nowrap height="20"></td>
+    <td width="10%" nowrap height="20"></td>
+    <td width="10%" height="20" nowrap></td>
+    <td width="10%" height="20" nowrap></td>
+    <td width="10%" height="20" nowrap></td>
+    <td width="10%" height="20" nowrap></td>
+    <td width="10%" height="20" nowrap></td>
+    <td width="10%" height="20" nowrap></td>
+  </tr>
+</table>
+
+</body>
+
+</html>

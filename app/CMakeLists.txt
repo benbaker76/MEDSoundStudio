@@ -61,11 +61,12 @@ endif()
 
 # MED's help (app/data/help: the CHMs converted to HTML and MED's own
 # pages), beside the program; the Help menu opens it in the browser.
-if(NOT EMSCRIPTEN)
-    add_custom_command(TARGET MED POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${CMAKE_CURRENT_SOURCE_DIR}/data/help"
-                "$<TARGET_FILE_DIR:MED>/help" VERBATIM)
-endif()
+# Copied on every build (not only when MED relinks), so a regenerated help
+# (tools/modernize_help.py) arrives.
+add_custom_target(med_help ALL
+    COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:MED>/help"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/data/help" "$<TARGET_FILE_DIR:MED>/help"
+    COMMENT "MED's help beside the program" VERBATIM)
 
 # The executable's icon, as each system wants it (tools/make_app_icon.py
 # makes them from art/med-icon.svg). The window icon at run time is

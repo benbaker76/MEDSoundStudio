@@ -1,243 +1,139 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<!-- TemplateBeginEditable name="doctitle" -->
-<title>Untitled Document</title>
-<!-- TemplateEndEditable -->
-<!-- TemplateBeginEditable name="head" -->
-<!-- TemplateEndEditable -->
-<style type="text/css"> 
-<!-- 
-body  {
-	font: 100% Verdana, Arial, Helvetica, sans-serif;
-	background: #666666;
-	margin: 0; /* it's good practice to zero the margin and padding of the body element to account for differing browser defaults */
-	padding: 0;
-	text-align: center; /* this centers the container in IE 5* browsers. The text is then set to the left aligned default in the #container selector */
-	color: #000000;
-}
-.twoColLiqLtHdr #container { 
-	width:90%;  /* this will create a container 80% of the browser width */
-	background: #FFFFFF;
-	margin: 0 auto; /* the auto margins (in conjunction with a width) center the page */
-	border: 1px solid #000000;
-	text-align: left; /* this overrides the text-align: center on the body element. */
-} 
-.twoColLiqLtHdr #header { 
-	background: #086bff; 
-	padding: 0 10px;  /* this padding matches the left alignment of the elements in the divs that appear beneath it. If an image is used in the #header instead of text, you may want to remove the padding. */
-} 
-.twoColLiqLtHdr #header h1 {
-	margin: 0; /* zeroing the margin of the last element in the #header div will avoid margin collapse - an unexplainable space between divs. If the div has a border around it, this is not necessary as that also avoids the margin collapse */
-	padding: 10px 0; /* using padding instead of margin will allow you to keep the element away from the edges of the div */
-}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Untitled Document · MED SoundStudio Help</title>
+<link rel="icon" href="../../assets/med-icon.svg">
+<link rel="stylesheet" href="../../assets/help.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html"><img src="../../assets/med-icon.svg" alt=""><span>MED SoundStudio</span><small>Help</small></a>
+  <nav class="books"><a href="../../main/index.html">MED Main Help</a><a href="../../highlife/HighLifeHelp.html">HighLife Sampler</a><a href="../../highlife-instruments/highlifeins.html">HighLife Instruments</a><a href="../../vsti-host/VSTiHost.html">VSTi Host</a><a href="../../vst-effects/vstefx.html">VST Effects</a><a href="../../faq/getstarted.htm" class="on">FAQ &amp; General Info</a><a href="../../htm/shortcuts.htm">Shortcut Keys</a></nav>
+</header>
+<div class="layout">
+  <aside class="sidebar"><div class="onpage"><h4>On this page</h4><a class="l1" href="#s0"></a><a class="l1" href="#s1">Med Soundstudio VSTi Instructions</a><a class="l3" href="#s2">How To Use A VSTi In Med Soundstudio By Pat Kammerer</a><a class="l3" href="#s3">Next</a><a class="l3" href="#s4">Step 1:</a><a class="l3" href="#s5">Creating A VST Instrument</a><a class="l3" href="#s6">Next Step</a><a class="l3" href="#s7">Step 2:</a><a class="l3" href="#s8">Instrument Properties</a><a class="l3" href="#s9">Next Step</a><a class="l3" href="#s10"></a><a class="l3" href="#s11">Step 3 :</a><a class="l3" href="#s12">Selecting VSTi For This Instrument</a><a class="l3" href="#s13">Next Step</a><a class="l3" href="#s14">Step 4 :</a><a class="l3" href="#s15">Choosing A VSTi</a><a class="l3" href="#s16">Next Step</a><a class="l3" href="#s17"></a><a class="l3" href="#s18">Step 5 :Auditioning Your VSTi</a><a class="l3" href="#s19">Next Step</a><a class="l3" href="#s20"></a><a class="l3" href="#s21"></a><a class="l3" href="#s22">Step 6 :Moving On</a><a class="l3" href="#s23">Next Step</a><a class="l3" href="#s24">Step 7 :</a><a class="l3" href="#s25">Quick Tip</a><a class="l3" href="#s26">Next Step</a><a class="l3" href="#s27"></a><a class="l3" href="#s28">Step 8 :Editing Your VSTi</a><a class="l3" href="#s29"></a><a class="l3" href="#s30">Step 9 :Change Your VSTi Patch</a><a class="l3" href="#s31">Next Step</a><a class="l3" href="#s32"></a><a class="l3" href="#s33">Step 10 :Changing The Patch Manually And Saving The Preset</a><a class="l3" href="#s34">Next Step</a><a class="l3" href="#s35">Step 10 :Creating An Effect Group For The VSTi</a><a class="l3" href="#s36">Next Step</a><a class="l3" href="#s37">Step 11 :Assigning The VSTi To An Effect Group</a><a class="l3" href="#s38">Select Here</a><a class="l3" href="#s39">Back To Top</a></div></aside>
+  <main class="content">
+    <article>
+<div>
+<div>
+<h1 id="s0"><img alt="" height="90" loading="lazy" src="bluehead-w.gif" width="600"/></h1>
+<h1 id="s1">Med Soundstudio VSTi Instructions
 
-/* Tips for sidebar1:
-1. since we are working in percentages, it's best not to use padding on the sidebar. It will be added to the width for standards compliant browsers creating an unknown actual width. 
-2. Space between the side of the div and the elements within it can be created by placing a left and right margin on those elements as seen in the ".twoColLiqLtHdr #sidebar1 p" rule.
-3. Since Explorer calculates widths after the parent element is rendered, you may occasionally run into unexplained bugs with percentage-based columns. If you need more predictable results, you may choose to change to pixel sized columns.
-*/
-.twoColLiqLtHdr #sidebar1 {
-	float: left; 
-	width: 24%; /* since this element is floated, a width must be given */
-	background: #EBEBEB; /* the background color will be displayed for the length of the content in the column, but no further */
-	padding: 15px 0; /* top and bottom padding create visual space within this div  */
-}
-.twoColLiqLtHdr #sidebar1 h3, .twoColLiqLtHdr #sidebar1 p {
-	margin-left: 10px; /* the left and right margin should be given to every element that will be placed in the side columns */
-	margin-right: 10px;
-}
+</h1>
+</div>
 
-/* Tips for mainContent:
-1. the space between the mainContent and sidebar1 is created with the left margin on the mainContent div.  No matter how much content the sidebar1 div contains, the column space will remain. You can remove this left margin if you want the #mainContent div's text to fill the #sidebar1 space when the content in #sidebar1 ends.
-2. to avoid float drop at a supported minimum 800 x 600 resolution, elements within the mainContent div should be 430px or smaller (this includes images).
-3. in the Internet Explorer Conditional Comment below, the zoom property is used to give the mainContent "hasLayout." This avoids several IE-specific bugs.
-*/
-.twoColLiqLtHdr #mainContent { 
-	margin: 0 20px 0 0%; /* the right margin can be given in percentages or pixels. It creates the space down the right side of the page. */
-} 
-.twoColLiqLtHdr #footer { 
-	padding: 0 10px; /* this padding matches the left alignment of the elements in the divs that appear above it. */
-	background:#DDDDDD;
-} 
-.twoColLiqLtHdr #footer p {
-	margin: 0; /* zeroing the margins of the first element in the footer will avoid the possibility of margin collapse - a space between divs */
-	padding: 10px 0; /* padding on this element will create space, just as the the margin would have, without the margin collapse issue */
-}
 
-/* Miscellaneous classes for reuse */
-.fltrt { /* this class can be used to float an element right in your page. The floated element must precede the element it should be next to on the page. */
-	float: right;
-	margin-left: 8px;
-}
-.fltlft { /* this class can be used to float an element left in your page */
-	float: left;
-	margin-right: 8px;
-}
-.clearfloat { /* this class should be placed on a div or break element and should be the final element before the close of a container that should fully contain a float */
-	clear:both;
-    height:0;
-    font-size: 1px;
-    line-height: 0px;
-}
-.style1 {font-weight: bold}
---> 
-</style><!--[if IE]>
-<style type="text/css"> 
-/* place css fixes for all versions of IE in this conditional comment */
-.twoColLiqLtHdr #sidebar1 { padding-top: 30px; }
-.twoColLiqLtHdr #mainContent { zoom: 1; padding-top: 15px; }
-/* the above proprietary zoom property gives IE the hasLayout it needs to avoid several bugs */
-</style>
-<![endif]--></head>
+<div>
+<a name="start"></a>
+<h3 id="s2">How To Use A VSTi In Med Soundstudio By Pat Kammerer</h3>
 
-<body class="twoColLiqLtHdr">
+<p>Another useful addition to Med Soundstudio, included in version 2,<br/> is the ability to host "VSTi", or virtual instruments.<br/> Using your favorite VSTi as an instrument in Med is very simple.</p>
+<a href="#create"><h3 id="s3">Next</h3></a> 
+<p><img alt="" height="99%" loading="lazy" src="0.png" width="100%"/></p>
 
-<div id="container"> 
-  <div id="header">
-    <h1 align="center"><img src="bluehead-w.gif" width="600" height="90"></h1>
-    <h1 align="center"><span class="style1 style2">Med Soundstudio VSTi Instructions</span>
-      <!-- end #header -->
-    </h1>
-  </div>
-  <div align="centre"></div>
-  <div align="centre"></div>
-  <div id="mainContent">
-    <a name="start"></a>
-    <h3 align="center">How To Use A VSTi In Med Soundstudio By Pat Kammerer</h3>
-    <p align="center">&nbsp;</p>
-    <p align="center">Another useful addition to Med Soundstudio, included in version 2,<br> is the ability to host "VSTi", or virtual instruments.<br> Using your favorite VSTi as an instrument in Med is very simple.</p>
-    <a href="#create"><h3 align="center">Next</a> </h3>
-    <p align="center"><img src="0.png" width="100%" height="99%"></p>
-    <p align="center">&nbsp;</p>
-    <p align="center">&nbsp;</p>
-    <a name="create">
-    <h3 align="center">Step 1: </h3>
-    <h3 align="center">Creating  A VST Instrument</h3>
-    <p align="center"> In the main Window, Click on  &quot;instrument properties&quot;<br> 
+
+<a name="create">
+<h3 id="s4">Step 1: </h3>
+<h3 id="s5">Creating  A VST Instrument</h3>
+<p> In the main Window, Click on  "instrument properties"<br/> 
 (highlighted in blue below)</p>
-    <a href="#insprop"><h3 align="center">Next Step</a></h3>
-    <p align="center"><img src="1.png" width="100%" height="99%"></p>
-    <p align="center">&nbsp;</p>
-    <p align="center">&nbsp;</p>
-    <a name="insprop"></a>
-    <h3 align="center">Step 2:</h3>
-    <h3 align="center">Instrument Properties </h3>
-    <p align="center">You should now see the Instrument Properties window open, as displayed below. Choose an instrument number that you intend to be a VST instrument using the scrollbar titled "Instrument Number", which is highlighted in blue.</p>
-    <a href="#opened"><h3 align="center">Next Step</a></h3>
-    <p align="center">&nbsp;</p>
-    <p align="center"><img src="2.png" width="100%" height="118%"></p>
-    <h3 align="center">&nbsp;</h3>
-    <a name="opened">
-    <h3 align="center">Step 3 : </h3>
-    <h3 align="center">Selecting VSTi For This Instrument</h3>
-    <p align="center">Now you want to make this instrument into a VST instrument. This is done by clicking the in the circle labeled "VSTi" under "Instrument Type". (Highlighted in blue) You are almost ready to try your instrument, go ahead to the next step.</p>
-     <a href="#ed"><h3 align="center">Next Step</a></h3>
-    <p align="center"><img src="3.png" width="100%" height="118%"></p>
-    <p align="center">&nbsp;</p>
-    <p align="center">&nbsp;</p>
-    <a name="ed">
-    <h3 align="center">Step 4 : </h3>
-    <h3 align="center">Choosing A VSTi</h3>
-    <p align="center">Notice that when you selected VSTi as the "Instrument Type", the<br> lower section of this window called "VSTi Properties" became accessible.<br> <a href="#up1">
-(Select Here to see it)</a><br><a name="up1"> Click the "Plugin" button to display the list of VSTi's installed on your system.<br>  Choose one of them, and go on to the next step.</p>
-    <a href="#set"><h3 align="center">Next Step</a></h3>
-    <p align="center"><img src="4.png" width="100%" height="125%"></p>
-    <p align="left">&nbsp;</p>
-    <h3 align="center">&nbsp;</h3>
-    <a name="set">
-    <h3 align="center">Step 5 :Auditioning Your VSTi</h3>
-    
-    <p align="center">Now you should click in the main tracker window of Med (click the area highlighted in blue to the left). Pressing keys on your keyboard should cause the VSTi to sound, just as if you had loaded a sample as an instrument. You can now press the "edit" button (highlighted in red), and enter notes in the track for later playback.</p>
-    <a href="#vstiins"><h3 align="center">Next Step</a></h3>
-    <p align="center"><img src="5.png" width="100%" height="125%"></p>
-    <h3 align="center">&nbsp;</h3>
-    <h3 align="center">&nbsp;</h3>
-    <a name="vstiins">
-    <h3 align="center">Step 6 :Moving On</h3>
-   
-    <p align="center">At this point, you may want to name your instrument and track, then save your song. Click in the box above your track (highlighted in red to the left) and type a name for this track. Then click in the box labelled "Name" (highlighted in blue)  and type a name for your VSTi instrument. Now choose "Save" or "Save As" under the "File" menu, and choose a suitable place to save you mod. Now we can get more creative with the VSTi without losing any of the work we have done.</p>
-    <a href="#freeze"><h3 align="center">Next Step</a></h3>
-    <p align="center"><img src="6.png" width="100%" height="126%"></p>
-    <p align="left">&nbsp;</p>
-    <p align="left">&nbsp;</p>
-    <a name="freeze">
-    <h3 align="center">Step 7 :</h3>
-    <h3 align="center">Quick Tip</h3>
-    <p align="center">For the next few steps, it is beneficial to have placed some notes on the track. This will allow you to hear the changes you make to the VSTi in real time. Start the block looping by pressing &quot;Play Block&quot; (highlighted in blue in the image). You should hear the same sound as in step 5 playing the notes on your track. If not, make sure you followed the last few steps, otherwise, let's move on.</p>
-    <a href="#trigger"><h3 align="center">Next Step</a></h3>
-    <p align="center"><img src="7.png" width="100%" height="126%"></p>
-    <p align="left">&nbsp;</p>
-    <h3 align="center">&nbsp;</h3>
-    <a name="trigger">
-    <h3 align="center">Step 8 :Editing Your VSTi</h3>
-    
-    <p align="center">Now that you have saved your work, you can experiment with changing the sound of your instrument. In the &quot;Instrument Properties&quot; window, click the &quot;Edit&quot; button (highlighted in blue in the image). This will bring up the GUI, or Graphical User Interface, of your VST synthesizer. <br>When you have done this, go to the 
-    <a href="#next">Next Step</a></h3>
-    <p align="center"><img src="8.png" width="100%" height="128%"></p>
-    <p align="left">&nbsp;</p>
-    <h3 align="center">&nbsp;</h3>
-    <a name="next">
-    <h3 align="center">Step 9 :Change Your VSTi Patch</h3>
-   
-    <p align="center">Now you have your VSTi in view. You can change the sound of it's output in two ways. Clicking the drop down entitled &quot;Presets&quot; (highlighted in dark blue) will give you a list of stored presets, or &quot;patches&quot; to choose from. The GUI of your chosen VSTi (in this case superwave p8 "highlighted in red" in the image) allows you to change many aspects of the preset that is selected. First choose a preset from the &quot;presets&quot; drop down. If you did not place notes and start you block looping earlier, return to the tracker window and press your keyboard to hear the new sound.</p>
-    <a href="#steps"><h3 align="center">Next Step</a></h3>
-    <p align="center"><img src="9.png" width="100%" height="99%"></p>
-    <h3 align="center">&nbsp;</h3>
-    <p align="center">&nbsp;</p>
-    <a name="steps">
-    <h3 align="center">Step 10 :Changing The Patch Manually And Saving The Preset</h3>
-    
-    <p align="center">Once you have found a preset that you like, you can return to the VSTi GUI and edit the patch. Depending on the VSTi you use, you will see many virtual knobs, buttons, and sliders. Change some of them by clicking and dragging with your mouse. You should hear the changes you make. When you arrive at a sound you want to keep,  press the VSTi GUI's &quot;Save As&quot; button.  Give your preset a name, and press &quot;Okay&quot;. You can now use this saved preset in your other projects!</p>
-    <a href="#remains"><h3 align="center">Next Step</a></h3>
-    <p align="center"><img src="10.png" width="100%" height="99%"></p>
-    <p align="left">&nbsp;</p>
-    <a name="steps">
-    <h3 align="center">Step 10 :Creating An Effect Group For The VSTi</h3>
-    
-    <p align="center">The last thing which your VSTi needs is somewhere for the output to be routed. Med uses effect groups for this and other purposes. To view and edit your effect groups; Click &quot;Effects&quot; under the &quot;Song&quot; menu. You will see an Effects window. To add an effect group press the &quot;Append&quot; button. (Highlighted in blue) Give your group a name, by filling in the &quot;Name&quot; box, (highlighted in red) and press &quot;Okay&quot;. One more step will have your VSTi setup to use this effects group.</p>
-    <a href="#remains"><h3 align="center">Next Step</a></h3>
-    <p align="center"><img src="11.png" width="100%" height="127%"></p>
-    <p align="left">&nbsp;</p>
-    <a name="remains">
-    <h3 align="center">Step 11 :Assigning The VSTi To An Effect Group</h3>
-    
-    <p align="center">Now you just need to tell the VSTi which effect group to use. </p>
-    <a href="#down1"><h3 align="center">Select Here</a></h3>
+<a href="#insprop"><h3 id="s6">Next Step</h3></a>
+<p><img alt="" height="99%" loading="lazy" src="1.png" width="100%"/></p>
 
-    <p align="center"><img src="12.png" width="100%" height="127%"></p>
+
+<a name="insprop"></a>
+<h3 id="s7">Step 2:</h3>
+<h3 id="s8">Instrument Properties </h3>
+<p>You should now see the Instrument Properties window open, as displayed below. Choose an instrument number that you intend to be a VST instrument using the scrollbar titled "Instrument Number", which is highlighted in blue.</p>
+<a href="#opened"><h3 id="s9">Next Step</h3></a>
+
+<p><img alt="" height="118%" loading="lazy" src="2.png" width="100%"/></p>
+<h3 id="s10"> </h3>
+<a name="opened">
+<h3 id="s11">Step 3 : </h3>
+<h3 id="s12">Selecting VSTi For This Instrument</h3>
+<p>Now you want to make this instrument into a VST instrument. This is done by clicking the in the circle labeled "VSTi" under "Instrument Type". (Highlighted in blue) You are almost ready to try your instrument, go ahead to the next step.</p>
+<a href="#ed"><h3 id="s13">Next Step</h3></a>
+<p><img alt="" height="118%" loading="lazy" src="3.png" width="100%"/></p>
+
+
+<a name="ed">
+<h3 id="s14">Step 4 : </h3>
+<h3 id="s15">Choosing A VSTi</h3>
+<p>Notice that when you selected VSTi as the "Instrument Type", the<br/> lower section of this window called "VSTi Properties" became accessible.<br/> <a href="#up1">
+(Select Here to see it)</a><br/><a name="up1"> Click the "Plugin" button to display the list of VSTi's installed on your system.<br/>  Choose one of them, and go on to the next step.</a></p>
+<a href="#set"><h3 id="s16">Next Step</h3></a>
+<p><img alt="" height="125%" loading="lazy" src="4.png" width="100%"/></p>
+
+<h3 id="s17"> </h3>
+<a name="set">
+<h3 id="s18">Step 5 :Auditioning Your VSTi</h3>
+<p>Now you should click in the main tracker window of Med (click the area highlighted in blue to the left). Pressing keys on your keyboard should cause the VSTi to sound, just as if you had loaded a sample as an instrument. You can now press the "edit" button (highlighted in red), and enter notes in the track for later playback.</p>
+<a href="#vstiins"><h3 id="s19">Next Step</h3></a>
+<p><img alt="" height="125%" loading="lazy" src="5.png" width="100%"/></p>
+<h3 id="s20"> </h3>
+<h3 id="s21"> </h3>
+<a name="vstiins">
+<h3 id="s22">Step 6 :Moving On</h3>
+<p>At this point, you may want to name your instrument and track, then save your song. Click in the box above your track (highlighted in red to the left) and type a name for this track. Then click in the box labelled "Name" (highlighted in blue)  and type a name for your VSTi instrument. Now choose "Save" or "Save As" under the "File" menu, and choose a suitable place to save you mod. Now we can get more creative with the VSTi without losing any of the work we have done.</p>
+<a href="#freeze"><h3 id="s23">Next Step</h3></a>
+<p><img alt="" height="126%" loading="lazy" src="6.png" width="100%"/></p>
+
+
+<a name="freeze">
+<h3 id="s24">Step 7 :</h3>
+<h3 id="s25">Quick Tip</h3>
+<p>For the next few steps, it is beneficial to have placed some notes on the track. This will allow you to hear the changes you make to the VSTi in real time. Start the block looping by pressing "Play Block" (highlighted in blue in the image). You should hear the same sound as in step 5 playing the notes on your track. If not, make sure you followed the last few steps, otherwise, let's move on.</p>
+<a href="#trigger"><h3 id="s26">Next Step</h3></a>
+<p><img alt="" height="126%" loading="lazy" src="7.png" width="100%"/></p>
+
+<h3 id="s27"> </h3>
+<a name="trigger">
+<h3 id="s28">Step 8 :Editing Your VSTi</h3>
+<p>Now that you have saved your work, you can experiment with changing the sound of your instrument. In the "Instrument Properties" window, click the "Edit" button (highlighted in blue in the image). This will bring up the GUI, or Graphical User Interface, of your VST synthesizer. <br/>When you have done this, go to the 
+    <a href="#next">Next Step</a>
+<p><img alt="" height="128%" loading="lazy" src="8.png" width="100%"/></p>
+
+<h3 id="s29"> </h3>
+<a name="next">
+<h3 id="s30">Step 9 :Change Your VSTi Patch</h3>
+<p>Now you have your VSTi in view. You can change the sound of it's output in two ways. Clicking the drop down entitled "Presets" (highlighted in dark blue) will give you a list of stored presets, or "patches" to choose from. The GUI of your chosen VSTi (in this case superwave p8 "highlighted in red" in the image) allows you to change many aspects of the preset that is selected. First choose a preset from the "presets" drop down. If you did not place notes and start you block looping earlier, return to the tracker window and press your keyboard to hear the new sound.</p>
+<a href="#steps"><h3 id="s31">Next Step</h3></a>
+<p><img alt="" height="99%" loading="lazy" src="9.png" width="100%"/></p>
+<h3 id="s32"> </h3>
+
+<a name="steps">
+<h3 id="s33">Step 10 :Changing The Patch Manually And Saving The Preset</h3>
+<p>Once you have found a preset that you like, you can return to the VSTi GUI and edit the patch. Depending on the VSTi you use, you will see many virtual knobs, buttons, and sliders. Change some of them by clicking and dragging with your mouse. You should hear the changes you make. When you arrive at a sound you want to keep,  press the VSTi GUI's "Save As" button.  Give your preset a name, and press "Okay". You can now use this saved preset in your other projects!</p>
+<a href="#remains"><h3 id="s34">Next Step</h3></a>
+<p><img alt="" height="99%" loading="lazy" src="10.png" width="100%"/></p>
+
+<a name="steps">
+<h3 id="s35">Step 10 :Creating An Effect Group For The VSTi</h3>
+<p>The last thing which your VSTi needs is somewhere for the output to be routed. Med uses effect groups for this and other purposes. To view and edit your effect groups; Click "Effects" under the "Song" menu. You will see an Effects window. To add an effect group press the "Append" button. (Highlighted in blue) Give your group a name, by filling in the "Name" box, (highlighted in red) and press "Okay". One more step will have your VSTi setup to use this effects group.</p>
+<a href="#remains"><h3 id="s36">Next Step</h3></a>
+<p><img alt="" height="127%" loading="lazy" src="11.png" width="100%"/></p>
+
+<a name="remains">
+<h3 id="s37">Step 11 :Assigning The VSTi To An Effect Group</h3>
+<p>Now you just need to tell the VSTi which effect group to use. </p>
+<a href="#down1"><h3 id="s38">Select Here</h3></a>
+<p><img alt="" height="127%" loading="lazy" src="12.png" width="100%"/></p>
 <a name="down1">
-At the bottom of VSTi Properties you will see a button called "Out Group".<br> Press this, and you will see a list of the effects groups in your mod. (See blue highlight) Choose the one you created in the last step, then press "Okay". Your VSTi is now configured and can be used in your song. As your work progresses, you can even add built in or VST effects to this effect group.<br>Yes, there is a steep learning curve, but stick with it and eventually you will be having fun and who knows, you may become a computer games musician. 
-<a href="#start"><h3 align="center">Back To Top</a><br></h3>
+At the bottom of VSTi Properties you will see a button called "Out Group".<br/> Press this, and you will see a list of the effects groups in your mod. (See blue highlight) Choose the one you created in the last step, then press "Okay". Your VSTi is now configured and can be used in your song. As your work progresses, you can even add built in or VST effects to this effect group.<br/>Yes, there is a steep learning curve, but stick with it and eventually you will be having fun and who knows, you may become a computer games musician. 
+<a href="#start"><h3 id="s39">Back To Top</h3></a><br/>
+<div>Have a printer?, why not print out these instructions?
 
-<center>Have a printer?, why not print out these instructions?
+    
+</div></a></a></a></a></a></p></a></a></a></a></a></a></a></div>
 
-    <p align="left">&nbsp;</p>
-  </div>
-<div id="footer"></div>
-<!-- end #container --></div>
-<script language="JavaScript">
-
-				   	   <!--
-				   	   function mouseDown(e) {
- 				   	   if (parseInt(navigator.appVersion)>3) {
- 				   	   var clickType=1;
- 				   	   if (navigator.appName=="Netscape") clickType=e.which;
-  				   	   else clickType=event.button;
-  				   	   if (clickType!=1) {
-				   	   alert("Copyright (c) RBF Software\n \nAll HTML code and images contained within are the intellectual property of RBF Software.  Please do not  copy them. ");
-				   	   }
- 				   	   }
- 				   	   return true;
-				   	   }
-				   	   if (parseInt(navigator.appVersion)>3) {
- 				   	   document.onmousedown = mouseDown;
- 				   	   if (navigator.appName=="Netscape") 
- 				   	   document.captureEvents(Event.MOUSEDOWN);
-				   	   }
-				   	   //-->
-
-				   	   </script>
+</div>
+    </article>
+    
+  </main>
+</div>
+<script src="../../assets/help.js"></script>
 </body>
 </html>

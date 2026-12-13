@@ -1,0 +1,230 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<!-- TemplateBeginEditable name="doctitle" -->
+<title>Untitled Document</title>
+<!-- TemplateEndEditable -->
+<!-- TemplateBeginEditable name="head" -->
+<!-- TemplateEndEditable -->
+<style type="text/css"> 
+<!-- 
+body  {
+	font: 100% Verdana, Arial, Helvetica, sans-serif;
+	background: #666666;
+	margin: 0; /* it's good practice to zero the margin and padding of the body element to account for differing browser defaults */
+	padding: 0;
+	text-align: center; /* this centers the container in IE 5* browsers. The text is then set to the left aligned default in the #container selector */
+	color: #000000;
+}
+.twoColLiqLtHdr #container { 
+	width:90%;  /* this will create a container 80% of the browser width */
+	background: #FFFFFF;
+	margin: 0 auto; /* the auto margins (in conjunction with a width) center the page */
+	border: 1px solid #000000;
+	text-align: left; /* this overrides the text-align: center on the body element. */
+} 
+.twoColLiqLtHdr #header { 
+	background: #086bff; 
+	padding: 0 10px;  /* this padding matches the left alignment of the elements in the divs that appear beneath it. If an image is used in the #header instead of text, you may want to remove the padding. */
+} 
+.twoColLiqLtHdr #header h1 {
+	margin: 0; /* zeroing the margin of the last element in the #header div will avoid margin collapse - an unexplainable space between divs. If the div has a border around it, this is not necessary as that also avoids the margin collapse */
+	padding: 10px 0; /* using padding instead of margin will allow you to keep the element away from the edges of the div */
+}
+
+/* Tips for sidebar1:
+1. since we are working in percentages, it's best not to use padding on the sidebar. It will be added to the width for standards compliant browsers creating an unknown actual width. 
+2. Space between the side of the div and the elements within it can be created by placing a left and right margin on those elements as seen in the ".twoColLiqLtHdr #sidebar1 p" rule.
+3. Since Explorer calculates widths after the parent element is rendered, you may occasionally run into unexplained bugs with percentage-based columns. If you need more predictable results, you may choose to change to pixel sized columns.
+*/
+.twoColLiqLtHdr #sidebar1 {
+	float: left; 
+	width: 24%; /* since this element is floated, a width must be given */
+	background: #EBEBEB; /* the background color will be displayed for the length of the content in the column, but no further */
+	padding: 15px 0; /* top and bottom padding create visual space within this div  */
+}
+.twoColLiqLtHdr #sidebar1 h3, .twoColLiqLtHdr #sidebar1 p {
+	margin-left: 10px; /* the left and right margin should be given to every element that will be placed in the side columns */
+	margin-right: 10px;
+}
+
+/* Tips for mainContent:
+1. the space between the mainContent and sidebar1 is created with the left margin on the mainContent div.  No matter how much content the sidebar1 div contains, the column space will remain. You can remove this left margin if you want the #mainContent div's text to fill the #sidebar1 space when the content in #sidebar1 ends.
+2. to avoid float drop at a supported minimum 800 x 600 resolution, elements within the mainContent div should be 430px or smaller (this includes images).
+3. in the Internet Explorer Conditional Comment below, the zoom property is used to give the mainContent "hasLayout." This avoids several IE-specific bugs.
+*/
+.twoColLiqLtHdr #mainContent { 
+	margin: 0 20px 0 0%; /* the right margin can be given in percentages or pixels. It creates the space down the right side of the page. */
+} 
+.twoColLiqLtHdr #footer { 
+	padding: 0 10px; /* this padding matches the left alignment of the elements in the divs that appear above it. */
+	background:#DDDDDD;
+} 
+.twoColLiqLtHdr #footer p {
+	margin: 0; /* zeroing the margins of the first element in the footer will avoid the possibility of margin collapse - a space between divs */
+	padding: 10px 0; /* padding on this element will create space, just as the the margin would have, without the margin collapse issue */
+}
+
+/* Miscellaneous classes for reuse */
+.fltrt { /* this class can be used to float an element right in your page. The floated element must precede the element it should be next to on the page. */
+	float: right;
+	margin-left: 8px;
+}
+.fltlft { /* this class can be used to float an element left in your page */
+	float: left;
+	margin-right: 8px;
+}
+.clearfloat { /* this class should be placed on a div or break element and should be the final element before the close of a container that should fully contain a float */
+	clear:both;
+    height:0;
+    font-size: 1px;
+    line-height: 0px;
+}
+.style1 {font-weight: bold}
+--> 
+</style><!--[if IE]>
+<style type="text/css"> 
+/* place css fixes for all versions of IE in this conditional comment */
+.twoColLiqLtHdr #sidebar1 { padding-top: 30px; }
+.twoColLiqLtHdr #mainContent { zoom: 1; padding-top: 15px; }
+/* the above proprietary zoom property gives IE the hasLayout it needs to avoid several bugs */
+</style>
+<![endif]--></head>
+
+<body class="twoColLiqLtHdr">
+
+<div id="container"> 
+  <div id="header">
+    <h1 align="center"><img src="bluehead-w.gif" width="600" height="90"></h1>
+    <h1 align="center"><span class="style1 style2">Med Soundstudio Highlife Instructions</span>
+      <!-- end #header -->
+    </h1>
+  </div>
+  <div align="centre"></div>
+  <div align="centre"></div>
+  <div id="mainContent">
+    <a name="start"></a>
+    <h3 align="center">Highlife : </h3>
+    <h3 align="center">A guide to creating sampled instruments by Patrick Dunn</h3>
+    <p align="center">&nbsp;</p>
+    <p align="center">The new release of Med Soundstudio has undergone some major changes,one of these being the inclusion of the &quot;Highlife&quot; sampling engine.While this is an extremely powerful inclusion it also requires a bit of explanation.</p>
+    <a href="#create"><h3 align="center">Next Step</a> </h3>
+    <p align="center"><img src="title.png" width="674" height="390"></p>
+    <p align="center">&nbsp;</p>
+    <p align="center">&nbsp;</p>
+    <a name="create">
+    <h3 align="center">Step 1: </h3>
+    <h3 align="center">Creating a Highlife instrument</h3>
+    <p align="center">Open Med so that you have a screen similar to the picture on below.Select a slot for the instrument then  once you have done this click on  &quot;instrument properties&quot;.</p>
+    <p align="center">(both circled in picture)</p>
+    <a href="#insprop"><h3 align="center">Next Step</a></h3>
+    <p align="center"><img src="1.png" width="674" height="390"></p>
+    <p align="center">&nbsp;</p>
+    <p align="center">&nbsp;</p>
+    <a name="insprop"></a>
+    <h3 align="center">Step 2:</h3>
+    <h3 align="center">Instrument Properties </h3>
+    <p align="center">If all went to plan in step one you should be presented with a screen similar to that below.All you need to do here is select &quot;Highlife&quot; (circled in the picture) then click &quot;OK&quot;</p>
+    <a href="#opened"><h3 align="center">Next Step</a></h3>
+    <p align="center"><img src="2.png" width="453" height="470"></p>
+    <p align="center">&nbsp;</p>
+    <h3 align="center">&nbsp;</h3>
+    <a name="opened">
+    <h3 align="center">Step 3 : </h3>
+    <h3 align="center">Opening the Highlife editor</h3>
+    <p align="center">This step is simple enough. Click on the Highlife icon (circled)</p>
+     <a href="#ed"><h3 align="center">Next Step</a></h3>
+    <p align="center"><img src="3.png" width="674" height="390"></p>
+    <p align="center">&nbsp;</p>
+    <p align="center">&nbsp;</p>
+    <a name="ed">
+    <h3 align="center">Step 4 : </h3>
+    <h3 align="center">The Highlife editor</h3>
+    <p align="center">You should now have in front of you the Highlife editor as in the picture below</p>
+    <a href="#set"><h3 align="center">Next Step</a></h3>
+    <p align="left"><img src="4.png" width="776" height="422"></p>
+    <p align="left">&nbsp;</p>
+    <h3 align="center">&nbsp;</h3>
+    <a name="set">
+    <h3 align="center">Step 5 :</h3>
+    <h3 align="center">Setting up Highlife</h3>
+    <p align="center">While Highlife can be used in the same way any other sampler can, this tutorial will  focus on making a multi sample instrument using a Vst as the source.To do this first click on &quot;midi&quot; so that it is highlighted </p>
+    <a href="#vstiins"><h3 align="center">Next Step</a></h3>
+    <p align="center"><img src="5.png" width="774" height="420"></p>
+    <h3 align="center">&nbsp;</h3>
+    <h3 align="center">&nbsp;</h3>
+    <a name="vstiins">
+    <h3 align="center">Step 6 :</h3>
+    <h3 align="center">Choosing a Vst instrument</h3>
+    <p align="center">The next step is to chose a Vst instrument as the source for sampling.Click on the &quot;VST&quot; button and you should have a drop down list of all the Vst's available.For the sake of this demonstration I chose &quot;superwavep8&quot;</p>
+    <a href="#freeze"><h3 align="center">Next Step</a></h3>
+    <p align="center"><img src="6.png" width="776" height="406"></p>
+    <p align="left">&nbsp;</p>
+    <p align="left">&nbsp;</p>
+    <a name="freeze">
+    <h3 align="center">Step 7 :</h3>
+    <h3 align="center">The start of the big freeze!</h3>
+    <p align="center">If all has gone to plan then you should see a picture similar to that below. If so then Click OK. Now press a key on your keyboard and you &quot;should&quot; hear the vst.</p>
+    <a href="#trigger"><h3 align="center">Next Step</a></h3>
+    <p align="left"><img src="7.png" width="775" height="410"></p>
+    <p align="left">&nbsp;</p>
+    <h3 align="center">&nbsp;</h3>
+    <a name="trigger">
+    <h3 align="center">Step 8 :</h3>
+    <h3 align="center">Please Note before going any further !</h3>
+    <p align="center">The ability to trigger the Vst from the keyboard is not to be confused with Vst support.this is simply so that you can make alterations to the Vst before its sampled</p>
+    <a href="#next"><h3 align="center">Next Step</a></h3>
+    <p align="center"><img src="8.png" width="774" height="420"></p>
+    <p align="left">&nbsp;</p>
+    <h3 align="center">&nbsp;</h3>
+    <a name="next">
+    <h3 align="center">Step 9 :</h3>
+    <h3 align="center">Freezing a Vst instrument</h3>
+    <p align="center">The next step is to actually create the sampled instrument.Once you have made any changes you need to the Vst source (if you click the GUI button it brings up the Vst you selected earlier so you can do this) you then need to click the &quot;Freeze&quot; button</p>
+    <a href="#steps"><h3 align="center">Next Step</a></h3>
+    <p align="center"><img src="9.png" width="776" height="420"></p>
+    <h3 align="center">&nbsp;</h3>
+    <p align="center">&nbsp;</p>
+    <a name="steps">
+    <h3 align="center">Step 10 :</h3>
+    <h3 align="center">The last couple of steps.</h3>
+    <p align="center">Once the freeze button has been pressed you should see the following.Click OK and Highlife will create a multi sampled multi octave instrument based on the Vst chosen previously.</p>
+    <a href="#remains"><h3 align="center">Next Step</a></h3>
+    <p align="center"><img src="10.png" width="775" height="427"></p>
+    <p align="left">&nbsp;</p>
+    <a name="remains">
+    <h3 align="center">Step 11 :</h3>
+    <h3 align="center">The End !</h3>
+    <p align="center">All that remains is to click yes when the &quot;unload VST&quot; box appears.This wipes the Vst from the memory and leaves the sampled instrument.Now either explore the other settings available or close the Highlife editor and use your new instrument in Med's sequencer</p>
+    <a href="#create"><h3 align="center">Back To Top</a></h3><p align="center"></p>
+    <p align="center"><img src="11.png" width="774" height="420"></p>
+
+    <p align="left">&nbsp;</p>
+  </div>
+<div id="footer"></div>
+<!-- end #container --></div>
+<script language="JavaScript">
+
+				   	   <!--
+				   	   function mouseDown(e) {
+ 				   	   if (parseInt(navigator.appVersion)>3) {
+ 				   	   var clickType=1;
+ 				   	   if (navigator.appName=="Netscape") clickType=e.which;
+  				   	   else clickType=event.button;
+  				   	   if (clickType!=1) {
+				   	   alert("Copyright (c) RBF Software\n \nAll HTML code and images contained within are the intellectual property of RBF Software.  Please do not  copy them. ");
+				   	   }
+ 				   	   }
+ 				   	   return true;
+				   	   }
+				   	   if (parseInt(navigator.appVersion)>3) {
+ 				   	   document.onmousedown = mouseDown;
+ 				   	   if (navigator.appName=="Netscape") 
+ 				   	   document.captureEvents(Event.MOUSEDOWN);
+				   	   }
+				   	   //-->
+
+				   	   </script>
+</body>
+</html>

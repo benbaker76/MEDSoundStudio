@@ -57,7 +57,8 @@ On top of MED, as in Vortex Tracker 3:
 * `docs/` — `PLAN.md` (architecture, address map, the UI framework),
   `PORTING.md` (rules for porting the decompiled code), `GOLDEN.md` (checks
   against MED.exe).
-* `tools/` — the dialog, menu and icon generators, font generator, build
+* `tools/` — the dialog, menu, icon and help generators (`modernize_help.py`
+  restyles MED's help from `app/data/help-original`), font generator, build
   scripts.
 
 ## Building
