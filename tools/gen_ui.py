@@ -175,6 +175,9 @@ export struct CommandState {
 
 export global Commands {
     in-out property <[CommandState]> states;
+    // The File menu's recent files (mru_updateMenu 0x4B8C60: "n path",
+    // commands 28672.., at most 7), set by the program.
+    in property <[string]> recent-files;
     // A menu item or toolbar button: MED's command id (its WM_COMMAND).
     callback run(int);
 }
@@ -183,6 +186,9 @@ export global Commands {
 
 MENU_BEGIN = "    // <generated main menu: tools/gen_ui.py, MENU 103>"
 MENU_END = "    // </generated main menu>"
+
+
+MRU_BEFORE = 40005   # File/Exit
 
 
 def gen_main_menu(main, index):
@@ -199,6 +205,10 @@ def gen_main_menu(main, index):
                 item(sub, ind + 4)
             L.append(pad + "}")
         else:
+            if it["id"] == MRU_BEFORE:
+                # MED inserted the recent files (0x7000..) and a separator above Exit.
+                L.append(pad + "for f[i] in Commands.recent-files: MenuItem { title: f; activated => { Commands.run(28672 + i); } }")
+                L.append(pad + "if Commands.recent-files.length > 0: MenuSeparator {}")
             i = index[it["id"]]
             keys = slint_keys(it["shortcut"])
             title = it["text"] if keys or not it["shortcut"] else f'{it["text"]}    {it["shortcut"]}'

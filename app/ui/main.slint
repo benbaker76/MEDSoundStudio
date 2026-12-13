@@ -9,7 +9,8 @@
 // are holes in the key colour whose geometry and input go to C++ (GlInput).
 
 import { Palette } from "std-widgets.slint";
-import { Win, ToolTip, ToolTipLayer, ContextMenu, ContextMenuLayer, MenuEntry, WinComboBox, WinLabel } from "win.slint";
+import { Win, ToolTip, TipTimer, ToolTipLayer, ContextMenu, ContextMenuLayer, MenuEntry, WinComboBox, WinLabel } from "win.slint";
+import { ScrollView } from "std-widgets.slint";
 import { Commands, CommandState } from "generated/commands.slint";
 import { MainToolBarSeg0, MainToolBarSeg1, MainToolBarSeg2 } from "generated/toolbars.slint";
 import { GlInput, GlArea } from "glarea.slint";
@@ -32,6 +33,99 @@ import { DlgCtrl, DialogEvents, DialogLayer, D113, D114, D115, D116, D117, D118,
 export { DlgCtrl, DialogEvents, D113, D114, D115, D116, D117, D118, D119, D120, D122, D123, D124, D128, D129, D130, D131, D132, D133, D134, D135, D136, D137, D138, D139, D140, D141, D142, D144, D145, D146, D147, D148, D151, D152, D153, D154, D155, D156, D157, D160, D161, D162, D163, D168, D169, D170, D171, D173, D177, D178, D183, D192, D197, D198, D205, D3117 }
 // </generated dialog exports>
 
+// A tooltip over a toolbar control of MED's own (TTM_ADDTOOL, strings 361..363).
+component TipArea inherits TouchArea {
+    in property <string> tip;
+    TipTimer {
+        tip: root.tip;
+        hover: root.has-hover;
+        ax: root.absolute-position.x + root.mouse-x;
+        ay: root.absolute-position.y + root.mouse-y + 20px;
+        px: root.absolute-position.x + root.mouse-x;
+        py: root.absolute-position.y + root.mouse-y;
+    }
+}
+
+// MED's instrument combo box (0x9CAA, CBS_DROPDOWN, owner-drawn "%02lX: name"
+// entries, 200 px drop-down): the edit field holds the current instrument's
+// name; Enter / Esc in it end the edit (editSubclassProc 0x4B3C10, 0x8106).
+component InstrumentCombo inherits Rectangle {
+    in property <[string]> model;
+    in-out property <int> current-index;
+    in-out property <string> text;
+    in property <string> tip;
+    callback selected(int);
+    callback edited(string, bool);
+    height: 21px;
+    background: Win.window;
+    border-width: 1px;
+    border-color: input.has-focus ? Win.hover-border : Win.field-border;
+    clip: true;
+    input := TextInput {
+        x: 3px;
+        width: parent.width - 22px;
+        height: parent.height;
+        text <=> root.text;
+        font-size: Win.font-size;
+        color: Win.text;
+        vertical-alignment: center;
+        single-line: true;
+        accepted => { root.edited(self.text, false); }
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.edited(self.text, true);
+                return accept;
+            }
+            reject
+        }
+    }
+    TipArea { x: 0; width: parent.width - 18px; tip: root.tip; pointer-event(e) => { if e.kind == PointerEventKind.down { input.focus(); } } }
+    Rectangle {
+        x: parent.width - 18px;
+        width: 18px;
+        background: arrow-ta.has-hover ? Win.hover : Win.button;
+        Text { text: "⌄"; font-size: 12px; color: Win.text; horizontal-alignment: center; vertical-alignment: center; }
+        arrow-ta := TouchArea { clicked => { popup.show(); } }
+    }
+    popup := PopupWindow {
+        y: root.height;
+        width: root.width;
+        height: 200px;
+        Rectangle {
+            background: Win.window;
+            border-width: 1px;
+            border-color: Win.field-border;
+            ScrollView {
+                x: 1px;
+                y: 1px;
+                width: parent.width - 2px;
+                height: parent.height - 2px;
+                VerticalLayout {
+                    for item[i] in root.model: Rectangle {
+                        height: 16px;
+                        background: ita.has-hover || i == root.current-index ? Win.highlight : transparent;
+                        Text {
+                            x: 4px;
+                            text: item;
+                            font-size: Win.font-size;
+                            color: ita.has-hover || i == root.current-index ? white : Win.text;
+                            vertical-alignment: center;
+                            height: parent.height;
+                        }
+                        ita := TouchArea {
+                            clicked => {
+                                root.current-index = i;
+                                root.selected(i);
+                                popup.close();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 export component MainWindow inherits Window {
     title: root.window-title;
     preferred-width: 1100px;
@@ -44,15 +138,29 @@ export component MainWindow inherits Window {
     in property <string> window-title: "MED SoundStudio";
     // The status bar's parts (OctaMEDWin::updateStatusBar 0x4B7xxx).
     in property <string> status-text;
-    in property <string> status-position;    // block / line / playing sequence
-    in property <string> status-time;        // the play time
-    // The toolbar's own controls (MED's toolbar combo boxes).
+    // The 7-part status bar (0x1002): song, section, sequence, block, line,
+    // track, command page (OctaMEDWin::setStatusPart 0x4B3F00).
+    in property <[string]> status-parts: ["", "", "", "", "", "", ""];
+    in property <string> status-time;        // the play time label (0x74)
+    // The toolbar's own controls (mainwin/OctaMEDWin.cpp).
     in property <[string]> instrument-names;
     in-out property <int> current-instrument;
+    in-out property <string> instrument-name-text;   // the combo box's edit field
+    in property <string> instrument-number;          // 0x9CA9 "%02lX"
+    in property <string> instrument-info;            // 0x9CAC
+    in property <string> instrument-number-tip;
+    in property <string> instrument-name-tip;
     callback instrument-selected(int);
+    callback instrument-name-edited(string, bool /* Esc */);
     in property <[string]> octaves: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
     in-out property <int> octave;
+    in property <string> octave-tip;
     callback octave-selected(int);
+    // Keys the views did not use reach the main window (WM_KEYDOWN).
+    callback main-key-pressed(KeyEvent) -> bool;
+    callback main-key-released(KeyEvent) -> bool;
+    // SetFocus(mainWnd)
+    public function focus-main() { main-keys.focus(); }
 
     // <generated main menu: tools/gen_ui.py, MENU 103>
     MenuBar {
@@ -67,6 +175,8 @@ export component MainWindow inherits Window {
             MenuItem { title: "Record as Sample..."; enabled: Commands.states[160].enabled; checkable: Commands.states[160].checkable; checked: Commands.states[160].checked; activated => { Commands.run(40202); } }
             MenuItem { title: "Record via Plugin..."; enabled: Commands.states[223].enabled; checkable: Commands.states[223].checkable; checked: Commands.states[223].checked; activated => { Commands.run(40283); } }
             MenuSeparator {}
+            for f[i] in Commands.recent-files: MenuItem { title: f; activated => { Commands.run(28672 + i); } }
+            if Commands.recent-files.length > 0: MenuSeparator {}
             MenuItem { title: "Exit"; enabled: Commands.states[5].enabled; checkable: Commands.states[5].checkable; checked: Commands.states[5].checked; activated => { Commands.run(40005); } }
         }
         Menu {
@@ -235,6 +345,9 @@ export component MainWindow inherits Window {
     }
     // </generated main menu>
 
+    main-keys := FocusScope {
+    key-pressed(event) => { root.main-key-pressed(event) ? EventResult.accept : EventResult.reject }
+    key-released(event) => { root.main-key-released(event) ? EventResult.accept : EventResult.reject }
     VerticalLayout {
         spacing: 0px;
         // ---- the toolbar -------------------------------------------------
@@ -246,22 +359,41 @@ export component MainWindow inherits Window {
                 spacing: 2px;
                 alignment: start;
                 MainToolBarSeg0 {}
+                // the instrument number (0x9CA9)
+                Rectangle {
+                    width: 24px;
+                    WinLabel { text: root.instrument-number; horizontal-alignment: center; width: parent.width; height: parent.height; }
+                    TipArea { tip: root.instrument-number-tip; }
+                }
                 // MED's instrument combo box (0x9CAA)
-                WinComboBox {
-                    width: 220px;
+                InstrumentCombo {
+                    width: 200px;
+                    y: (parent.height - self.height) / 2;
                     model: root.instrument-names;
                     current-index <=> root.current-instrument;
+                    text <=> root.instrument-name-text;
+                    tip: root.instrument-name-tip;
                     selected(i) => { root.instrument-selected(i); }
+                    edited(t, esc) => { root.instrument-name-edited(t, esc); }
                 }
+                // the instrument's description (0x9CAC)
+                WinLabel { text: root.instrument-info; width: 150px; overflow: elide; }
                 MainToolBarSeg1 {}
                 // the keyboard octave (cfg 1700, toolbar combo 0x9CA8)
-                WinComboBox {
-                    width: 44px;
-                    model: root.octaves;
-                    current-index <=> root.octave;
-                    selected(i) => { root.octave-selected(i); }
+                Rectangle {
+                    width: 70px;
+                    WinComboBox {
+                        width: parent.width;
+                        y: (parent.height - self.height) / 2;
+                        model: root.octaves;
+                        current-index <=> root.octave;
+                        selected(i) => { root.octave-selected(i); }
+                    }
+                    TipArea { tip: root.octave-tip; width: 0px; }
                 }
                 MainToolBarSeg2 {}
+                // the play time (0x74)
+                WinLabel { text: root.status-time; width: 48px; horizontal-alignment: center; }
             }
         }
         Rectangle { height: 1px; background: Win.line; }
@@ -290,12 +422,18 @@ export component MainWindow inherits Window {
             HorizontalLayout {
                 padding-left: 6px;
                 padding-right: 6px;
-                spacing: 12px;
-                WinLabel { text: ToolTip.hint != "" ? ToolTip.hint : root.status-text; horizontal-stretch: 1; vertical-alignment: center; }
-                WinLabel { text: root.status-position; vertical-alignment: center; }
-                WinLabel { text: root.status-time; vertical-alignment: center; min-width: 48px; }
+                spacing: 2px;
+                WinLabel { text: ToolTip.hint != "" ? ToolTip.hint : root.status-text; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                for part[i] in root.status-parts: Rectangle {
+                    // OctaMEDWin+900: the parts' widths (mainwin/OctaMEDWin.cpp kPartWidth)
+                    width: i == 0 ? 90px : i == 1 ? 100px : i == 2 ? 110px : i == 3 ? 200px : i == 6 ? 130px : 90px;
+                    border-width: 1px;
+                    border-color: Win.line;
+                    WinLabel { x: 4px; width: parent.width - 8px; text: part; overflow: elide; }
+                }
             }
         }
+    }
     }
 
     DialogLayer { x: 0; y: 0; width: root.width; height: root.height; }

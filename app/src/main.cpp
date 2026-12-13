@@ -15,6 +15,10 @@
 #include "dialogs/MessageBox.h"
 #include "LangStrings.h"
 #include "gfx/Gl.h"
+#include "mainwin/OctaMEDApp.h"
+#include "mainwin/OctaMEDWin.h"
+#include "mainwin/SongFileState.h"
+#include "mainwin/StatusMsg.h"
 #include "platform/SdlSlintPlatform.h"
 #include "ui/Startup.h"
 
@@ -49,33 +53,6 @@ bool SaveScreenshot(const std::string& path, int w, int h)
     const bool ok = SDL_SavePNG(s, path.c_str());
     SDL_DestroySurface(s);
     return ok;
-}
-
-// The window title (string 2 "%s - MED Soundstudio V%s"; string 4 without a song).
-void UpdateTitle()
-{
-    std::string name = g_app.songPath.empty() ? strings::Get(4) : std::filesystem::path(g_app.songPath).filename().string();
-    if (med::app().modified)
-        name += " *";
-    std::string fmt = strings::Get(2);
-    char buf[512];
-    std::snprintf(buf, sizeof buf, fmt.c_str(), name.c_str(), MED_VERSION);
-    (*g_app.ui)->set_window_title(slint::SharedString(buf));
-}
-
-// The toolbar's instrument combo box (0x9CAA): "nn: name" for each of the 63.
-void UpdateInstruments()
-{
-    std::vector<slint::SharedString> names;
-    med::Song* song = med::app().curSong.get();
-    for (int i = 0; i < med::MaxInstruments; i++) {
-        char buf[80];
-        const std::string n = song ? song->instruments[size_t(i)].name : std::string();
-        std::snprintf(buf, sizeof buf, "%02X: %s", i + 1, n.c_str());
-        names.emplace_back(buf);
-    }
-    (*g_app.ui)->set_instrument_names(std::make_shared<slint::VectorModel<slint::SharedString>>(names));
-    (*g_app.ui)->set_current_instrument(song ? song->curInstrument : 0);
 }
 
 editor::Key ToKey(const slint::private_api::KeyEvent& e)
@@ -146,33 +123,26 @@ void WireUi()
     });
     gl.on_focused([](int slot, bool focus) { g_app.editors.Focused(slot, focus); });
 
-    ui.on_instrument_selected([](int i) {
-        if (med::Song* s = med::app().curSong.get())
-            s->curInstrument = i;
-    });
-    ui.on_octave_selected([](int o) { med::Config::set(1700, o, true); });
-
     commands::Init();
     ui::InitDialogs();
     ui::RunStartups();
+    mainwin::OctaMEDApp::ConstructMidi();
+    mainwin::OctaMEDWin::Create();
 }
 
 void HandleSdlEvent(const SDL_Event& event)
 {
-    if (event.type == SDL_EVENT_QUIT)
-        g_app.running = false;
-    else if (event.type == SDL_EVENT_DROP_FILE && event.drop.data) {
+    if (event.type == SDL_EVENT_QUIT) {
+        if (g_app.screenshot.empty())
+            mainwin::OctaMEDWin::OnClose();   // WM_CLOSE: File/Exit, which asks about changes
+        else
+            g_app.running = false;
+    } else if (event.type == SDL_EVENT_DROP_FILE && event.drop.data) {
         std::string path = event.drop.data;
-        slint::invoke_from_event_loop([path] {
-            if (auto song = med::SongLoader::loadSongFile(path)) {
-                if (med::app().player)
-                    med::app().player->stop();
-                std::lock_guard<std::recursive_mutex> g(med::app().songLock);
-                med::app().curSong = std::move(song);
-                g_app.songPath = path;
-                SongChanged();
-            }
-        });
+        slint::invoke_from_event_loop([path] { mainwin::OctaMEDWin::OnDropFile(path); });
+    } else if (event.type == SDL_EVENT_WINDOW_FOCUS_GAINED || event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
+        mainwin::OctaMEDWin::OnActivateApp(event.type == SDL_EVENT_WINDOW_FOCUS_GAINED);   // WM_ACTIVATEAPP
+        g_app.platform->HandleEvent(event);
     } else if (event.type != g_app.platform->WakeEventType())
         g_app.platform->HandleEvent(event);
     if (event.type == SDL_EVENT_WINDOW_RESIZED || event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
@@ -247,6 +217,7 @@ void Frame()
 
 App& TheApp() { return g_app; }
 
+// 0x4B4280 statusbar_setTextFragment: SB_SETTEXT on the status window.
 void SetStatus(const std::string& text)
 {
     if (g_app.ui)
@@ -255,8 +226,9 @@ void SetStatus(const std::string& text)
 
 void SongChanged()
 {
-    UpdateTitle();
-    UpdateInstruments();
+    mainwin::OctaMEDWin::UpdateInstrumentList();
+    mainwin::OctaMEDWin::OnUserMessage(med::MainMsg::TitleChanged, 0, 0);
+    mainwin::OctaMEDWin::UpdateStatusBar();
     commands::RefreshStates();
     g_app.dirty = true;
 }
@@ -350,6 +322,7 @@ int main(int argc, char** argv)
     med::setHost(&g_host);
     med::app().mainThreadId = g_app.uiThread;
     med::Config::registerSchema();
+    mainwin::OctaMEDApp::Construct();
     if (g_app.cfgPath.empty()) {
         const char* base = SDL_GetBasePath();
         const std::string beside = std::string(base ? base : "") + "MED.cfg";
@@ -376,19 +349,22 @@ int main(int argc, char** argv)
     }
     WireUi();
 
-    med::app().curSong = std::make_unique<med::Song>(false);
-    if (!songArg.empty()) {
-        try {
-            if (auto song = med::SongLoader::loadSongFile(songArg)) {
-                med::app().curSong = std::move(song);
-                g_app.songPath = songArg;
-            }
-        } catch (const med::OM_Error& e) {
-            SDL_Log("%s: %s", songArg.c_str(), e.message().c_str());
-        }
-    }
-    SongChanged();
+    // app_winMain (0x4BA500): an empty song, the window, "Ready.", then the
+    // song named on the command line (0x8112) or the default song (0x8114),
+    // and the title (0x8103), sent (not posted) as MED did.
+    mainwin::OctaMEDApp::setSong(std::make_unique<med::Song>(false));
     (*g_app.ui)->show();
+    mainwin::StatusMsg::SetBase(strings::Get(299));
+    if (!songArg.empty()) {
+        // MED's 0x8112 left g_songFile empty; the port names the file so
+        // File/Save writes it back.
+        mainwin::SongFile().setPath(songArg);
+        g_app.songPath = songArg;
+        mainwin::OctaMEDWin::SendMain(med::MainMsg::LoadSong, 0, reinterpret_cast<intptr_t>(songArg.c_str()));
+    } else {
+        mainwin::OctaMEDWin::SendMain(med::MainMsg::LoadDefaultSong);
+    }
+    mainwin::OctaMEDWin::SendMain(med::MainMsg::TitleChanged);
     if (auto* a = g_app.platform->Adapter()) {
         const uint32_t ground = g_app.editors.Ground();
         a->SetKeyColor((ground & 0xFFFF00) | ((ground & 0xFF) ^ 1));
@@ -409,6 +385,7 @@ int main(int argc, char** argv)
 
     g_app.audio.Close();
     ui::CloseAllDialogs();
+    mainwin::OctaMEDApp::Destroy();   // OctaMEDWin::onDestroy 0x4B4240 / ~OctaMEDApp
     med::shutdown();
     (*g_app.ui)->hide();
     g_app.ui.reset();

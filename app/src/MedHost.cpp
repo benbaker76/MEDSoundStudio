@@ -4,13 +4,14 @@
 #include "Commands.h"
 #include "LangStrings.h"
 #include "dialogs/MessageBox.h"
+#include "mainwin/OctaMEDWin.h"
+#include "mainwin/StatusMsg.h"
 #include "ui/HostEvents.h"
 
 #include <med/AppState.h>
 
 #include <cstdio>
 #include <thread>
-#include <vector>
 
 namespace {
 
@@ -31,43 +32,19 @@ void NowOrOnUi(F&& f)
         OnUi(std::forward<F>(f));
 }
 
-std::vector<std::string> g_statusStack;   // StatusMsg's stack (g_app+1564)
-
-void ShowTopStatus()
-{
-    SetStatus(g_statusStack.empty() ? std::string() : g_statusStack.back());
-}
-
 } // namespace
 
+// OctaMEDWin::onUserMessage (0x4B7960) and the other parts' handlers. A
+// text the message points to (ErrorText, LoadSong) is copied: the caller's
+// buffer may be gone when the queued call runs.
 void MedHost::notify(med::MainMsg msg, uintptr_t wParam, intptr_t lParam)
 {
-    OnUi([msg, wParam, lParam] {
-        App& app = TheApp();
-        switch (msg) {
-        case med::MainMsg::SongChanged:
-        case med::MainMsg::TitleChanged:
-        case med::MainMsg::InstrumentsChanged:
-        case med::MainMsg::InstrumentChanged:
-            SongChanged();
-            break;
-        case med::MainMsg::RefreshPosition:
-            // EventScheduler::process sends one per refreshPending == 0.
-            med::app().refreshPending = 0;
-            app.dirty = true;
-            break;
-        case med::MainMsg::PlayState:
-            commands::RefreshStates();
-            app.dirty = true;
-            break;
-        case med::MainMsg::ErrorText:
-            SetStatus(reinterpret_cast<const char*>(lParam) ? reinterpret_cast<const char*>(lParam) : "");
-            break;
-        default:
-            app.dirty = true;
-            break;
-        }
-        ui::dispatch::MainMsg(msg, wParam, lParam);
+    std::string text;
+    const bool hasText = (msg == med::MainMsg::ErrorText || msg == med::MainMsg::LoadSong) && lParam;
+    if (hasText)
+        text = reinterpret_cast<const char*>(lParam);
+    OnUi([msg, wParam, lParam, hasText, text] {
+        mainwin::OctaMEDWin::SendMain(msg, wParam, hasText ? reinterpret_cast<intptr_t>(text.c_str()) : lParam);
     });
 }
 
@@ -162,17 +139,17 @@ void MedHost::log(const std::string& text)
 
 void MedHost::pushStatus(const std::string& text)
 {
-    OnUi([text] { g_statusStack.push_back(text); ShowTopStatus(); });
+    NowOrOnUi([text] { mainwin::StatusMsg::Push(text); });
 }
 
 void MedHost::popStatus()
 {
-    OnUi([] { if (!g_statusStack.empty()) g_statusStack.pop_back(); ShowTopStatus(); });
+    NowOrOnUi([] { mainwin::StatusMsg::Pop(); });
 }
 
 void MedHost::showStatusTimed(const std::string& text)
 {
-    OnUi([text] { SetStatus(text); });
+    NowOrOnUi([text] { mainwin::StatusMsg::ShowTimed(text); });
 }
 
 void MedHost::postCommand(int commandId)

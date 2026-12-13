@@ -12,9 +12,10 @@ namespace {
 struct Pending {
     std::vector<std::string> names, patterns;
     std::vector<SDL_DialogFileFilter> filters;
-    std::function<void(const std::string&)> done;
+    DoneWithFilter done;
+    int defaultFilter = 1;
 
-    Pending(const std::vector<Filter>& f, std::function<void(const std::string&)> d) : done(std::move(d))
+    Pending(const std::vector<Filter>& f, DoneWithFilter d, int def) : done(std::move(d)), defaultFilter(def)
     {
         for (const Filter& x : f) {
             names.push_back(x.name);
@@ -25,30 +26,47 @@ struct Pending {
     }
 };
 
-void SDLCALL Answered(void* user, const char* const* files, int)
+void SDLCALL Answered(void* user, const char* const* files, int filter)
 {
     std::unique_ptr<Pending> p(static_cast<Pending*>(user));
     if (!files || !files[0])
         return;   // cancelled or failed
     std::string path = files[0];
+    const int index = filter >= 0 ? filter + 1 : p->defaultFilter;
     auto done = std::move(p->done);
-    slint::invoke_from_event_loop([done, path] { done(path); });
+    slint::invoke_from_event_loop([done, path, index] { done(path, index); });
+}
+
+DoneWithFilter PathOnly(std::function<void(const std::string&)> done)
+{
+    return [done = std::move(done)](const std::string& path, int) { done(path); };
 }
 
 } // namespace
 
 void Open(const std::vector<Filter>& filters, std::function<void(const std::string&)> done)
 {
-    auto* p = new Pending(filters, std::move(done));
-    SDL_ShowOpenFileDialog(Answered, p, TheApp().window, p->filters.data(), int(p->filters.size()), nullptr, false);
+    Open(filters, std::string(), 1, PathOnly(std::move(done)));
 }
 
 void Save(const std::vector<Filter>& filters, const std::string& defaultName,
           std::function<void(const std::string&)> done)
 {
-    auto* p = new Pending(filters, std::move(done));
+    Save(filters, defaultName, 1, PathOnly(std::move(done)));
+}
+
+void Open(const std::vector<Filter>& filters, const std::string& folder, int defaultFilter, DoneWithFilter done)
+{
+    auto* p = new Pending(filters, std::move(done), defaultFilter);
+    SDL_ShowOpenFileDialog(Answered, p, TheApp().window, p->filters.data(), int(p->filters.size()),
+                           folder.empty() ? nullptr : folder.c_str(), false);
+}
+
+void Save(const std::vector<Filter>& filters, const std::string& defaultPath, int defaultFilter, DoneWithFilter done)
+{
+    auto* p = new Pending(filters, std::move(done), defaultFilter);
     SDL_ShowSaveFileDialog(Answered, p, TheApp().window, p->filters.data(), int(p->filters.size()),
-                           defaultName.c_str());
+                           defaultPath.empty() ? nullptr : defaultPath.c_str());
 }
 
 } // namespace files

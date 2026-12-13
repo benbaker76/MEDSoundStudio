@@ -11,6 +11,9 @@ export struct CommandState {
 
 export global Commands {
     in-out property <[CommandState]> states;
+    // The File menu's recent files (mru_updateMenu 0x4B8C60: "n path",
+    // commands 28672.., at most 7), set by the program.
+    in property <[string]> recent-files;
     // A menu item or toolbar button: MED's command id (its WM_COMMAND).
     callback run(int);
 }

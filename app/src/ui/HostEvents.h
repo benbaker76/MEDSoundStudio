@@ -33,6 +33,23 @@ struct TrackerHooks {
     std::function<void(int track)> setCurrentTrack;                        // 0x4AA350
     std::function<void(int page)> setCmdPage;                              // 0x4ADDB0
     std::function<void(int line, int track, uint8_t instr)> advanceAfterNoteEntry;   // 0x4AE3B0
+    // added by ui-main: what OctaMEDWin's keyboard handler (0x470C00) and
+    // its MIDI input (onMidiInput 0x4705B0, 0x8109 setCursorPos 0x4B3500)
+    // called on the TrackerWin. Unset: ui-main falls back to the Player
+    // for the track switches and does nothing for the rest.
+    std::function<void()> toggleSelectAll;                                 // 0x4AD5D0 (Ctrl+Shift+B)
+    std::function<void()> toggleSelectTrack;                               // 0x4AD560 (Ctrl+B)
+    std::function<void(bool on)> setAllTracksOn;                           // 0x4AC880
+    std::function<void(int track, bool on)> setTrackOn;                    // 0x4AC810
+    std::function<void(int track)> soloTrack;                              // 0x4AC920
+    std::function<void()> beginChordEntry;                                 // 0x4AB810
+    std::function<void()> finishChordEntry;                                // 0x4AE550
+    std::function<void(bool)> chordAdvanceTrack;                           // 0x4AB850
+    // TrackerWin::forwardToCurrentTrack (0x4AA3B0): the current track
+    // window's note entry (note, its 2nd argument, instrument 1-based, volume).
+    std::function<void(int note, int arg2, int instr, int volume)> enterNote;
+    // previewNote (0x4704F0): note, instrument (0-based), track.
+    std::function<void(uint8_t note, unsigned instr, int track)> previewNote;
 };
 TrackerHooks& Tracker();
 
