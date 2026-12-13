@@ -6,6 +6,7 @@
 #include <iterator>
 
 #include "Formats/ItLoader.h"
+#include "Formats/Lzo1x.h"
 #include "Formats/ModLoader.h"
 #include "Formats/S3mLoader.h"
 #include "Formats/SmfLoader.h"
@@ -39,12 +40,35 @@ constexpr uint32_t kIdMK = 0x4D2E4B2E;     // 'M.K.'
 constexpr uint32_t kIdFLT4 = 0x464C5434;   // 'FLT4'
 constexpr uint32_t kIdMK2 = 0x4D214B21;    // 'M!K!'
 constexpr uint32_t kIdOCTA = 0x4F435441;   // 'OCTA'
+constexpr uint32_t kIdOcta = 0x4F637461;   // 'Octa' ("OctaMEDCmpr0")
 constexpr uint32_t kIdSCRM = 0x5343524D;   // 'SCRM'
 
 enum class Format { Packed, Smf, Mmd, It, Xm, Mod, S3m, Unknown };
 
 // The packed file's contents (ancient's decompressors); OM_Error_File(233,
 // "Decompression failed!") when it cannot be unpacked.
+// OctaMED SoundStudio's compressed modules (the Amiga's; MED for Windows
+// could not read them): "OctaMEDCmpr0", the unpacked and packed sizes (32-bit
+// little-endian), then the module as an LZO1X stream. The module, or an empty
+// vector when the file is not one; OM_Error_File(233) when it is one that
+// cannot be unpacked.
+std::vector<uint8_t> unpackOctaMedCmpr(const std::string& path)
+{
+    std::ifstream in(path, std::ios::binary);
+    std::vector<uint8_t> file((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    if (file.size() < 20 || std::memcmp(file.data(), "OctaMEDCmpr0", 12) != 0)
+        return {};
+    auto le32 = [&](size_t o) {
+        return uint32_t(file[o]) | uint32_t(file[o + 1]) << 8 | uint32_t(file[o + 2]) << 16 | uint32_t(file[o + 3]) << 24;
+    };
+    const uint32_t rawSize = le32(12), packedSize = le32(16);
+    std::vector<uint8_t> raw;
+    if (rawSize == 0 || rawSize > (256u << 20) || packedSize > file.size() - 20 ||
+        !lzo1x::decompress(file.data() + 20, packedSize, raw, rawSize))
+        throw OM_Error_File(loadStr(233), path);
+    return raw;
+}
+
 std::vector<uint8_t> unpackFile(const std::string& path)
 {
     std::ifstream in(path, std::ios::binary);
@@ -69,11 +93,18 @@ std::unique_ptr<Song> SongLoader::loadSongFile(const std::string& path)
         // Port: MED refused packed files (string 234, "It must be
         // decompressed on the Amiga"). Here XPK, PowerPacker (PP20 / PX20)
         // and the SFHD / SFCD packers are unpacked with ancient
-        // (third_party/ancient) and the song is read from the unpacked bytes.
+        // (third_party/ancient), OctaMED SoundStudio's own "OctaMEDCmpr0"
+        // modules with Formats/Lzo1x, and the song is read from the
+        // unpacked bytes.
         std::unique_ptr<MFile> unpacked;
         if (id == kIdSFHD || id == kIdXPKF || id == kIdSFCD || id == kIdPP20 || id == kIdPX20) {
             unpacked = std::make_unique<MFile>(unpackFile(path), path);
             id = unpacked->readBE32();
+        } else if (id == kIdOcta) {
+            if (std::vector<uint8_t> raw = unpackOctaMedCmpr(path); !raw.empty()) {
+                unpacked = std::make_unique<MFile>(std::move(raw), path);
+                id = unpacked->readBE32();
+            }
         }
         MFile& f = unpacked ? *unpacked : file;
         Format format = Format::Unknown;
