@@ -232,8 +232,10 @@ def gen_slint():
                     # buddy's width (Windows shrinks the edit); else it is beside it.
                     bw = 0 if b["style"] & (UDS_ALIGNRIGHT | UDS_ALIGNLEFT) else px_x(b["cx"])
                     n = f"{g}.c[{j}]"
+                    # controlled (added by ui-synthed): a step only reports the value, the
+                    # model keeps it (Dialog::SetPos), so the binding to it stays
                     L.append(f"    WinNumUpDown {{ x: {x}px; y: {y}px; width: {w + bw}px; height: {h}px; {vis} "
-                             f"enabled: {m}.enabled; minimum: {n}.minimum; maximum: {n}.maximum; value: {n}.value; "
+                             f"enabled: {m}.enabled; controlled: true; minimum: {n}.minimum; maximum: {n}.maximum; value: {n}.value; "
                              f"edited(v) => {{ DialogEvents.scroll({did}, {b['id']}, v); }} }}")
                 else:
                     ro = "true" if c["style"] & ES_READONLY else "false"
@@ -260,7 +262,7 @@ def gen_slint():
                 L.append(f"    WinProgressBar {{ {geo} {vis} minimum: {m}.minimum; maximum: {m}.maximum; value: {m}.value; }}")
             elif k == "updown":
                 # A free up-down (no buddy): an up-down of its own.
-                L.append(f"    WinNumUpDown {{ {geo} {vis} enabled: {m}.enabled; minimum: {m}.minimum; maximum: {m}.maximum; "
+                L.append(f"    WinNumUpDown {{ {geo} {vis} enabled: {m}.enabled; controlled: true; minimum: {m}.minimum; maximum: {m}.maximum; "
                          f"value: {m}.value; edited(v) => {{ DialogEvents.scroll({did}, {cid}, v); }} }}")
             else:
                 # MED's own window class: drawn with GL by its port
