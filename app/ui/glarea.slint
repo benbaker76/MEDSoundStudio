@@ -19,6 +19,9 @@ export global GlInput {
     callback moved(int, length, length);
     callback scroll(int, PointerScrollEvent, length, length) -> bool;
     callback focused(int, bool);
+    // C++ gives a slot the keyboard (ui::FocusSlot): the slot, then a new serial
+    in-out property <int> focus-request-slot: -1;
+    in-out property <int> focus-request-serial;
 }
 
 export component GlArea inherits Rectangle {
@@ -35,6 +38,10 @@ export component GlArea inherits Rectangle {
     changed width => { root.report(); }
     changed height => { root.report(); }
     changed visible => { root.report(); }
+    property <int> focus-serial: GlInput.focus-request-serial;
+    changed focus-serial => {
+        if GlInput.focus-request-slot == root.slot && root.visible { focus.focus(); }
+    }
     init => {
         root.report();
         if root.take-focus { focus.focus(); }

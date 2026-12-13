@@ -47,6 +47,8 @@ public:
     void Focused(int slot, bool focus);
     // The slot with the keyboard focus (0: none of the GL areas).
     int FocusSlot() const { return focus_; }
+    // Gives a slot's GlArea the keyboard (SetFocus to a window).
+    void RequestFocus(int slot);
 
     TrackerView& Tracker() { return tracker_; }
 

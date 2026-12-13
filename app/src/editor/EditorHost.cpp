@@ -1,6 +1,8 @@
 #include "editor/EditorHost.h"
 
 #include "editor/Slots.h"
+
+#include "App.h"
 #include "viz/VizSettings.h"
 
 #include <SDL3/SDL.h>
@@ -172,6 +174,15 @@ bool EditorHost::Scroll(int slot, float dx, float dy, const Mouse& at)
 {
     GlWidget* w = At(slot);
     return w && w->Wheel(dx, dy, at);
+}
+
+void EditorHost::RequestFocus(int slot)
+{
+    if (!TheApp().ui)
+        return;
+    const auto& g = (*TheApp().ui)->global<GlInput>();
+    g.set_focus_request_slot(slot);
+    g.set_focus_request_serial(g.get_focus_request_serial() + 1);
 }
 
 void EditorHost::Focused(int slot, bool focus)

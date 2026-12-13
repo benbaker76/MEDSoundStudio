@@ -900,9 +900,9 @@ export component WinDialog inherits Rectangle {
             }
         }
     }
-    init => {
-        if root.modal { fs.focus(); }
-    }
+    // a dialog takes the keyboard when it appears, modal or not (as a new
+    // window is activated on Windows): Esc and Enter reach it
+    init => { fs.focus(); }
 }
 
 // A radio button with an enabled state (RadioGroup.Buttons[i].Enabled).

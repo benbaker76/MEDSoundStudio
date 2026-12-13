@@ -2,6 +2,7 @@
 
 #include "App.h"
 #include "Commands.h"
+#include "editor/Slots.h"
 #include "framework/DialogManager.h"
 #include "framework/HelpTexts.h"
 #include "generated/Dialogs.h"
@@ -306,6 +307,10 @@ void Dialog::End(int result)
         self->onClosed(result);
     // the window's command shows it closed (mainwin/WindowToggles.cpp)
     commands::RefreshStates();
+    // the last dialog closed: the keyboard goes back to the tracker, as
+    // Windows activated the main window again
+    if (g_open.empty() || std::all_of(g_open.begin(), g_open.end(), [](const auto& kv) { return kv.second->embedded_; }))
+        TheApp().editors.RequestFocus(editor::slot::Tracker);
     TheApp().dirty = true;
     // `self` (this) is destroyed here, after onClosed.
 }
