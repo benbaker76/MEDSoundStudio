@@ -18,9 +18,13 @@ protected:
     // 0x453360: the version (g_app+1604) into 1000. MED then showed the
     // Armadillo registration (ALTUSERNAME / USERKEY environment variables,
     // "UNREGISTERED" string 684) in 1004 / 1002: the licensing is dropped.
+    // The port's dedication takes the owner's line (1004, centred under the
+    // logo), its "REGISTERED USER" caption (the template's 5th control) hidden.
     void OnInit() override
     {
         SetText(1000, med::app().versionStr);
+        ShowControlAt(4, false);
+        SetText(1004, "Dedicated to Ray Burt-Frost");
     }
 };
 

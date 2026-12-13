@@ -18,7 +18,7 @@ public:
 
     // 0x4697C0 (symbols: InstrListWin::getClassInfo; it returns 0xD534B0,
     // this dialog's control table, so it is this dialog's getControlTable).
-    CtrlTable& ControlTable() { return table_; }
+    CtrlTable& InstrControlTable() { return table_; }
     // DialogManager::refreshControls(g_ipoolHelpFields) (0xD53488): the
     // controls again, for IPoolWin::updateSelection.
     static void RefreshFields();

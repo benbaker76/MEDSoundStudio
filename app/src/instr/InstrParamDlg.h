@@ -21,7 +21,7 @@ public:
     // 0x4536E0 returned 0xD50BA0 (two MIDI preset name edits, 1036 / 1038)
     // and 0x4554D0 0xD50FE8 (the following dialogs' tables): both are
     // other dialogs' vtable slots folded at those addresses.
-    CtrlTable& ControlTable() { return table_; }
+    CtrlTable& InstrControlTable() { return table_; }
 
     // 0x453F40: "[do not change preset]" (string 375) and the 128 programs
     // of the current instrument's device and bank ("%ld %s").

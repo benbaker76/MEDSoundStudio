@@ -1440,23 +1440,4 @@ bool TrackerView::KeyUp(const Key& k)
     return MainKeyUp();
 }
 
-bool TrackerView::KeyDown(const Key& k)
-{
-    // The first keys of TrackerWin's handler; the rest come with its port.
-    if (k.text == keys::Up) { MoveLines(-1); return true; }
-    if (k.text == keys::Down) { MoveLines(1); return true; }
-    if (k.text == keys::PageUp) { MoveLines(-16); return true; }
-    if (k.text == keys::PageDown) { MoveLines(16); return true; }
-    if (k.text == keys::Left) { MoveTrack(-1); return true; }
-    if (k.text == keys::Right) { MoveTrack(1); return true; }
-    return false;
-}
-
-bool TrackerView::Wheel(float, float dy, const Mouse&)
-{
-    MoveLines(dy > 0 ? 1 : -1);
-    Invalidate();
-    return true;
-}
-
 } // namespace editor

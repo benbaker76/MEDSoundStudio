@@ -802,9 +802,8 @@ export component WinDialog inherits Rectangle {
             background: Win.face;
             border-width: 1px;
             border-color: Win.frame;
-            drop-shadow-blur: 14px;
-            drop-shadow-offset-y: 3px;
-            drop-shadow-color: Win.shadow;
+            // no shadow: over a GL view it would cover the key colour, so the
+            // view would show a dark band round the dialog instead of itself
             TouchArea { clicked => { fs.focus(); } }   // a click on the frame never reaches what is behind it
 
             caption := Rectangle {

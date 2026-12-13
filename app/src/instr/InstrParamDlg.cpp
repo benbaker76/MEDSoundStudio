@@ -861,9 +861,9 @@ MED_UI_STARTUP(60)
         if (!d)
             return;
         if (reinit)
-            d->ControlTable().ReinitControl(*d, id);
+            d->InstrControlTable().ReinitControl(*d, id);
         else
-            d->ControlTable().RefreshControl(*d, id);
+            d->InstrControlTable().RefreshControl(*d, id);
     });
     ui::OnSetSpinPos([](int id, int pos) {
         auto* d = ui::OpenDialogAs<InstrParamDlg>(kDialogId);

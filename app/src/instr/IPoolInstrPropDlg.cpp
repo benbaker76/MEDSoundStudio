@@ -197,7 +197,7 @@ void IPoolInstrPropDlg::RefreshFields()
     if (!d)
         return;
     for (int id : kHelpFields)
-        d->ControlTable().RefreshControl(*d, id);
+        d->InstrControlTable().RefreshControl(*d, id);
 }
 
 } // namespace instr

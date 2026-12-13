@@ -223,7 +223,14 @@ def gen_slint():
             elif k == "frame":
                 L.append(f"    Rectangle {{ {geo} {vis} border-width: 1px; border-color: Win.frame; }}")
             elif k == "image":
-                L.append(f"    Rectangle {{ {geo} {vis} }}   // STATIC image (style 0x{c['style']:X})")
+                # SS_BITMAP with a bitmap resource we extracted: the picture
+                # (centred at its size with SS_CENTERIMAGE / SS_REALSIZEIMAGE)
+                bmp = os.path.join(ROOT, "app", "ui", "images", f"{c['text']}.png")
+                if (c["style"] & 0x1F) == 0xE and os.path.exists(bmp):
+                    L.append(f'    Image {{ {geo} {vis} source: @image-url("../images/{c["text"]}.png"); '
+                             f'image-fit: contain; }}   // BITMAP {c["text"]}')
+                else:
+                    L.append(f"    Rectangle {{ {geo} {vis} }}   // STATIC image (style 0x{c['style']:X})")
             elif k == "edit":
                 b = c["buddy"]
                 if b is not None:
