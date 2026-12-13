@@ -30,5 +30,9 @@ struct Handler {
     std::function<bool()> checked;   // null: not checkable
 };
 void Register(int id, Handler h);
+bool Registered(int id);
+// A command's state as its handler gives it (for menus built in C++).
+bool Enabled(int id);
+bool Checked(int id);
 
 } // namespace commands

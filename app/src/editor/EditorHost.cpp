@@ -1,58 +1,159 @@
 #include "editor/EditorHost.h"
 
-#include <med/AppState.h>
-#include <med/Player.h>
+#include "editor/Slots.h"
+
+#include <SDL3/SDL.h>
+
+#include <cmath>
 
 namespace editor {
 
-namespace {
-
-// Slint's key text for the arrow keys (private-use characters).
-constexpr const char* kUp = "\xEF\x9C\x80";      // U+F700
-constexpr const char* kDown = "\xEF\x9C\x81";    // U+F701
-constexpr const char* kLeft = "\xEF\x9C\x82";    // U+F702
-constexpr const char* kRight = "\xEF\x9C\x83";   // U+F703
-constexpr const char* kPageUp = "\xEF\x9C\xAC";  // U+F72C
-constexpr const char* kPageDown = "\xEF\x9C\xAD";// U+F72D
-
-} // namespace
-
-void EditorHost::SetArea(View v, const gfx::Rect& logical)
+EditorHost::EditorHost()
 {
-    areas_[size_t(v)] = logical;
+    Attach(slot::Tracker, &tracker_, "tracker");
+}
+
+void EditorHost::Attach(int slot, GlWidget* w, const std::string& group)
+{
+    Entry& e = slots_[slot];
+    if (e.widget && e.widget != w)
+        e.widget->slot_ = 0;
+    e.widget = w;
+    e.group = group;
+    if (w) {
+        w->slot_ = slot;
+        if (e.area.w != w->area_.w || e.area.h != w->area_.h) {
+            w->area_ = e.area;
+            if (w->Shown())
+                w->Resized(e.area.w, e.area.h);
+        }
+        w->area_ = e.area;
+    }
+}
+
+void EditorHost::Detach(int slot, GlWidget* w)
+{
+    auto it = slots_.find(slot);
+    if (it == slots_.end() || (w && it->second.widget != w))
+        return;
+    if (it->second.widget)
+        it->second.widget->slot_ = 0;
+    it->second.widget = nullptr;
+    if (focus_ == slot)
+        focus_ = 0;
+}
+
+GlWidget* EditorHost::At(int slot) const
+{
+    auto it = slots_.find(slot);
+    return it == slots_.end() ? nullptr : it->second.widget;
+}
+
+void EditorHost::HideGroup(const std::string& group)
+{
+    for (auto& [slot, e] : slots_)
+        if (e.group == group)
+            SetArea(slot, {});
+}
+
+void EditorHost::SetArea(int slot, const gfx::Rect& logical)
+{
+    Entry& e = slots_[slot];
+    const bool resized = e.area.w != logical.w || e.area.h != logical.h;
+    e.area = logical;
+    if (e.widget) {
+        e.widget->area_ = logical;
+        if (resized && e.widget->Shown())
+            e.widget->Resized(logical.w, logical.h);
+    }
 }
 
 void EditorHost::Draw(gfx::MsdfText& text, float scale)
 {
-    auto px = [scale](const gfx::Rect& r) { return gfx::Rect{r.x * scale, r.y * scale, r.w * scale, r.h * scale}; };
-    const gfx::Rect& t = areas_[size_t(View::Tracker)];
-    if (t.w > 0 && t.h > 0)
-        tracker_.Draw(text, px(t), scale);
-    // The other views' ports draw here.
-    for (View v : {View::SampleWave, View::SynthWave, View::SynthTables, View::MidiHex}) {
-        const gfx::Rect& r = areas_[size_t(v)];
-        if (r.w > 0 && r.h > 0)
-            text.FillRect(px(r), gfx::Color::Rgb(tracker_.Theme().ground));
+    // In slot order: the main views, the panels, then the dialogs' controls
+    // (over what may lie under their dialog).
+    for (auto& [slot, e] : slots_) {
+        if (e.area.w <= 0 || e.area.h <= 0)
+            continue;
+        Canvas c(text, e.area, scale);
+        if (e.widget)
+            e.widget->Paint(c);
+        else
+            c.Fill(0, 0, e.area.w, e.area.h, tracker_.Theme().ground);
+        c.Flush();
     }
+    glDisable(GL_SCISSOR_TEST);
 }
 
-bool EditorHost::KeyPressed(View v, const Key& k)
+bool EditorHost::KeyPressed(int slot, const Key& k)
 {
-    if (v != View::Tracker)
-        return false;
-    // The first keys of TrackerWin's handler; the rest come with its port.
-    if (k.text == kUp) { tracker_.MoveLines(-1); return true; }
-    if (k.text == kDown) { tracker_.MoveLines(1); return true; }
-    if (k.text == kPageUp) { tracker_.MoveLines(-16); return true; }
-    if (k.text == kPageDown) { tracker_.MoveLines(16); return true; }
-    if (k.text == kLeft) { tracker_.MoveTrack(-1); return true; }
-    if (k.text == kRight) { tracker_.MoveTrack(1); return true; }
-    return false;
+    GlWidget* w = At(slot);
+    return w && w->KeyDown(k);
 }
 
-bool EditorHost::KeyReleased(View, const Key&)
+bool EditorHost::KeyReleased(int slot, const Key& k)
 {
-    return false;
+    GlWidget* w = At(slot);
+    return w && w->KeyUp(k);
+}
+
+void EditorHost::Pointer(int slot, Mouse m)
+{
+    GlWidget* w = At(slot);
+    if (m.kind == Mouse::Kind::Down) {
+        const uint64_t now = SDL_GetTicks();
+        if (slot == lastDownSlot_ && m.button == lastDownButton_ && now - lastDownMs_ <= 500 &&
+            std::fabs(m.x - lastDownX_) <= 4 && std::fabs(m.y - lastDownY_) <= 4) {
+            m.kind = Mouse::Kind::DoubleClick;   // WM_LBUTTONDBLCLK (instead of the second down)
+            lastDownMs_ = 0;
+        } else {
+            lastDownMs_ = now;
+        }
+        lastDownSlot_ = slot;
+        lastDownX_ = m.x;
+        lastDownY_ = m.y;
+        lastDownButton_ = m.button;
+        pressed_ = true;
+    } else if (m.kind == Mouse::Kind::Up) {
+        pressed_ = false;
+    }
+    if (w)
+        w->MouseEvent(m);
+}
+
+void EditorHost::Moved(int slot, float x, float y)
+{
+    GlWidget* w = At(slot);
+    if (!w)
+        return;
+    Mouse m;
+    m.kind = Mouse::Kind::Move;
+    m.button = pressed_ ? lastDownButton_ : Mouse::Button::None;
+    m.x = x;
+    m.y = y;
+    const SDL_Keymod mod = SDL_GetModState();
+    m.shift = mod & SDL_KMOD_SHIFT;
+    m.control = mod & SDL_KMOD_CTRL;
+    m.alt = mod & SDL_KMOD_ALT;
+    w->MouseEvent(m);
+}
+
+bool EditorHost::Scroll(int slot, float dx, float dy, const Mouse& at)
+{
+    GlWidget* w = At(slot);
+    return w && w->Wheel(dx, dy, at);
+}
+
+void EditorHost::Focused(int slot, bool focus)
+{
+    if (focus)
+        focus_ = slot;
+    else if (focus_ == slot)
+        focus_ = 0;
+    if (GlWidget* w = At(slot)) {
+        w->focus_ = focus;
+        w->Focus(focus);
+    }
 }
 
 } // namespace editor

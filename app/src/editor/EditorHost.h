@@ -1,44 +1,64 @@
-// The GL views in the holes of the Slint layout (ui/main.slint GlView): the
-// tracker, the sample editor's waveform, the synth editor's wave and tables,
-// the MIDI message editor's hex view. Each is drawn with MSDF text and
-// rectangles under the Slint layer; input arrives as Slint events.
+// The GL-drawn windows (GlWidget) in the holes of the Slint layout: the
+// tracker, the sample editor's waveform, the custom controls of MED's
+// dialogs ... Each is attached to a slot (editor/Slots.h); the slot's
+// GlArea (app/ui/glarea.slint) reports where it is and passes its input.
 #pragma once
 
+#include "editor/GlWidget.h"
 #include "editor/TrackerView.h"
 #include "gfx/MsdfText.h"
 
-#include <array>
 #include <cstdint>
+#include <map>
+#include <string>
 
 namespace editor {
 
-enum class View { Tracker = 0, SampleWave, SynthWave, SynthTables, MidiHex, Count };
-
-struct Key {
-    std::string text;   // Slint's KeyEvent text (special keys as private-use characters)
-    bool control = false, shift = false, alt = false, repeat = false;
-};
-
 class EditorHost {
 public:
-    // Where a view is, in logical pixels (Slint's); empty: not shown.
-    void SetArea(View v, const gfx::Rect& logical);
-    const gfx::Rect& Area(View v) const { return areas_[size_t(v)]; }
+    EditorHost();
 
-    // Draws every shown view (framebuffer pixels = logical * scale).
+    // Puts a widget in a slot (replacing what was there); the widget stays
+    // the caller's. `group` names who owns it (a panel's name, "dialog:142")
+    // so HideGroup can blank them all when their panel closes.
+    void Attach(int slot, GlWidget* w, const std::string& group = {});
+    // Takes the widget out (only if it is still the one in the slot, when given).
+    void Detach(int slot, GlWidget* w = nullptr);
+    GlWidget* At(int slot) const;
+    // A panel or dialog went away: its areas are no longer on screen.
+    void HideGroup(const std::string& group);
+
+    // From the GlAreas (window coordinates, logical px).
+    void SetArea(int slot, const gfx::Rect& logical);
     void Draw(gfx::MsdfText& text, float scale);
     // The ground colour of the views; the key colour is one step from it.
     uint32_t Ground() const { return tracker_.Theme().ground; }
 
-    bool KeyPressed(View v, const Key& k);
-    bool KeyReleased(View v, const Key& k);
-    void Focused(View v) { focus_ = v; }
+    bool KeyPressed(int slot, const Key& k);
+    bool KeyReleased(int slot, const Key& k);
+    void Pointer(int slot, Mouse m);
+    void Moved(int slot, float x, float y);
+    bool Scroll(int slot, float dx, float dy, const Mouse& at);
+    void Focused(int slot, bool focus);
+    // The slot with the keyboard focus (0: none of the GL areas).
+    int FocusSlot() const { return focus_; }
 
     TrackerView& Tracker() { return tracker_; }
 
 private:
-    std::array<gfx::Rect, size_t(View::Count)> areas_{};
-    View focus_ = View::Tracker;
+    struct Entry {
+        GlWidget* widget = nullptr;
+        gfx::Rect area{};   // as last reported, kept while no widget is attached
+        std::string group;
+    };
+    std::map<int, Entry> slots_;
+    int focus_ = 0;
+    // double clicks (Slint reports only downs and ups)
+    uint64_t lastDownMs_ = 0;
+    int lastDownSlot_ = 0;
+    float lastDownX_ = 0, lastDownY_ = 0;
+    Mouse::Button lastDownButton_ = Mouse::Button::None;
+    bool pressed_ = false;
     TrackerView tracker_;
 };
 

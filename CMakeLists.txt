@@ -3,6 +3,10 @@ cmake_minimum_required(VERSION 3.24)
 # MED SoundStudio 2, ported from the decompiled MED.exe (docs/PLAN.md).
 project(MEDSoundStudio VERSION 2.1.0 LANGUAGES C CXX)
 
+# The pinned submodules (SDL, rtmidi, highlife, minimp3). A git worktree has
+# none checked out: point this at a checkout that has them.
+set(MED_THIRD_PARTY ${PROJECT_SOURCE_DIR}/third_party CACHE PATH "Where the third_party submodules are")
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

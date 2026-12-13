@@ -51,7 +51,9 @@ export global Win {
     in property <color> accent: #0078d7;          // slider fills, check marks
     in property <color> accent-pressed: #005499;
     in property <color> shadow: #00000040;
-    in property <color> backdrop: #00000028;      // behind a modal dialog
+    // behind a modal dialog: none, as Windows (a tint would also hide the GL
+    // views under it, which show through the key colour only where it is exact)
+    in property <color> backdrop: transparent;
     in property <bool> dark: false;               // the Dark window theme
     // Microsoft Sans Serif 8.25 pt in the song window and dialogs, Segoe UI 9
     // pt in menus, toolbar and status bar: 11 and 12 px at 96 DPI.

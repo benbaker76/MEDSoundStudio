@@ -1,0 +1,20 @@
+// The port of ui.dialogs (MIDIMsgEdDlg, DIALOG 173, HexEdit_Int).
+// Its state for C++ is in MidiMsgUi; main.slint re-exports it.
+
+import { Win } from "../win.slint";
+import { GlArea } from "../glarea.slint";
+import { Panel, Panels } from "panel.slint";
+import { D173Body } from "../generated/dialogs.slint";
+
+export global MidiMsgUi {
+}
+
+export component MidiMessagesPanel inherits Panel {
+    name: "midi-messages";
+    title: "MIDI Message Editor";
+    // the dialog at its own size, the panel free to be wider
+    Rectangle {
+        clip: true;
+        D173Body { x: 0; y: 0; }
+    }
+}

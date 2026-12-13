@@ -1,0 +1,12 @@
+// The port of ui.vst (VstConfig, PluginDlg, BallSlider, VSTWidget): the VST
+// plug-in windows MED drew with Qt, as layers over the window (like the
+// dialogs). Its state for C++ is in VstUi; main.slint re-exports it.
+
+import { Win } from "../win.slint";
+import { GlArea } from "../glarea.slint";
+
+export global VstUi {
+}
+
+export component VstLayer inherits Rectangle {
+}

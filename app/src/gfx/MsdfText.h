@@ -95,6 +95,8 @@ public:
     void Begin(int viewportW, int viewportH);
     // A filled rectangle.
     void FillRect(const Rect& r, Color c);
+    // A filled quadrilateral, corners in order (x0,y0 .. x3,y3): lines.
+    void FillQuad(const float (&xy)[8], Color c);
     // Cells of a grid of cellW x cellH placed at origin.
     void Cells(const Cell* cells, int count, float originX, float originY, float cellW, float cellH);
     // A line of text, one cell per character.

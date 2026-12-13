@@ -84,7 +84,7 @@ function(_hl_replace var file from to)
 endfunction()
 
 function(highlife_stage out_dir out_sources)
-    set(_src ${PROJECT_SOURCE_DIR}/third_party/highlife)
+    set(_src ${MED_THIRD_PARTY}/highlife)
     if(NOT EXISTS ${_src}/Highlife/Highlife.cpp)
         message(FATAL_ERROR "third_party/highlife is empty -- run: git submodule update --init")
     endif()

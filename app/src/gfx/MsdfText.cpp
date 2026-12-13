@@ -287,6 +287,17 @@ void MsdfText::FillRect(const Rect& r, Color c)
     addQuad(r.x, r.y, r.x + r.w, r.y + r.h, 0, 0, 0, 0, c, 1.0f);
 }
 
+void MsdfText::FillQuad(const float (&xy)[8], Color c)
+{
+    mark(nullptr);
+    uint32_t base = static_cast<uint32_t>(vertices_.size());
+    for (int i = 0; i < 4; i++)
+        vertices_.push_back({xy[2 * i], xy[2 * i + 1], 0, 0, c.r, c.g, c.b, c.a, 1.0f});
+    for (uint32_t i : {0u, 1u, 2u, 0u, 2u, 3u})
+        indices_.push_back(base + i);
+    batches_.back().count += 6;
+}
+
 void MsdfText::addFace(const Face& face, const Cell* cells, int count, float ox, float oy, float cellW, float cellH,
                        bool fill)
 {
