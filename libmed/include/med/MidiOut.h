@@ -85,6 +85,7 @@ public:
     // 0x500 -> midiOutLongMsg; on failure the slot was released at once,
     // on success MOM_DONE came later).
     void threadProc();
+    bool sendNext(bool wait);
 
 private:
     struct Slot {

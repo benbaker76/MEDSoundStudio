@@ -9,7 +9,7 @@
 // is dialog id * 0x10000 + the control's index in the dialog's model.
 
 export global GlInput {
-    in property <color> key: #010102;
+    in property <color> key: #ff00ff;   // platform::kKeyColor
     // Where the slot is, in window coordinates (logical px); 0 x 0 when hidden.
     callback geometry(int /* slot */, length, length, length, length);
     callback key-pressed(int, KeyEvent) -> bool;

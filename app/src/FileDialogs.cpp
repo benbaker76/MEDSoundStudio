@@ -1,6 +1,7 @@
 #include "FileDialogs.h"
 
 #include "App.h"
+#include "platform/Web.h"
 
 #include <memory>
 
@@ -26,7 +27,7 @@ struct Pending {
     }
 };
 
-void SDLCALL Answered(void* user, const char* const* files, int filter)
+[[maybe_unused]] void SDLCALL Answered(void* user, const char* const* files, int filter)
 {
     std::unique_ptr<Pending> p(static_cast<Pending*>(user));
     if (!files || !files[0])
@@ -55,6 +56,50 @@ void Save(const std::vector<Filter>& filters, const std::string& defaultName,
     Save(filters, defaultName, 1, PathOnly(std::move(done)));
 }
 
+#ifdef __EMSCRIPTEN__
+// The browser's choosers: Open picks a file from the computer (copied into
+// the browser's folder first); Save writes into /med/Songs and hands the
+// file to the browser as a download.
+namespace {
+std::string Accept(const std::vector<Filter>& filters)
+{
+    std::string accept;
+    for (const Filter& f : filters) {
+        size_t a = 0;
+        while (a <= f.pattern.size()) {
+            size_t b = f.pattern.find(';', a);
+            if (b == std::string::npos)
+                b = f.pattern.size();
+            const std::string ext = f.pattern.substr(a, b - a);
+            if (ext == "*")
+                return "";
+            if (!ext.empty())
+                accept += (accept.empty() ? "." : ",.") + ext;
+            a = b + 1;
+        }
+    }
+    return accept;
+}
+} // namespace
+
+void Open(const std::vector<Filter>& filters, const std::string&, int defaultFilter, DoneWithFilter done)
+{
+    web::PickFile(Accept(filters), [done = std::move(done), defaultFilter](const std::string& path) {
+        slint::invoke_from_event_loop([done, path, defaultFilter] { done(path, defaultFilter); });
+    });
+}
+
+void Save(const std::vector<Filter>&, const std::string& defaultPath, int defaultFilter, DoneWithFilter done)
+{
+    std::string name = defaultPath.substr(defaultPath.find_last_of("/\\") + 1);
+    if (name.empty())
+        name = "Untitled.med";
+    const std::string path = std::string(web::SongsDir()) + "/" + name;
+    done(path, defaultFilter);
+    web::SyncFS();
+    web::Download(path);
+}
+#else
 void Open(const std::vector<Filter>& filters, const std::string& folder, int defaultFilter, DoneWithFilter done)
 {
     auto* p = new Pending(filters, std::move(done), defaultFilter);
@@ -68,5 +113,7 @@ void Save(const std::vector<Filter>& filters, const std::string& defaultPath, in
     SDL_ShowSaveFileDialog(Answered, p, TheApp().window, p->filters.data(), int(p->filters.size()),
                            defaultPath.empty() ? nullptr : defaultPath.c_str());
 }
+
+#endif
 
 } // namespace files

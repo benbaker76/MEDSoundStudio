@@ -86,7 +86,13 @@ void main() {
 }
 )";
 
-// Nearest sampling at one texel a pixel, so the key compares exactly.
+// Nearest sampling at one texel a pixel, so the key compares exactly. The
+// key is magenta (kKeyColor): where Slint drew a grey v with alpha a over a
+// GL view's hole, the pixel is (v a + 1 - a, v a, v a + 1 - a); red minus
+// green is 1 - a, and green / a is v. Such pixels (shadows, anti-aliased
+// edges of grey things) are blended over the view, premultiplied; the key
+// itself (a = 0) is left out; every other pixel is opaque. (Slint's C++
+// software renderer gives no alpha channel of its own.)
 const char* CompositeFragment = R"(
 in vec2 v_uv;
 out vec4 o_color;
@@ -94,8 +100,15 @@ uniform sampler2D u_slint;
 uniform vec3 u_key;
 void main() {
     vec3 c = texture(u_slint, v_uv).rgb;
-    if (all(lessThan(abs(c - u_key), vec3(0.5 / 255.0))))
-        discard;
+    const float e = 0.5 / 255.0;
+    if (abs(c.r - c.b) < 3.0 * e && c.r - c.g > e) {
+        float a = 1.0 - (c.r + c.b) * 0.5 + c.g;
+        if (a < e)
+            discard;
+        float v = clamp(c.g / a, 0.0, 1.0);
+        o_color = vec4(vec3(v) * a, a);
+        return;
+    }
     o_color = vec4(c, 1.0);
 }
 )";
@@ -413,7 +426,8 @@ void SdlWindowAdapter::Composite(int framebufferW, int framebufferH)
     if (!program_ || !texW_)
         return;
     glViewport(0, 0, framebufferW, framebufferH);
-    glDisable(GL_BLEND);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);   // premultiplied (see CompositeFragment)
     glUseProgram(program_);
     glUniform3f(uKey_, ((keyColor_ >> 16) & 0xFF) / 255.0f, ((keyColor_ >> 8) & 0xFF) / 255.0f,
                 (keyColor_ & 0xFF) / 255.0f);
@@ -423,6 +437,7 @@ void SdlWindowAdapter::Composite(int framebufferW, int framebufferH)
     glBindVertexArray(vao_);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     glBindVertexArray(0);
+    glDisable(GL_BLEND);
 }
 
 } // namespace platform

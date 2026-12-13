@@ -25,6 +25,11 @@
 #include "platform/SdlSlintPlatform.h"
 #include "ui/Startup.h"
 #include "WindowIcon.h"
+#include "platform/Web.h"
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 #include <med/AppState.h>
 #include <med/Config.h>
@@ -281,15 +286,28 @@ int main(int argc, char** argv)
     }
 
     SDL_SetAppMetadata("MED SoundStudio", MED_VERSION, "medsoundstudio");
+#ifdef __EMSCRIPTEN__
+    web::Init();
+    // MED.cfg in the browser's persistent folder (med_pre.js loads it before main)
+    if (g_app.cfgPath.empty())
+        g_app.cfgPath = std::string(web::DataDir()) + "/MED.cfg";
+#endif
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_EVENTS)) {
         SDL_Log("SDL_Init: %s", SDL_GetError());
         return 1;
     }
+#ifdef __EMSCRIPTEN__
+    // WebGL 2
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#else
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
 #ifdef __APPLE__
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
+#endif
 #endif
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
@@ -355,9 +373,9 @@ int main(int argc, char** argv)
 
     g_app.ui = MainWindow::create();
     {
-        // The key colour: one step of blue off the views' ground.
-        const uint32_t ground = g_app.editors.Ground();
-        const uint32_t key = (ground & 0xFFFF00) | ((ground & 0xFF) ^ 1);
+        // The key colour: magenta, so the compositor can tell how much of it
+        // a translucent grey over a GL view (a shadow) let through.
+        const uint32_t key = platform::kKeyColor;
         (*g_app.ui)->global<GlInput>().set_key(slint::Color::from_rgb_uint8(uint8_t(key >> 16), uint8_t(key >> 8), uint8_t(key)));
         if (auto* a = g_app.platform->Adapter())
             a->SetKeyColor(key);
@@ -381,8 +399,7 @@ int main(int argc, char** argv)
     }
     mainwin::OctaMEDWin::SendMain(med::MainMsg::TitleChanged);
     if (auto* a = g_app.platform->Adapter()) {
-        const uint32_t ground = g_app.editors.Ground();
-        a->SetKeyColor((ground & 0xFFFF00) | ((ground & 0xFF) ^ 1));
+        a->SetKeyColor(platform::kKeyColor);
     }
     if (!OpenAudio())
         SetStatus("No audio device");
@@ -395,8 +412,21 @@ int main(int argc, char** argv)
     if (!msgboxAtStart.empty())
         ui::MessageBox(msgboxAtStart, "MED SoundStudio", ui::MB_YESNOCANCEL | ui::MB_ICONQUESTION);
 
+#ifdef __EMSCRIPTEN__
+    // The page's Open button and dropped files (copied into /med/Songs), and
+    // its "Download song". main returns into the browser's frame loop.
+    web::SetHooks({
+        [](const std::string& path) {
+            slint::invoke_from_event_loop([path] { mainwin::OctaMEDWin::OnDropFile(path); });
+        },
+        [] { return g_app.songPath; },
+        nullptr,
+    });
+    emscripten_set_main_loop([] { Frame(); }, 0, true);
+#else
     while (g_app.running)
         Frame();
+#endif
 
     g_app.audio.Close();
     ui::CloseAllDialogs();

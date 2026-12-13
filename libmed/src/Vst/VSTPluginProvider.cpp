@@ -117,7 +117,13 @@ QtDateTime fileDate(const fs::path& p) {
     std::error_code ec;
     const auto t = fs::last_write_time(p, ec);
     if (ec) return QtDateTime{};
+#if defined(_LIBCPP_VERSION)
+    // libc++ (Emscripten, macOS) has no clock_cast: through the two clocks' now
+    const auto sys = std::chrono::time_point_cast<std::chrono::system_clock::duration>(
+        t - fs::file_time_type::clock::now() + std::chrono::system_clock::now());
+#else
     const auto sys = std::chrono::clock_cast<std::chrono::system_clock>(t);
+#endif
     const int64_t ms = std::chrono::duration_cast<std::chrono::milliseconds>(sys.time_since_epoch()).count();
     return QtDateTime::fromUnixMs(ms);
 }

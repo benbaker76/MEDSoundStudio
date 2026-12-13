@@ -31,6 +31,12 @@
 
 namespace platform {
 
+// The colour of the GL views' holes in Slint's frame (app/ui/glarea.slint's
+// GlInput.key). Magenta: a grey drawn over it with alpha a (a drop shadow,
+// an anti-aliased edge) comes out as (v a + 1 - a, v a, v a + 1 - a), so
+// the compositor recovers a and v and blends the grey over the GL view.
+constexpr uint32_t kKeyColor = 0xFF00FF;
+
 class SdlWindowAdapter;
 
 class SdlSlintPlatform : public slint::platform::Platform {

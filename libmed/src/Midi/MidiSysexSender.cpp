@@ -5,10 +5,19 @@
 
 namespace med {
 
+// Without threads (the web build has no pthreads: std::thread throws)
+// MED's sender thread's work is done inline when a slot is posted; Web
+// MIDI's send does not block.
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+#define MED_SYSEX_INLINE 1
+#endif
+
 // 0x474E70
 MidiSysexSender::MidiSysexSender()
 {
+#ifndef MED_SYSEX_INLINE
     thread_ = std::thread([this] { threadProc(); });
+#endif
 }
 
 // MidiOut's destructor (0x476B20) posted WM_QUIT to the thread and waited
@@ -37,15 +46,24 @@ void MidiSysexSender::releaseSlot(Slot& s)
 // 0x474DB0
 void MidiSysexSender::threadProc()
 {
+    while (sendNext(true)) {
+    }
+}
+
+// One posted slot sent (the thread loop's body); false at WM_QUIT, or with
+// `wait` false when nothing is posted.
+bool MidiSysexSender::sendNext(bool wait)
+{
     for (;;) {
         int idx = -1;
         IMidiOutPort* out = nullptr;
         std::vector<uint8_t> data;
         {
             std::unique_lock<std::recursive_mutex> g(lock_);
-            postedEvent_.wait(g, [this] { return quit_ || !posted_.empty(); });
+            if (wait)
+                postedEvent_.wait(g, [this] { return quit_ || !posted_.empty(); });
             if (posted_.empty())
-                return;  // WM_QUIT
+                return false;  // WM_QUIT
             idx = posted_.front();
             posted_.pop_front();
             Slot& s = slots_[size_t(idx)];
@@ -58,7 +76,7 @@ void MidiSysexSender::threadProc()
         if (ok) {
             // MOM_DONE (MidiOut::midiOutProc 0x475BA0)
             onDone(idx);
-            continue;
+            return true;
         }
         // midiOutLongMsg failed: the slot is released at once.
         std::lock_guard<std::recursive_mutex> g(lock_);
@@ -71,6 +89,7 @@ void MidiSysexSender::threadProc()
         // waited for the next MOM_DONE; the port wakes it.
         doneSignalled_ = true;
         doneEvent_.notify_all();
+        return true;
     }
 }
 
@@ -108,6 +127,10 @@ void MidiSysexSender::send(int slotId)
         s.queued = true;
     }
     postedEvent_.notify_all();
+#ifdef MED_SYSEX_INLINE
+    while (sendNext(false)) {
+    }
+#endif
 }
 
 // 0x474FB0

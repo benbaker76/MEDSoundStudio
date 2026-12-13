@@ -20,7 +20,7 @@ std::vector<std::string> AudioDevice::DeviceNames()
 bool AudioDevice::Open(const std::string& deviceName, int sampleRate, int channels, int bits, Render render)
 {
     Close();
-#ifdef __EMSCRIPTEN__
+#ifdef MED_AUDIO_WORKLET
     // the AudioWorklet takes 16-bit samples
     if (bits == 16 && AudioWeb::Available() &&
         web_.Open(deviceName, sampleRate, channels,
@@ -60,7 +60,7 @@ bool AudioDevice::Open(const std::string& deviceName, int sampleRate, int channe
 
 bool AudioDevice::IsOpen() const
 {
-#ifdef __EMSCRIPTEN__
+#ifdef MED_AUDIO_WORKLET
     if (web_.IsOpen())
         return true;
 #endif
@@ -69,7 +69,7 @@ bool AudioDevice::IsOpen() const
 
 void AudioDevice::Close()
 {
-#ifdef __EMSCRIPTEN__
+#ifdef MED_AUDIO_WORKLET
     web_.Close();
 #endif
     if (stream_) {
@@ -80,7 +80,7 @@ void AudioDevice::Close()
 
 void AudioDevice::Pause(bool paused)
 {
-#ifdef __EMSCRIPTEN__
+#ifdef MED_AUDIO_WORKLET
     if (web_.IsOpen()) {
         web_.Pause(paused);
         return;
@@ -96,7 +96,7 @@ void AudioDevice::Pause(bool paused)
 
 uint64_t AudioDevice::FramesRendered() const
 {
-#ifdef __EMSCRIPTEN__
+#ifdef MED_AUDIO_WORKLET
     if (web_.IsOpen())
         return web_.FramesRendered();
 #endif
@@ -105,7 +105,7 @@ uint64_t AudioDevice::FramesRendered() const
 
 uint64_t AudioDevice::FramesPlayed() const
 {
-#ifdef __EMSCRIPTEN__
+#ifdef MED_AUDIO_WORKLET
     if (web_.IsOpen())
         return web_.FramesPlayed();
 #endif
@@ -121,7 +121,7 @@ uint64_t AudioDevice::FramesPlayed() const
 
 uint64_t AudioDevice::QueuedBytes() const
 {
-#ifdef __EMSCRIPTEN__
+#ifdef MED_AUDIO_WORKLET
     if (web_.IsOpen())
         return web_.QueuedBytes();
 #endif

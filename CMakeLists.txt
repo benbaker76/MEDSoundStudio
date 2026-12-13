@@ -5,6 +5,13 @@ project(MEDSoundStudio VERSION 2.1.0 LANGUAGES C CXX)
 
 # The pinned submodules (SDL, rtmidi, highlife, minimp3). A git worktree has
 # none checked out: point this at a checkout that has them.
+# The web build: MED's code throws and catches (OM_Error ...), and Slint is
+# built with wasm exceptions; without this flag catch blocks never run.
+if(EMSCRIPTEN)
+    add_compile_options(-fwasm-exceptions)
+    add_link_options(-fwasm-exceptions)
+endif()
+
 set(MED_THIRD_PARTY ${PROJECT_SOURCE_DIR}/third_party CACHE PATH "Where the third_party submodules are")
 
 set(CMAKE_CXX_STANDARD 20)

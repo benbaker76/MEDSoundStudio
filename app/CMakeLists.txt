@@ -31,6 +31,10 @@ set(RTMIDI_BUILD_TESTING OFF CACHE BOOL "" FORCE)
 set(RTMIDI_API_JACK OFF CACHE BOOL "" FORCE)
 if(EXISTS ${MED_THIRD_PARTY}/rtmidi/CMakeLists.txt)
     add_subdirectory(${MED_THIRD_PARTY}/rtmidi ${CMAKE_BINARY_DIR}/third_party/rtmidi EXCLUDE_FROM_ALL)
+    if(EMSCRIPTEN)
+        # RtMidi's CMake knows no Emscripten; its Web MIDI backend is behind this
+        target_compile_definitions(rtmidi PRIVATE __WEB_MIDI_API__)
+    endif()
 else()
     FetchContent_Declare(rtmidi GIT_REPOSITORY https://github.com/thestk/rtmidi.git
         GIT_TAG 7e31b5bfcc9350058fbaf81d62a8eb39dd29c5f7 EXCLUDE_FROM_ALL)
@@ -64,7 +68,10 @@ if(WIN32)
     target_sources(MED PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/MED.rc")
     # CMake doesn't scan .rc files: the icon in the build graph, or it's never rebuilt
     set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/MED.rc" PROPERTIES OBJECT_DEPENDS "${MED_ICO}")
-elseif(APPLE AND NOT EMSCRIPTEN)
+elseif(EMSCRIPTEN)
+    # WebGL 2, the page (shell, IndexedDB, Web Audio, Web MIDI): app/web
+    include(${CMAKE_CURRENT_SOURCE_DIR}/web/MedWeb.cmake)
+elseif(APPLE)
     set(MED_ICNS "${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/MED.icns")
     target_sources(MED PRIVATE "${MED_ICNS}")
     set_source_files_properties("${MED_ICNS}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
@@ -74,6 +81,13 @@ endif()
 target_link_libraries(MED PRIVATE med::med SDL3::SDL3-static rtmidi Slint::Slint)
 
 if(MSVC)
+    # Slint's generated C++ (thousands of C4244 / C4060 at /W4): not ours to fix
+    get_target_property(_med_sources MED SOURCES)
+    foreach(_src IN LISTS _med_sources)
+        if(_src MATCHES "slint_generated_")
+            set_source_files_properties(${_src} PROPERTIES COMPILE_OPTIONS "/w")
+        endif()
+    endforeach()
     target_compile_options(MED PRIVATE /W4 /permissive- /utf-8)
     # NOUSER: winuser.h (which SDL's GL header pulls in) defines IDOK,
     # MB_OK, BN_CLICKED, MessageBox ... as macros, the names the dialog ports
