@@ -1,19 +1,9 @@
 #include "Commands.h"
 
 #include "App.h"
-#include "FileDialogs.h"
 #include "LangStrings.h"
 #include "generated/Commands.h"
 
-#include <med/AppState.h>
-#include <med/Errors.h>
-#include <med/Host.h>
-#include <med/MmdSaver.h>
-#include <med/Player.h>
-#include <med/Song.h>
-#include <med/SongLoader.h>
-
-#include <cstdio>
 #include <map>
 #include <memory>
 #include <vector>
@@ -45,128 +35,6 @@ std::string CommandName(int id)
         if (const auto* n = FindNode(generated::Menu(m), id))
             return n->text;
     return "command " + std::to_string(id);
-}
-
-med::Song* Song() { return med::app().curSong.get(); }
-med::Player* Player() { return med::app().player.get(); }
-
-// Plays or stops through MED's Player, reporting MED's errors (another
-// MED holding the player lock: string 289).
-void Play(bool fromCursor, bool blockMode)
-{
-    if (!Song() || !Player())
-        return;
-    try {
-        Player()->play(Song(), fromCursor, blockMode, true, false);
-    } catch (const med::OM_Error& e) {
-        if (e.showsMessage())
-            med::host().messageBox(e.message(), med::loadStr(e.captionId()), med::MsgBoxButtons::Ok);
-    }
-    RefreshStates();
-}
-
-void Stop()
-{
-    if (Player())
-        Player()->stop();
-    RefreshStates();
-}
-
-bool PlayingSong() { return Player() && Player()->playing && !Player()->playPos.blockOnly; }
-bool PlayingBlock() { return Player() && Player()->playing && Player()->playPos.blockOnly; }
-
-// ---- File (app_newSong 0x447D80, app_openSongDialog 0x447ED0, cmd_saveSong
-// 0x449D10 / app_saveSong 0x447B10, app_saveAsDialog 0x449CB0) -------------
-
-// MED asked to save changes first (sub_4B37A0); the dialog layer brings it.
-void NewSong()
-{
-    Stop();
-    {
-        std::lock_guard<std::recursive_mutex> g(med::app().songLock);
-        med::app().curSong = std::make_unique<med::Song>(false);
-    }
-    TheApp().songPath.clear();
-    med::app().modified = false;
-    SongChanged();
-}
-
-void OpenSong(const std::string& path)
-{
-    std::unique_ptr<med::Song> song;
-    try {
-        song = med::SongLoader::loadSongFile(path);
-    } catch (const med::OM_Error& e) {
-        if (e.showsMessage())
-            med::host().messageBox(e.message(), med::loadStr(e.captionId()), med::MsgBoxButtons::Ok);
-        return;
-    }
-    if (!song) {
-        SetStatus("Not a song MED can load: " + path);
-        return;
-    }
-    Stop();
-    {
-        std::lock_guard<std::recursive_mutex> g(med::app().songLock);
-        med::app().curSong = std::move(song);
-    }
-    TheApp().songPath = path;
-    med::app().modified = false;
-    SongChanged();
-}
-
-void SaveSongTo(const std::string& path)
-{
-    if (!Song())
-        return;
-    try {
-        med::MmdSaver::saveMMD3(*Song(), path, true, true, false, 0, 0);
-        TheApp().songPath = path;
-        med::app().modified = false;
-        SongChanged();
-        SetStatus("Saved " + path);
-    } catch (const med::OM_Error& e) {
-        if (e.showsMessage())
-            med::host().messageBox(e.message(), med::loadStr(e.captionId()), med::MsgBoxButtons::Ok);
-    }
-}
-
-const std::vector<files::Filter> kSongFilters = {
-    {"MED modules", "med;mmd0;mmd1;mmd2;mmd3"},
-    {"Modules (MED, MOD, S3M, XM, IT)", "med;mod;s3m;xm;it"},
-    {"MIDI files", "mid;midi"},
-    {"All files", "*"},
-};
-
-void RegisterBuiltins()
-{
-    Register(40033, {NewSong});                                                 // File > New
-    Register(40031, {[] { files::Open(kSongFilters, OpenSong); }});             // File > Open
-    Register(40032, {[] {                                                       // File > Save
-        if (TheApp().songPath.empty())
-            files::Save({{"MED modules", "med"}}, "Untitled.med", SaveSongTo);
-        else
-            SaveSongTo(TheApp().songPath);
-    }});
-    Register(40004, {[] { files::Save({{"MED modules", "med"}}, "Untitled.med", SaveSongTo); }});  // Save As
-    Register(40005, {[] { TheApp().running = false; }});                        // Exit (cmd_quit 0x448010)
-
-    // Transport (cmd_playSong 0x4497E0 .. cmd_stop 0x4498A0).
-    Register(40089, {[] { Play(false, false); }});                              // Play Song
-    Register(40028, {[] {                                                       // Continue Song
-        if (!Player() || !Player()->playing || Player()->playPos.blockOnly)
-            Play(true, false);
-        else
-            Stop();
-    }, nullptr, PlayingSong});
-    Register(40030, {[] { Play(false, true); }});                               // Play Block
-    Register(40091, {[] {                                                       // Continue Block
-        if (PlayingBlock())
-            Stop();
-        else
-            Play(true, true);
-    }, nullptr, PlayingBlock});
-    Register(40029, {Stop});                                                    // Stop
 }
 
 } // namespace
@@ -202,7 +70,6 @@ void Init()
     const auto& g = (*TheApp().ui)->global<Commands>();
     g.set_states(g_states);
     g.on_run([](int id) { Run(id); });
-    RegisterBuiltins();
     RefreshStates();
 }
 

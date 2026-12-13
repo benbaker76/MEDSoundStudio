@@ -5,6 +5,7 @@
 #include "App.h"
 #include "Commands.h"
 #include "editor/TrackerView.h"
+#include "tracker/NoteEntry.h"
 #include "ui/HostEvents.h"
 #include "ui/Startup.h"
 
@@ -36,6 +37,7 @@ MED_UI_STARTUP(55)
     h.beginChordEntry = [] { T().BeginChordEntry(); };
     h.chordAdvanceTrack = [](bool done) { return T().ChordAdvanceTrack(done); };
     h.finishChordEntry = [] { T().FinishChordEntry(); };
+    h.previewNote = [](uint8_t note, unsigned instr, int track) { tracker::previewNote(note, instr, track); };
     h.setTrackOn = [](int track, bool on) { T().SetTrackOn(track, on); };
     h.setAllTracksOn = [](bool on) { T().SetAllTracksOn(on); };
     h.soloTrack = [](int track) { T().SoloTrack(track); };

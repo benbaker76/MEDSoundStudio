@@ -49,6 +49,8 @@ struct TrackerHooks {
     std::function<void(bool force)> syncToSubSong;                         // 0x4ADEA0 (0x8100 / 0x8101)
     std::function<void()> reapplySettings;                                 // 0x4ADD60 (0x8111)
     std::function<void(int track)> refreshTrackHeader;                     // 0x4B3400 (0x810D)
+    // added by ui-main: previewNote (0x4704F0): note, instrument (0-based), track.
+    std::function<void(uint8_t note, unsigned instr, int track)> previewNote;
 };
 TrackerHooks& Tracker();
 

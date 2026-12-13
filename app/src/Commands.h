@@ -1,6 +1,6 @@
 // MED's commands: the menu items and toolbar buttons by their WM_COMMAND id
-// (the port of OctaMEDWin's WM_COMMAND switch, 0x44B760, and the cmd_*
-// handlers 0x448010..0x449FA0), and the state of each (enabled, checked)
+// (OctaMEDWin's WM_COMMAND switch 0x44B760 is ported as handlers that each
+// part registers: mainwin/OctaMEDWinCommands.cpp the main window's), and the state of each (enabled, checked)
 // that the menus and toolbar show (MED's CmdStateMgr at g_app+552, its
 // CheckMenuItem / EnableMenuItem calls).
 #pragma once

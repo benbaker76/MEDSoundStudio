@@ -17,4 +17,11 @@ void Open(const std::vector<Filter>& filters, std::function<void(const std::stri
 void Save(const std::vector<Filter>& filters, const std::string& defaultName,
           std::function<void(const std::string&)> done);
 
+// The same with the filter the user chose (OPENFILENAME's nFilterIndex:
+// 1-based; `defaultFilter` when the platform's chooser does not say) and a
+// starting folder (FileReq's remembered directory; "" = the platform's).
+using DoneWithFilter = std::function<void(const std::string& path, int filterIndex)>;
+void Open(const std::vector<Filter>& filters, const std::string& folder, int defaultFilter, DoneWithFilter done);
+void Save(const std::vector<Filter>& filters, const std::string& defaultPath, int defaultFilter, DoneWithFilter done);
+
 } // namespace files
