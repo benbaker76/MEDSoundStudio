@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Makes the program's icon in every form from art/med-icon.svg (a flat
-redraw of MED's CD icon, art/CD.ICO):
+"""Makes the program's icon in every form from art/med-icon.svg (OctaMED's octagon,
+a flat redraw of MED's icon, art/CD.ICO):
 
   app/platform/windows/MED.ico      16..256 px, the .exe's icon (MED.rc)
   app/platform/macos/MED.icns       the .app bundle's

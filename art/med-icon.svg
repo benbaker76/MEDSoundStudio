@@ -1,14 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <!-- MED SoundStudio's icon: the original's CD (H:\CD.ICO, 16x16) drawn flat,
-       in the app's palette. The tile, the disc, its tracks, the reflection the
-       original had in pink, the hub. -->
-  <rect x="8" y="8" width="240" height="240" rx="52" fill="#1E2128"/>
-  <circle cx="128" cy="128" r="96" fill="#4C8DD6"/>
-  <path d="M128 128 L128 32 A96 96 0 0 1 211.1 80 Z" fill="#7FB3EA"/>
-  <path d="M128 128 L44.9 176 A96 96 0 0 1 32 128 Z" fill="#7FB3EA"/>
-  <path d="M128 128 L211.1 80 A96 96 0 0 1 222.5 112 Z" fill="#E58FA6"/>
-  <circle cx="128" cy="128" r="78" fill="none" stroke="#1E2128" stroke-opacity="0.18" stroke-width="3"/>
-  <circle cx="128" cy="128" r="62" fill="none" stroke="#1E2128" stroke-opacity="0.18" stroke-width="3"/>
-  <circle cx="128" cy="128" r="34" fill="#C9DDF4"/>
-  <circle cx="128" cy="128" r="14" fill="#1E2128"/>
+  <!-- MED SoundStudio's icon: OctaMED's octagon (the original, art/CD.ICO,
+       16x16) drawn flat in the app's palette: a faceted blue frame lit from
+       the top left, the dark face, the pink glint the original had. -->
+  <polygon points="237.0,173.2 173.2,237.0 161.7,209.3 209.3,161.7" fill="#3A73B8"/>
+  <polygon points="173.2,237.0 82.8,237.0 94.3,209.3 161.7,209.3" fill="#3A73B8"/>
+  <polygon points="82.8,237.0 19.0,173.2 46.7,161.7 94.3,209.3" fill="#4C8DD6"/>
+  <polygon points="19.0,173.2 19.0,82.8 46.7,94.3 46.7,161.7" fill="#7FB3EA"/>
+  <polygon points="19.0,82.8 82.8,19.0 94.3,46.7 46.7,94.3" fill="#A9CFF5"/>
+  <polygon points="82.8,19.0 173.2,19.0 161.7,46.7 94.3,46.7" fill="#A9CFF5"/>
+  <polygon points="173.2,19.0 237.0,82.8 209.3,94.3 161.7,46.7" fill="#7FB3EA"/>
+  <polygon points="237.0,82.8 237.0,173.2 209.3,161.7 209.3,94.3" fill="#4C8DD6"/>
+  <polygon points="209.3,161.7 161.7,209.3 94.3,209.3 46.7,161.7 46.7,94.3 94.3,46.7 161.7,46.7 209.3,94.3" fill="#1E2128"/>
+  <polygon points="180.0,161.9 165.9,176.0 146.1,176.0 132.0,161.9 132.0,142.1 146.1,128.0 165.9,128.0 180.0,142.1" fill="#E58FA6"/>
+  <polygon points="171.3,147.4 166.4,152.3 159.6,152.3 154.7,147.4 154.7,140.6 159.6,135.7 166.4,135.7 171.3,140.6" fill="#F6D3DC"/>
 </svg>
