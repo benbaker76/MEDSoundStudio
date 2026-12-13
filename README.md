@@ -7,7 +7,23 @@ Windows, Linux and in the web browser.
 
 ![MED SoundStudio playing a 12-track song: track oscilloscopes, VU meters and the spectrum behind the tracker, the sample editor below](docs/images/med-soundstudio.png)
 
-*Dedicated to Ray Burt-Frost.*
+*Dedicated to Ray Burt-Frost of RBF Software.*
+
+## A restoration project
+
+MED SoundStudio for Windows was published by RBF Software, Ray
+Burt-Frost's company. When A-EON Technology acquired the Amiga OctaMED
+rights in 2015, the Windows MED SoundStudio was not part of that
+acquisition, and the PC software has lain dormant ever since. Ray was
+disabled and losing his sight; when he could no longer run the business, he
+began giving out free keys to the program.
+
+This is a restoration and preservation project: it keeps MED SoundStudio
+alive on today's systems, as close to the original as it can be, and is
+dedicated to Ray. It was started by a friend of Ray's from the original MED
+mailing list, who maintained the MED V2 Wishlist and ran a forum for the
+software. It is what Ray would have wanted, had he been able to do it
+himself.
 
 The engine is MED's own, ported function by function: songs load, play,
 render and save as MED did them. MED's Win32 interface is carried over too:
@@ -41,10 +57,8 @@ On top of MED, as in Vortex Tracker 3:
 * `docs/` — `PLAN.md` (architecture, address map, the UI framework),
   `PORTING.md` (rules for porting the decompiled code), `GOLDEN.md` (checks
   against MED.exe).
-* `analysis/` — the reverse engineering: symbol map, struct layouts, the
-  decompiled code per module with names, notes, MED.exe's UI resources.
-* `tools/` — resource / toolbar extraction, the dialog and menu generators,
-  disassembler, icon and font generators, build scripts.
+* `tools/` — the dialog, menu and icon generators, font generator, build
+  scripts.
 
 ## Building
 
@@ -87,6 +101,4 @@ versions by Andrew Philpotts, James Killian, Ray Burt-Frost and George
 Yohng; RBF Software. The full credits are in the program (Help > Credits &
 Thanks).
 
-Third-party components and licences: THIRD-PARTY.md. The repository holds
-reverse-engineering material of MED.exe (`analysis/`) and its bitmaps:
-keep it private unless RBF Software's rights are settled.
+Third-party components and licences: THIRD-PARTY.md.
