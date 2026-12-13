@@ -1,15 +1,42 @@
-// The port of ui.instr (InstrListWin).
+// The port of ui.instr (InstrListWin): MED's "Instrument List" window, a
+// report-style SysListView32 with one row per instrument (63) and nine
+// columns (InstrListWin::create 0x4697D0, updateRow 0x469210). A click on a
+// row makes it the current instrument (onNotify 0x468B40, NM_CLICK).
 // Its state for C++ is in InstrListUi; main.slint re-exports it.
 
-import { Win } from "../win.slint";
-import { GlArea } from "../glarea.slint";
+import { Win, WinListView, WinColumn, WinListRow } from "../win.slint";
 import { Panel, Panels } from "panel.slint";
 
 export global InstrListUi {
+    // the window title (string 637)
+    in property <string> title: "Instrument List";
+    // " # ", Name, Mem Use, Loop Start, Loop Length, Loop, Transpose, Finetune, Volume
+    in property <[WinColumn]> columns;
+    in property <[WinListRow]> rows;
+    // the selected row (LVM_SETITEMSTATE in create / message 0x8100)
+    in-out property <int> current: -1;
+    // the columns' total width: the list scrolls sideways when the panel is narrower
+    in property <length> list-width: 560px;
+    // NM_CLICK on a row
+    callback clicked(int);
 }
 
 export component InstrumentListPanel inherits Panel {
     name: "instrument-list";
-    title: "Instrument List";
-    Rectangle { background: Win.window; }
+    title: InstrListUi.title;
+    fl := Flickable {
+        vertical-stretch: 1;
+        viewport-width: max(self.width, InstrListUi.list-width);
+        viewport-height: self.height;
+        WinListView {
+            x: 0;
+            y: 0;
+            width: max(fl.width, InstrListUi.list-width);
+            height: fl.height;
+            columns: InstrListUi.columns;
+            rows: InstrListUi.rows;
+            current <=> InstrListUi.current;
+            selected(r) => { InstrListUi.clicked(r); }
+        }
+    }
 }

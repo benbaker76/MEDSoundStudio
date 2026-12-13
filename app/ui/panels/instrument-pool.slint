@@ -1,15 +1,244 @@
-// The port of ui.instr (IPoolWin, IPoolDir).
+// The port of ui.instr (IPoolWin): MED's "Instrument Pool" window
+// (IPoolWin::create 0x469D10). Its menu bar (MENU 150) is the row of menu
+// titles at the top, its toolbar (bitmap 108) has the folder combo box MED
+// embedded in it (control 0x6F) on a row of its own, then the list view of
+// the current folder's entries (report view with six detail columns, or
+// list view: config 2350) and the status bar (updateStatusText 0x468BE0).
+// The list is drawn here rather than with WinListView: MED's was
+// multi-selection, with right clicks (MENU 197), keys and label editing.
 // Its state for C++ is in InstrPoolUi; main.slint re-exports it.
 
-import { Win } from "../win.slint";
-import { GlArea } from "../glarea.slint";
+import { Win, WinComboBox, WinTextBox, WinLabel } from "../win.slint";
+import { PoolToolBarSeg0, PoolToolBarSeg1 } from "../generated/toolbars.slint";
 import { Panel, Panels } from "panel.slint";
 
+// One list view item: the entry's name and its sub-items.
+export struct PoolRow {
+    cells: [string],
+    selected: bool,
+}
+
 export global InstrPoolUi {
+    in property <string> title: "Instrument Pool";
+    // MENU 150's popups
+    in property <[string]> menus: ["File", "Instrument", "Directories", "Settings"];
+    // string 476, the toolbar's label before the folder combo box
+    in property <string> folder-label: "Folder:";
+    in property <[string]> dirs;
+    in-out property <int> current-dir: -1;
+    // config 2350: LVS_REPORT (true) or LVS_LIST
+    in property <bool> details: true;
+    in property <[string]> column-titles;
+    in property <[length]> column-widths;
+    in property <length> list-width: 300px;
+    in property <[PoolRow]> rows;
+    in property <int> focus-row: -1;
+    // LVM_EDITLABEL: the row whose name is being edited, -1 none
+    in property <int> editing: -1;
+    in property <string> status;
+    // a menu title: its index, the popup's place (window coordinates)
+    callback menu(int, length, length);
+    // CBN_SELCHANGE of the folder combo box (0x6F)
+    callback dir-selected(int);
+    // NM_CLICK (left button down): the row, -1 below the items; control, shift
+    callback row-clicked(int, bool, bool);
+    // NM_RCLICK: the row, the place (window coordinates)
+    callback row-right-clicked(int, length, length);
+    // NM_DBLCLK: the row; control, shift, alt held
+    callback row-double-clicked(int, bool, bool, bool);
+    // LVN_KEYDOWN: the key's text, control, shift; true when used
+    callback key(string, bool, bool) -> bool;
+    // LVN_ENDLABELEDIT with a new text / cancelled
+    callback label-edited(int, string);
+    callback label-cancelled();
+}
+
+component MenuTitle inherits Rectangle {
+    in property <string> text;
+    in property <int> index;
+    width: t.preferred-width + 14px;
+    background: ta.has-hover ? Win.menu-hover : transparent;
+    t := Text {
+        text: root.text;
+        font-size: Win.font-size;
+        color: Win.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    ta := TouchArea {
+        clicked => {
+            InstrPoolUi.menu(root.index, self.absolute-position.x, self.absolute-position.y + self.height);
+        }
+    }
+}
+
+component PoolList inherits Rectangle {
+    in property <length> row-height: 17px;
+    in property <length> header-height: InstrPoolUi.details ? 20px : 0px;
+    background: Win.window;
+    border-width: 1px;
+    border-color: Win.frame;
+    clip: true;
+    fs := FocusScope {
+        key-pressed(event) => {
+            if InstrPoolUi.editing >= 0 {
+                if event.text == Key.Escape {
+                    InstrPoolUi.label-cancelled();
+                    return accept;
+                }
+                return reject;
+            }
+            if InstrPoolUi.key(event.text, event.modifiers.control, event.modifiers.shift) {
+                return accept;
+            }
+            return reject;
+        }
+    }
+    flick := Flickable {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        viewport-width: max(self.width, InstrPoolUi.details ? InstrPoolUi.list-width : self.width);
+        viewport-height: max(self.height, root.header-height + InstrPoolUi.rows.length * root.row-height);
+        // below the items: a click there clears the selection
+        TouchArea {
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down {
+                    fs.focus();
+                    if event.button == PointerEventButton.left {
+                        InstrPoolUi.row-clicked(-1, event.modifiers.control, event.modifiers.shift);
+                    }
+                }
+            }
+        }
+        if InstrPoolUi.details: HorizontalLayout {
+            y: 0;
+            height: root.header-height;
+            spacing: 0;
+            alignment: start;
+            for title[j] in InstrPoolUi.column-titles: Rectangle {
+                width: InstrPoolUi.column-widths[j];
+                background: Win.header;
+                Text {
+                    x: 6px;
+                    width: parent.width - 8px;
+                    text: title;
+                    font-size: Win.font-size;
+                    color: Win.text;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+                Rectangle { x: parent.width - 1px; width: 1px; background: Win.line; }
+            }
+        }
+        for row[r] in InstrPoolUi.rows: Rectangle {
+            y: root.header-height + r * root.row-height;
+            height: root.row-height;
+            width: InstrPoolUi.details ? InstrPoolUi.list-width : flick.width;
+            background: row.selected ? Win.item-selected : rta.has-hover ? Win.item-hover : transparent;
+            border-width: r == InstrPoolUi.focus-row && fs.has-focus ? 1px : 0px;
+            border-color: Win.highlight;
+            rta := TouchArea {
+                pointer-event(event) => {
+                    if event.kind == PointerEventKind.down {
+                        fs.focus();
+                        if event.button == PointerEventButton.left {
+                            InstrPoolUi.row-clicked(r, event.modifiers.control, event.modifiers.shift);
+                        } else if event.button == PointerEventButton.right {
+                            InstrPoolUi.row-right-clicked(r, self.absolute-position.x + self.mouse-x,
+                                                          self.absolute-position.y + self.mouse-y);
+                        }
+                    }
+                }
+                double-clicked => {
+                    InstrPoolUi.row-double-clicked(r, false, false, false);
+                }
+            }
+            HorizontalLayout {
+                spacing: 0;
+                alignment: start;
+                for cell[j] in row.cells: Rectangle {
+                    visible: InstrPoolUi.details || j == 0;
+                    width: InstrPoolUi.details ? InstrPoolUi.column-widths[j] : (j == 0 ? flick.width : 0px);
+                    Text {
+                        x: 6px;
+                        width: parent.width - 8px;
+                        height: parent.height;
+                        text: cell;
+                        font-size: Win.font-size;
+                        color: Win.text;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+            }
+            if r == InstrPoolUi.editing: WinTextBox {
+                x: 2px;
+                y: 0;
+                width: (InstrPoolUi.details ? InstrPoolUi.column-widths[0] : flick.width) - 4px;
+                height: root.row-height;
+                text: row.cells[0];
+                init => { self.grab-focus(); }
+                accepted(t) => {
+                    InstrPoolUi.label-edited(r, t);
+                    fs.focus();
+                }
+            }
+        }
+    }
 }
 
 export component InstrumentPoolPanel inherits Panel {
     name: "instrument-pool";
-    title: "Instrument Pool";
-    Rectangle { background: Win.window; }
+    title: InstrPoolUi.title;
+    // MENU 150
+    Rectangle {
+        height: 20px;
+        background: Win.face;
+        HorizontalLayout {
+            padding-left: 2px;
+            spacing: 0;
+            for m[i] in InstrPoolUi.menus: MenuTitle { text: m; index: i; }
+            Rectangle { horizontal-stretch: 1; }
+        }
+    }
+    Rectangle { height: 1px; background: Win.line; }
+    // the toolbar
+    HorizontalLayout {
+        height: 26px;
+        padding: 1px;
+        spacing: 0;
+        PoolToolBarSeg0 {}
+        PoolToolBarSeg1 {}
+        Rectangle { horizontal-stretch: 1; }
+    }
+    // the folder combo box MED put in its toolbar (string 476 before it)
+    HorizontalLayout {
+        height: 25px;
+        padding-left: 4px;
+        padding-right: 4px;
+        padding-bottom: 3px;
+        spacing: 4px;
+        WinLabel { text: InstrPoolUi.folder-label; vertical-alignment: center; }
+        WinComboBox {
+            horizontal-stretch: 1;
+            model: InstrPoolUi.dirs;
+            current-index <=> InstrPoolUi.current-dir;
+            selected(i) => { InstrPoolUi.dir-selected(i); }
+        }
+    }
+    PoolList { vertical-stretch: 1; }
+    // the status bar
+    Rectangle {
+        height: 20px;
+        background: Win.face;
+        WinLabel {
+            x: 4px;
+            width: parent.width - 8px;
+            text: InstrPoolUi.status;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
 }
