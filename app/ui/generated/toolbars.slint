@@ -15,6 +15,8 @@ export component MainToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Open (Ctrl+O)";
         hint: "Opens an existing module";
         enabled: Commands.states[9].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[9].checked;
         clicked => { Commands.run(40031); }
     }
     ToolButton {
@@ -22,6 +24,8 @@ export component MainToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Save (Ctrl+S)";
         hint: "Saves the module";
         enabled: Commands.states[10].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[10].checked;
         clicked => { Commands.run(40032); }
     }
     ToolSeparator {}
@@ -30,6 +34,8 @@ export component MainToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Play Song (Shift+Ctrl+Space)";
         hint: "Plays the current song";
         enabled: Commands.states[57].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[57].checked;
         clicked => { Commands.run(40089); }
     }
     ToolButton {
@@ -47,6 +53,8 @@ export component MainToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Play Block (Ctrl+Alt+Space)";
         hint: "Plays the current block";
         enabled: Commands.states[8].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[8].checked;
         clicked => { Commands.run(40030); }
     }
     ToolButton {
@@ -64,6 +72,8 @@ export component MainToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Stop (Space)";
         hint: "Stops playing and releases wave and MIDI resources";
         enabled: Commands.states[7].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[7].checked;
         clicked => { Commands.run(40029); }
     }
     ToolSeparator {}
@@ -72,6 +82,8 @@ export component MainToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Load Instrument From Disk";
         hint: "Loads a sample or a synthsound from disk";
         enabled: Commands.states[69].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[69].checked;
         clicked => { Commands.run(40104); }
     }
     ToolButton {
@@ -79,6 +91,8 @@ export component MainToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Show Instrument Pool";
         hint: "Opens a window for maintaining your instrument collection";
         enabled: Commands.states[71].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[71].checked;
         clicked => { Commands.run(40106); }
     }
 }
@@ -90,6 +104,8 @@ export component MainToolBarSeg1 inherits HorizontalLayout {
         tooltip: "Instrument Properties";
         hint: "Shows the properties of current instrument";
         enabled: Commands.states[70].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[70].checked;
         clicked => { Commands.run(40105); }
     }
     ToolButton {
@@ -97,6 +113,8 @@ export component MainToolBarSeg1 inherits HorizontalLayout {
         tooltip: "Sample Editor";
         hint: "Opens the sample editor";
         enabled: Commands.states[65].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[65].checked;
         clicked => { Commands.run(40100); }
     }
     ToolButton {
@@ -104,6 +122,8 @@ export component MainToolBarSeg1 inherits HorizontalLayout {
         tooltip: "SynthSound Editor";
         hint: "Opens the synthsound editor for editing simple synthetic sounds";
         enabled: Commands.states[66].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[66].checked;
         clicked => { Commands.run(40101); }
     }
     ToolButton {
@@ -111,6 +131,8 @@ export component MainToolBarSeg1 inherits HorizontalLayout {
         tooltip: "HighLife Editor";
         hint: "HighLife Editor";
         enabled: Commands.states[234].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[234].checked;
         clicked => { Commands.run(40310); }
     }
     ToolButton {
@@ -152,6 +174,8 @@ export component MainToolBarSeg2 inherits HorizontalLayout {
         tooltip: "Section Sequence";
         hint: "Links multiple playing sequences together";
         enabled: Commands.states[75].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[75].checked;
         clicked => { Commands.run(40110); }
     }
     ToolButton {
@@ -159,6 +183,8 @@ export component MainToolBarSeg2 inherits HorizontalLayout {
         tooltip: "Playing Sequence";
         hint: "Links blocks together to form a song";
         enabled: Commands.states[74].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[74].checked;
         clicked => { Commands.run(40109); }
     }
     ToolButton {
@@ -166,6 +192,8 @@ export component MainToolBarSeg2 inherits HorizontalLayout {
         tooltip: "Block List";
         hint: "Lists all blocks";
         enabled: Commands.states[72].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[72].checked;
         clicked => { Commands.run(40107); }
     }
     ToolButton {
@@ -173,6 +201,8 @@ export component MainToolBarSeg2 inherits HorizontalLayout {
         tooltip: "Block Properties";
         hint: "Shows the properties of this block";
         enabled: Commands.states[73].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[73].checked;
         clicked => { Commands.run(40108); }
     }
 }
@@ -184,6 +214,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Load Sample";
         hint: "Loads a sample from disk";
         enabled: Commands.states[2].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[2].checked;
         clicked => { Commands.run(113); }
     }
     ToolButton {
@@ -191,6 +223,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Save Sample";
         hint: "Saves the current sample to disk";
         enabled: Commands.states[3].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[3].checked;
         clicked => { Commands.run(114); }
     }
     ToolSeparator {}
@@ -199,6 +233,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Cut (Ctrl+X)";
         hint: "Cuts the selection and stores it in the clipboard";
         enabled: Commands.states[123].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[123].checked;
         clicked => { Commands.run(40161); }
     }
     ToolButton {
@@ -206,6 +242,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Copy (Ctrl+C)";
         hint: "Copies the selection to the clipboard";
         enabled: Commands.states[124].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[124].checked;
         clicked => { Commands.run(40162); }
     }
     ToolButton {
@@ -213,6 +251,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Paste (Ctrl+V)";
         hint: "Pastes the clipboard at the cursor, overwriting any existing music";
         enabled: Commands.states[125].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[125].checked;
         clicked => { Commands.run(40163); }
     }
     ToolButton {
@@ -220,6 +260,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Copy Entire Sample";
         hint: "Copies the entire sample to the copy buffer";
         enabled: Commands.states[138].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[138].checked;
         clicked => { Commands.run(40179); }
     }
     ToolButton {
@@ -227,6 +269,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Copy From Buffer To Sample";
         hint: "Replaces the current sample with copy buffer contents";
         enabled: Commands.states[139].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[139].checked;
         clicked => { Commands.run(40180); }
     }
     ToolSeparator {}
@@ -235,6 +279,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Delete (Del)";
         hint: "Clears the selection";
         enabled: Commands.states[129].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[129].checked;
         clicked => { Commands.run(40167); }
     }
     ToolSeparator {}
@@ -243,6 +289,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Play Display";
         hint: "Plays the displayed portion of the sample";
         enabled: Commands.states[131].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[131].checked;
         clicked => { Commands.run(40170); }
     }
     ToolButton {
@@ -250,6 +298,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Play Selection";
         hint: "Plays the selected portion of the sample";
         enabled: Commands.states[132].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[132].checked;
         clicked => { Commands.run(40171); }
     }
     ToolButton {
@@ -257,6 +307,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Stop (Space)";
         hint: "Stops playing and releases wave and MIDI resources";
         enabled: Commands.states[7].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[7].checked;
         clicked => { Commands.run(40029); }
     }
     ToolButton {
@@ -264,6 +316,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Record (Ctrl+R)";
         hint: "Opens the sample recording window";
         enabled: Commands.states[142].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[142].checked;
         clicked => { Commands.run(40183); }
     }
     ToolSeparator {}
@@ -272,6 +326,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Show Selection";
         hint: "Displays the selected portion of the sample";
         enabled: Commands.states[135].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[135].checked;
         clicked => { Commands.run(40176); }
     }
     ToolButton {
@@ -279,6 +335,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Zoom In";
         hint: "Zooms in";
         enabled: Commands.states[133].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[133].checked;
         clicked => { Commands.run(40174); }
     }
     ToolButton {
@@ -286,6 +344,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Zoom Out";
         hint: "Zooms out";
         enabled: Commands.states[134].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[134].checked;
         clicked => { Commands.run(40175); }
     }
     ToolButton {
@@ -293,6 +353,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Show All";
         hint: "Displays the entire sample";
         enabled: Commands.states[136].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[136].checked;
         clicked => { Commands.run(40177); }
     }
     ToolButton {
@@ -300,6 +362,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Select Display";
         hint: "Selects the displayed portion of the sample";
         enabled: Commands.states[137].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[137].checked;
         clicked => { Commands.run(40178); }
     }
     ToolSeparator {}
@@ -308,6 +372,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Clear Selected Area";
         hint: "Fills the selection with zero values";
         enabled: Commands.states[126].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[126].checked;
         clicked => { Commands.run(40164); }
     }
     ToolButton {
@@ -315,6 +381,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Invert Phase";
         hint: "Inverts the phase (flips vertically) of the selection";
         enabled: Commands.states[127].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[127].checked;
         clicked => { Commands.run(40165); }
     }
     ToolButton {
@@ -322,6 +390,8 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Reverse";
         hint: "Reverses the selection";
         enabled: Commands.states[128].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[128].checked;
         clicked => { Commands.run(40166); }
     }
     ToolSeparator {}
@@ -344,6 +414,8 @@ export component PoolToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Open a new instrument pool";
         hint: "Open a new instrument pool";
         enabled: Commands.states[0].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[0].checked;
         clicked => { Commands.run(109); }
     }
     ToolButton {
@@ -351,6 +423,8 @@ export component PoolToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Save instrument pool";
         hint: "Save instrument pool";
         enabled: Commands.states[1].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[1].checked;
         clicked => { Commands.run(110); }
     }
     ToolSeparator {}
@@ -359,6 +433,8 @@ export component PoolToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Load selected instrument(s) to memory";
         hint: "Load selected instrument(s) to memory";
         enabled: Commands.states[190].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[190].checked;
         clicked => { Commands.run(40233); }
     }
     ToolSeparator {}
@@ -367,6 +443,8 @@ export component PoolToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Save instrument to current folder";
         hint: "Save instrument to current folder";
         enabled: Commands.states[163].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[163].checked;
         clicked => { Commands.run(40205); }
     }
     ToolButton {
@@ -374,6 +452,8 @@ export component PoolToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Delete the selected instrument(s)";
         hint: "Delete the selected instrument(s)";
         enabled: Commands.states[164].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[164].checked;
         clicked => { Commands.run(40206); }
     }
     ToolButton {
@@ -381,6 +461,8 @@ export component PoolToolBarSeg0 inherits HorizontalLayout {
         tooltip: "Show properties of the selected entry";
         hint: "Show properties of the selected entry";
         enabled: Commands.states[165].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[165].checked;
         clicked => { Commands.run(40207); }
     }
 }
@@ -392,6 +474,8 @@ export component PoolToolBarSeg1 inherits HorizontalLayout {
         tooltip: "Create new folder";
         hint: "Create new folder";
         enabled: Commands.states[166].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[166].checked;
         clicked => { Commands.run(40208); }
     }
     ToolButton {
@@ -399,6 +483,8 @@ export component PoolToolBarSeg1 inherits HorizontalLayout {
         tooltip: "Delete current folder";
         hint: "Delete current folder";
         enabled: Commands.states[167].enabled;
+        controlled: true;   // the command's state decides (a flip would unbind it)
+        checked: Commands.states[167].checked;
         clicked => { Commands.run(40209); }
     }
 }

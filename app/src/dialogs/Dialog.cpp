@@ -1,6 +1,7 @@
 #include "dialogs/Dialog.h"
 
 #include "App.h"
+#include "Commands.h"
 #include "framework/DialogManager.h"
 #include "framework/HelpTexts.h"
 #include "generated/Dialogs.h"
@@ -267,6 +268,7 @@ void Dialog::Show(std::unique_ptr<Dialog> dlg)
     d->opened();
     DialogLayerAccess::init(*d);
     generated::SetDialogShown(Ui(), id, true);
+    commands::RefreshStates();
     TheApp().dirty = true;
 }
 
@@ -302,6 +304,8 @@ void Dialog::End(int result)
     std::erase(g_order, this);
     if (self->onClosed)
         self->onClosed(result);
+    // the window's command shows it closed (mainwin/WindowToggles.cpp)
+    commands::RefreshStates();
     TheApp().dirty = true;
     // `self` (this) is destroyed here, after onClosed.
 }

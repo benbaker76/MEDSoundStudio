@@ -31,6 +31,8 @@ struct Handler {
 };
 void Register(int id, Handler h);
 bool Registered(int id);
+// The handler registered for an id (empty when none), to wrap it.
+Handler Get(int id);
 // A command's state as its handler gives it (for menus built in C++).
 bool Enabled(int id);
 bool Checked(int id);

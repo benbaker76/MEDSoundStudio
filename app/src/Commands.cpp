@@ -44,6 +44,12 @@ void Register(int id, Handler h)
     g_handlers[id] = std::move(h);
 }
 
+Handler Get(int id)
+{
+    auto it = g_handlers.find(id);
+    return it == g_handlers.end() ? Handler{} : it->second;
+}
+
 bool Registered(int id)
 {
     auto it = g_handlers.find(id);
