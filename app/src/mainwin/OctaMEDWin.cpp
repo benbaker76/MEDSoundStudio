@@ -418,7 +418,11 @@ void OnUserMessage(med::MainMsg msg, uintptr_t wParam, intptr_t lParam)
 void UpdateTitle(const char* songName)
 {
     const std::string version = A().versionShort.empty() ? std::string(MED_VERSION) : A().versionShort;
-    const std::string fmt = med::loadStr(2);
+    // MED's string 2 spells it "MED Soundstudio" (in every language); the
+    // port writes the name as the product's: "MED SoundStudio"
+    std::string fmt = med::loadStr(2);
+    if (const size_t at = fmt.find("MED Soundstudio"); at != std::string::npos)
+        fmt.replace(at, 15, "MED SoundStudio");
     const std::string title = songName ? Fmt(fmt, songName, version.c_str())
                                        : Fmt(fmt, med::loadStr(4).c_str(), version.c_str());
     Ui().set_window_title(slint::SharedString(title));
