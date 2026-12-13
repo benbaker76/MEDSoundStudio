@@ -16,6 +16,7 @@ export struct DlgCtrl {
     minimum: int,
     maximum: int,
     items: [string],
+    marker: int,   // a list's triangle-marked row (-1 none; MED's sequence lists)
     index: int,
     // the balloon text shown as a tooltip ('': none)
     tip: string,
@@ -548,7 +549,7 @@ component D120Part1 inherits Rectangle {
     DlgTip { x: 163px; y: 111px; width: 75px; height: 22px; visible: D120.c[17].visible; tip: D120.c[17].tip; }
     WinButton { x: 240px; y: 111px; width: 74px; height: 22px; visible: D120.c[18].visible; text: D120.c[18].text; enabled: D120.c[18].enabled; clicked => { DialogEvents.command(120, 1093, 0); } }
     DlgTip { x: 240px; y: 111px; width: 74px; height: 22px; visible: D120.c[18].visible; tip: D120.c[18].tip; }
-    WinListBox { x: 12px; y: 165px; width: 301px; height: 96px; visible: D120.c[19].visible; enabled: D120.c[19].enabled; items: D120.c[19].items; current: D120.c[19].index; selected(i) => { DialogEvents.select(120, 1082, i); DialogEvents.command(120, 1082, 1); } double-clicked(i) => { DialogEvents.command(120, 1082, 2); } }
+    WinListBox { x: 12px; y: 165px; width: 301px; height: 96px; visible: D120.c[19].visible; enabled: D120.c[19].enabled; items: D120.c[19].items; current: D120.c[19].index; marker: D120.c[19].marker; selected(i) => { DialogEvents.select(120, 1082, i); DialogEvents.command(120, 1082, 1); } double-clicked(i) => { DialogEvents.command(120, 1082, 2); } }
     DlgTip { x: 12px; y: 165px; width: 301px; height: 96px; visible: D120.c[19].visible; tip: D120.c[19].tip; }
     WinLabel { x: 12px; y: 141px; width: 60px; height: 15px; visible: D120.c[20].visible; text: D120.c[20].text; color: D120.c[20].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinButton { x: 88px; y: 137px; width: 75px; height: 22px; visible: D120.c[21].visible; text: D120.c[21].text; enabled: D120.c[21].enabled; clicked => { DialogEvents.command(120, 1099, 0); } }
@@ -606,7 +607,7 @@ export component D122Body inherits Rectangle {
     DlgTip { x: 163px; y: 26px; width: 75px; height: 22px; visible: D122.c[9].visible; tip: D122.c[9].tip; }
     WinButton { x: 240px; y: 26px; width: 74px; height: 22px; visible: D122.c[10].visible; text: D122.c[10].text; enabled: D122.c[10].enabled; clicked => { DialogEvents.command(122, 1110, 0); } }
     DlgTip { x: 240px; y: 26px; width: 74px; height: 22px; visible: D122.c[10].visible; tip: D122.c[10].tip; }
-    WinListBox { x: 12px; y: 52px; width: 301px; height: 96px; visible: D122.c[11].visible; enabled: D122.c[11].enabled; items: D122.c[11].items; current: D122.c[11].index; selected(i) => { DialogEvents.select(122, 1106, i); DialogEvents.command(122, 1106, 1); } double-clicked(i) => { DialogEvents.command(122, 1106, 2); } }
+    WinListBox { x: 12px; y: 52px; width: 301px; height: 96px; visible: D122.c[11].visible; enabled: D122.c[11].enabled; items: D122.c[11].items; current: D122.c[11].index; marker: D122.c[11].marker; selected(i) => { DialogEvents.select(122, 1106, i); DialogEvents.command(122, 1106, 1); } double-clicked(i) => { DialogEvents.command(122, 1106, 2); } }
     DlgTip { x: 12px; y: 52px; width: 301px; height: 96px; visible: D122.c[11].visible; tip: D122.c[11].tip; }
 }
 
@@ -653,7 +654,7 @@ export component D123Body inherits Rectangle {
     DlgTip { x: 163px; y: 52px; width: 75px; height: 22px; visible: D123.c[9].visible; tip: D123.c[9].tip; }
     WinButton { x: 240px; y: 52px; width: 74px; height: 22px; visible: D123.c[10].visible; text: D123.c[10].text; enabled: D123.c[10].enabled; clicked => { DialogEvents.command(123, 1117, 0); } }
     DlgTip { x: 240px; y: 52px; width: 74px; height: 22px; visible: D123.c[10].visible; tip: D123.c[10].tip; }
-    WinListBox { x: 12px; y: 79px; width: 301px; height: 96px; visible: D123.c[11].visible; enabled: D123.c[11].enabled; items: D123.c[11].items; current: D123.c[11].index; selected(i) => { DialogEvents.select(123, 1119, i); DialogEvents.command(123, 1119, 1); } double-clicked(i) => { DialogEvents.command(123, 1119, 2); } }
+    WinListBox { x: 12px; y: 79px; width: 301px; height: 96px; visible: D123.c[11].visible; enabled: D123.c[11].enabled; items: D123.c[11].items; current: D123.c[11].index; marker: D123.c[11].marker; selected(i) => { DialogEvents.select(123, 1119, i); DialogEvents.command(123, 1119, 1); } double-clicked(i) => { DialogEvents.command(123, 1119, 2); } }
     DlgTip { x: 12px; y: 79px; width: 301px; height: 96px; visible: D123.c[11].visible; tip: D123.c[11].tip; }
 }
 
@@ -1611,7 +1612,7 @@ component D146Part0 inherits Rectangle {
     width: 592px;
     height: 242px;
     WinGroupFrame { x: 12px; y: 13px; width: 331px; height: 182px; visible: D146.c[0].visible; caption: D146.c[0].text; }
-    WinListBox { x: 23px; y: 32px; width: 164px; height: 99px; visible: D146.c[1].visible; enabled: D146.c[1].enabled; items: D146.c[1].items; current: D146.c[1].index; selected(i) => { DialogEvents.select(146, 1286, i); DialogEvents.command(146, 1286, 1); } double-clicked(i) => { DialogEvents.command(146, 1286, 2); } }
+    WinListBox { x: 23px; y: 32px; width: 164px; height: 99px; visible: D146.c[1].visible; enabled: D146.c[1].enabled; items: D146.c[1].items; current: D146.c[1].index; marker: D146.c[1].marker; selected(i) => { DialogEvents.select(146, 1286, i); DialogEvents.command(146, 1286, 1); } double-clicked(i) => { DialogEvents.command(146, 1286, 2); } }
     DlgTip { x: 23px; y: 32px; width: 164px; height: 99px; visible: D146.c[1].visible; tip: D146.c[1].tip; }
     WinButton { x: 23px; y: 133px; width: 54px; height: 22px; visible: D146.c[2].visible; text: D146.c[2].text; enabled: D146.c[2].enabled; clicked => { DialogEvents.command(146, 1287, 0); } }
     DlgTip { x: 23px; y: 133px; width: 54px; height: 22px; visible: D146.c[2].visible; tip: D146.c[2].tip; }
@@ -1623,7 +1624,7 @@ component D146Part0 inherits Rectangle {
     DlgEdit { x: 65px; y: 159px; width: 126px; height: 22px; visible: D146.c[6].visible; text: D146.c[6].text; read-only: false; enabled: D146.c[6].enabled; plain: D146.c[6].plain-edit; edited(t) => { DialogEvents.text(146, 1290, t); DialogEvents.command(146, 1290, 768); } commit(t) => { DialogEvents.text(146, 1290, t); DialogEvents.command(146, 1290, 512); } revert => { DialogEvents.command(146, 1290, 33035); } default-button => { DialogEvents.command(146, 1, 0); } }
     DlgTip { x: 65px; y: 159px; width: 126px; height: 22px; visible: D146.c[6].visible; tip: D146.c[6].tip; }
     WinLabel { x: 215px; y: 32px; width: 94px; height: 15px; visible: D146.c[7].visible; text: D146.c[7].text; color: D146.c[7].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinListBox { x: 194px; y: 49px; width: 136px; height: 133px; visible: D146.c[8].visible; enabled: D146.c[8].enabled; items: D146.c[8].items; current: D146.c[8].index; selected(i) => { DialogEvents.select(146, 1291, i); DialogEvents.command(146, 1291, 1); } double-clicked(i) => { DialogEvents.command(146, 1291, 2); } }
+    WinListBox { x: 194px; y: 49px; width: 136px; height: 133px; visible: D146.c[8].visible; enabled: D146.c[8].enabled; items: D146.c[8].items; current: D146.c[8].index; marker: D146.c[8].marker; selected(i) => { DialogEvents.select(146, 1291, i); DialogEvents.command(146, 1291, 1); } double-clicked(i) => { DialogEvents.command(146, 1291, 2); } }
     DlgTip { x: 194px; y: 49px; width: 136px; height: 133px; visible: D146.c[8].visible; tip: D146.c[8].tip; }
     WinGroupFrame { x: 354px; y: 13px; width: 226px; height: 182px; visible: D146.c[9].visible; caption: D146.c[9].text; }
     WinLabel { x: 366px; y: 34px; width: 66px; height: 22px; visible: D146.c[10].visible; text: D146.c[10].text; color: D146.c[10].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -1641,7 +1642,7 @@ component D146Part1 inherits Rectangle {
     height: 242px;
     WinComboBox { x: 434px; y: 90px; width: 80px; height: 21px; visible: D146.c[17].visible; model: D146.c[17].items; current-index: D146.c[17].index; selected(i) => { DialogEvents.select(146, 1295, i); DialogEvents.command(146, 1295, 1); } }
     DlgTip { x: 434px; y: 90px; width: 80px; height: 21px; visible: D146.c[17].visible; tip: D146.c[17].tip; }
-    WinListBox { x: 362px; y: 60px; width: 189px; height: 66px; visible: D146.c[18].visible; enabled: D146.c[18].enabled; items: D146.c[18].items; current: D146.c[18].index; selected(i) => { DialogEvents.select(146, 1535, i); DialogEvents.command(146, 1535, 1); } double-clicked(i) => { DialogEvents.command(146, 1535, 2); } }
+    WinListBox { x: 362px; y: 60px; width: 189px; height: 66px; visible: D146.c[18].visible; enabled: D146.c[18].enabled; items: D146.c[18].items; current: D146.c[18].index; marker: D146.c[18].marker; selected(i) => { DialogEvents.select(146, 1535, i); DialogEvents.command(146, 1535, 1); } double-clicked(i) => { DialogEvents.command(146, 1535, 2); } }
     DlgTip { x: 362px; y: 60px; width: 189px; height: 66px; visible: D146.c[18].visible; tip: D146.c[18].tip; }
     WinButton { x: 553px; y: 58px; width: 21px; height: 21px; visible: D146.c[19].visible; text: D146.c[19].text; enabled: D146.c[19].enabled; clicked => { DialogEvents.command(146, 1536, 0); } }
     DlgTip { x: 553px; y: 58px; width: 21px; height: 21px; visible: D146.c[19].visible; tip: D146.c[19].tip; }
@@ -1821,7 +1822,7 @@ export component D151Body inherits Rectangle {
     WinLabel { x: 91px; y: 26px; width: 38px; height: 22px; visible: D151.c[5].visible; text: D151.c[5].text; color: D151.c[5].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     DlgEdit { x: 130px; y: 26px; width: 184px; height: 22px; visible: D151.c[6].visible; text: D151.c[6].text; read-only: false; enabled: D151.c[6].enabled; plain: D151.c[6].plain-edit; edited(t) => { DialogEvents.text(151, 1332, t); DialogEvents.command(151, 1332, 768); } commit(t) => { DialogEvents.text(151, 1332, t); DialogEvents.command(151, 1332, 512); } revert => { DialogEvents.command(151, 1332, 33035); } default-button => {  } }
     DlgTip { x: 130px; y: 26px; width: 184px; height: 22px; visible: D151.c[6].visible; tip: D151.c[6].tip; }
-    WinListBox { x: 12px; y: 56px; width: 301px; height: 96px; visible: D151.c[7].visible; enabled: D151.c[7].enabled; items: D151.c[7].items; current: D151.c[7].index; selected(i) => { DialogEvents.select(151, 1333, i); DialogEvents.command(151, 1333, 1); } double-clicked(i) => { DialogEvents.command(151, 1333, 2); } }
+    WinListBox { x: 12px; y: 56px; width: 301px; height: 96px; visible: D151.c[7].visible; enabled: D151.c[7].enabled; items: D151.c[7].items; current: D151.c[7].index; marker: D151.c[7].marker; selected(i) => { DialogEvents.select(151, 1333, i); DialogEvents.command(151, 1333, 1); } double-clicked(i) => { DialogEvents.command(151, 1333, 2); } }
     DlgTip { x: 12px; y: 56px; width: 301px; height: 96px; visible: D151.c[7].visible; tip: D151.c[7].tip; }
 }
 
@@ -2647,7 +2648,7 @@ export component D183Body inherits Rectangle {
     width: 292px;
     height: 279px;
     WinButton { x: 102px; y: 240px; width: 88px; height: 26px; visible: D183.c[0].visible; text: D183.c[0].text; enabled: D183.c[0].enabled; clicked => { DialogEvents.command(183, 1, 0); } }
-    WinListBox { x: 10px; y: 13px; width: 270px; height: 159px; visible: D183.c[1].visible; enabled: D183.c[1].enabled; items: D183.c[1].items; current: D183.c[1].index; selected(i) => { DialogEvents.select(183, 1489, i); DialogEvents.command(183, 1489, 1); } double-clicked(i) => { DialogEvents.command(183, 1489, 2); } }
+    WinListBox { x: 10px; y: 13px; width: 270px; height: 159px; visible: D183.c[1].visible; enabled: D183.c[1].enabled; items: D183.c[1].items; current: D183.c[1].index; marker: D183.c[1].marker; selected(i) => { DialogEvents.select(183, 1489, i); DialogEvents.command(183, 1489, 1); } double-clicked(i) => { DialogEvents.command(183, 1489, 2); } }
     DlgTip { x: 10px; y: 13px; width: 270px; height: 159px; visible: D183.c[1].visible; tip: D183.c[1].tip; }
     WinComboBox { x: 30px; y: 189px; width: 229px; height: 21px; visible: D183.c[2].visible; model: D183.c[2].items; current-index: D183.c[2].index; selected(i) => { DialogEvents.select(183, 1438, i); DialogEvents.command(183, 1438, 1); } }
     DlgTip { x: 30px; y: 189px; width: 229px; height: 21px; visible: D183.c[2].visible; tip: D183.c[2].tip; }
@@ -2741,7 +2742,7 @@ export component D198Body inherits Rectangle {
     width: 340px;
     height: 373px;
     WinButton { x: 122px; y: 334px; width: 88px; height: 26px; visible: D198.c[0].visible; text: D198.c[0].text; enabled: D198.c[0].enabled; clicked => { DialogEvents.command(198, 1, 0); } }
-    WinListBox { x: 12px; y: 13px; width: 315px; height: 150px; visible: D198.c[1].visible; enabled: D198.c[1].enabled; items: D198.c[1].items; current: D198.c[1].index; selected(i) => { DialogEvents.select(198, 1518, i); DialogEvents.command(198, 1518, 1); } double-clicked(i) => { DialogEvents.command(198, 1518, 2); } }
+    WinListBox { x: 12px; y: 13px; width: 315px; height: 150px; visible: D198.c[1].visible; enabled: D198.c[1].enabled; items: D198.c[1].items; current: D198.c[1].index; marker: D198.c[1].marker; selected(i) => { DialogEvents.select(198, 1518, i); DialogEvents.command(198, 1518, 1); } double-clicked(i) => { DialogEvents.command(198, 1518, 2); } }
     DlgTip { x: 12px; y: 13px; width: 315px; height: 150px; visible: D198.c[1].visible; tip: D198.c[1].tip; }
     WinButton { x: 240px; y: 182px; width: 88px; height: 26px; visible: D198.c[2].visible; text: D198.c[2].text; enabled: D198.c[2].enabled; clicked => { DialogEvents.command(198, 1522, 0); } }
     DlgTip { x: 240px; y: 182px; width: 88px; height: 26px; visible: D198.c[2].visible; tip: D198.c[2].tip; }

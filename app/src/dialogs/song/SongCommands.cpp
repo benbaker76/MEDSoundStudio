@@ -120,8 +120,12 @@ MED_UI_STARTUP(60)
     commands::Register(40079, {Open<FindReplaceDlg>});      // 0x9C8F cmd_findReplace 0x448160
     commands::Register(40081, {Open<SongListDlg>});         // 0x9C91 cmd_songList 0x448730
     commands::Register(40087, {Open<VolEchoDlg>});          // 0x9C97 cmd_volEcho 0x449190
-    commands::Register(40107, {Open<BlockListDlg>});        // 0x9CAB cmd_blockList 0x4488B0
-    commands::Register(40108, {Open<BlockPropertiesDlg>});  // 0x9CAC cmd_blockProperties 0x448830
+    // Song > Block List / Block Properties (menu) and their toolbar buttons
+    // (ui-main also aliases the toolbar ids to the menu ids: both open them)
+    commands::Register(40077, {Open<BlockListDlg>});        // 0x9C8D cmd_blockList 0x4488B0
+    commands::Register(40107, {Open<BlockListDlg>});        // 0x9CAB (toolbar)
+    commands::Register(40086, {Open<BlockPropertiesDlg>});  // 0x9C96 cmd_blockProperties 0x448830
+    commands::Register(40108, {Open<BlockPropertiesDlg>});  // 0x9CAC (toolbar)
     commands::Register(40111, {Open<SectionSeqDlg>});       // 0x9CAF cmd_sectionSeq 0x448A90
     commands::Register(40185, {Open<TempoDlg>});            // 0x9CF9 cmd_tempo 0x448C10
     commands::Register(40202, {[] {                         // 0x9D0A cmd_recordSample 0x449B30: only with a song

@@ -123,6 +123,9 @@ public:
     void SetCurSel(int id, int index);
     int CurSel(int id) const;
     int Count(int id) const;
+    // A list's row marked with a small triangle (MED's sequence lists mark
+    // the playing entry): -1 none (but the column kept), -2 no column.
+    void SetListMarker(int id, int row);
 
     // ---- added by ui-framework --------------------------------------------
     // MED's control table (MDialog vfunc +44, 0-terminated), nullptr: none.

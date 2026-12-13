@@ -99,6 +99,7 @@ Dialog::Dialog(int resourceId)
         c.maximum = 100;
         c.items = std::make_shared<slint::VectorModel<slint::SharedString>>();
         c.index = -1;
+        c.marker = -2;   // lists: no marker column unless SetListMarker
         c.tip = slint::SharedString();
         c.plain_edit = false;
         model_->push_back(c);
@@ -438,6 +439,15 @@ void Dialog::SetPos(int id, int pos)
 }
 
 int Dialog::Pos(int id) const { return get(id).value; }
+
+void Dialog::SetListMarker(int id, int row)
+{
+    DlgCtrl c = get(id);
+    if (c.marker == row)
+        return;
+    c.marker = row;
+    put(id, c);
+}
 
 void Dialog::ResetContent(int id)
 {

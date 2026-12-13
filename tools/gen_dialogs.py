@@ -161,7 +161,7 @@ def gen_slint():
          "// One control's state; a dialog's model has one per control, in MED's",
          "// template order (app/src/generated/Dialogs.cpp lists their ids).",
          "export struct DlgCtrl {", "    text: string,", "    checked: bool,", "    enabled: bool,",
-         "    visible: bool,", "    value: int,", "    minimum: int,", "    maximum: int,", "    items: [string],",
+         "    visible: bool,", "    value: int,", "    minimum: int,", "    maximum: int,", "    items: [string],", "    marker: int,   // a list's triangle-marked row (-1 none; MED's sequence lists)",
          "    index: int,",
          "    // the balloon text shown as a tooltip ('': none)", "    tip: string,",
          "    // an EDIT without MED's edit subclass (Enter / Esc go to the dialog)", "    plain-edit: bool,", "}", "",
@@ -260,7 +260,7 @@ def gen_slint():
                          f"current-index: {m}.index; "
                          f"selected(i) => {{ DialogEvents.select({did}, {cid}, i); DialogEvents.command({did}, {cid}, 1); }} }}")
             elif k == "list":
-                L.append(f"    WinListBox {{ {geo} {vis} enabled: {m}.enabled; items: {m}.items; current: {m}.index; "
+                L.append(f"    WinListBox {{ {geo} {vis} enabled: {m}.enabled; items: {m}.items; current: {m}.index; marker: {m}.marker; "
                          f"selected(i) => {{ DialogEvents.select({did}, {cid}, i); DialogEvents.command({did}, {cid}, 1); }} "
                          f"double-clicked(i) => {{ DialogEvents.command({did}, {cid}, 2); }} }}")
             elif k == "slider":

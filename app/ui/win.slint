@@ -1178,6 +1178,9 @@ export component WinListBox inherits Rectangle {
     in property <length> font-size: Win.font-size;
     in property <bool> bold;
     in property <bool> enabled: true;
+    // a row marked with a small triangle (MED's sequence lists mark the
+    // playing entry with a bitmap); -2: no marker column at all
+    in property <int> marker: -2;
     callback selected(int);
     callback double-clicked(int);
     background: Win.window;
@@ -1194,9 +1197,20 @@ export component WinListBox inherits Rectangle {
             y: i * root.item-height;
             height: root.item-height;
             background: i == root.current ? Win.highlight : transparent;
+            if i == root.marker: Path {
+                x: 4px;
+                y: (parent.height - 8px) / 2;
+                width: 6px;
+                height: 8px;
+                viewbox-width: 6;
+                viewbox-height: 8;
+                commands: "M 0 0 L 6 4 L 0 8 Z";
+                fill: i == root.current ? #ffffff : root.enabled ? Win.text : Win.disabled-text;
+                stroke-width: 0px;
+            }
             Text {
-                x: 2px;
-                width: parent.width - 4px;
+                x: root.marker >= -1 ? 14px : 2px;
+                width: parent.width - self.x - 2px;
                 height: parent.height;
                 text: item;
                 font-size: root.font-size;

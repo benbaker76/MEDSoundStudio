@@ -49,7 +49,9 @@ std::string SeqDlg::ItemText(int index)
         std::snprintf(prefix, sizeof prefix, "%04lu: %04lu ", (unsigned long)(index + 1), (unsigned long)value);
     else
         std::snprintf(prefix, sizeof prefix, "%04lu: ", (unsigned long)(index + 1));
-    return std::string(index == current_ ? "> " : "   ") + prefix + text;
+    // MED drew its arrow bitmap (0x79) before the playing entry; the list
+    // box draws a triangle in a column of its own (SetListMarker, FillList)
+    return prefix + text;
 }
 
 void SeqDlg::FillList(int count)
@@ -69,6 +71,7 @@ void SeqDlg::FillList(int count)
         SetCurSel(listId_, sel);
     else if (sel >= count)
         SetCurSel(listId_, -1);
+    SetListMarker(listId_, current_ >= 0 && current_ < count ? current_ : -1);
 }
 
 void SeqDlg::UpdateCurrentMarker()
