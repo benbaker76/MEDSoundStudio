@@ -387,6 +387,9 @@ void* VSTPlugin::editorAttach(void* nativeParent, int& width, int& height) {
     std::lock_guard<std::recursive_mutex> lock(processLock);
     width = 0;
     height = 0;
+    // added by ui-vst-midi: no native window to give (a platform where the
+    // program has none, e.g. Wayland): no effEditOpen, the generic editor.
+    if (!nativeParent) return editorChildHandle = nullptr;
     AEffect_dispatch(effect, effEditOpen, 0, 0, nativeParent, 0.0f);
     editorChildHandle = vstUi().nativeChildWindow(nativeParent);
     if (editorChildHandle) {

@@ -49,6 +49,9 @@ public:
     void refreshPresetList();
     const std::vector<std::string>& presets() const { return presetNames; }
     int32_t userPresetCount() const { return numUserPresets; }
+    // added by ui-vst-midi: the preset combo box's index as 0x4CF8E0 set
+    // it, effGetProgram (3) + numUserPresets.
+    int32_t currentPreset() const;
     // 0x4D4870: index < numUserPresets -> loadPresetFile(presetNames[index]);
     // else effSetProgram(2, index - numUserPresets).
     void programChange(int32_t index);
