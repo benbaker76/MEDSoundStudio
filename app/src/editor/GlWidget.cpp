@@ -79,11 +79,52 @@ int keys::VirtualKey(const Key& k)
     return 0;
 }
 
+int keys::ScanCode(const Key& k)
+{
+    const int vk = VirtualKey(k);
+    if (vk >= '1' && vk <= '9')
+        return 2 + vk - '1';
+    static const char kRows[][11] = {"QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"};
+    static const int kRowStart[] = {0x10, 0x1E, 0x2C};
+    for (int r = 0; r < 3; r++)
+        for (int i = 0; kRows[r][i]; i++)
+            if (vk == kRows[r][i])
+                return kRowStart[r] + i;
+    switch (vk) {
+    case '0': return 0x0B;
+    case 0xBD: return 0x0C;   // -
+    case 0xBB: return 0x0D;   // =
+    case 0x08: return 0x0E;
+    case 0x09: return 0x0F;
+    case 0xDB: return 0x1A;   // [
+    case 0xDD: return 0x1B;   // ]
+    case 0x0D: return 0x1C;
+    case 0xBA: return 0x27;   // ;
+    case 0xDE: return 0x28;   // '
+    case 0xC0: return 0x29;   // `
+    case 0xDC: return 0x2B;   // backslash
+    case 0xBC: return 0x33;   // ,
+    case 0xBE: return 0x34;   // .
+    case 0xBF: return 0x35;   // /
+    case 0x20: return 0x39;
+    case 0x1B: return 0x01;
+    default: return 0;
+    }
+}
+
 // ---- Canvas -------------------------------------------------------------------
 
 Canvas::Canvas(gfx::MsdfText& text, const gfx::Rect& areaLogical, float scale)
     : text_(text), area_(areaLogical), scale_(scale)
 {
+    // The area on whole pixels, as Slint's renderer puts the GlArea's hole
+    // (a dialog centred in the window lies on half pixels): else a column
+    // or row of the hole stays undrawn.
+    if (scale_ > 0) {
+        const float x0 = std::round(area_.x * scale_), y0 = std::round(area_.y * scale_);
+        const float x1 = std::round((area_.x + area_.w) * scale_), y1 = std::round((area_.y + area_.h) * scale_);
+        area_ = {x0 / scale_, y0 / scale_, (x1 - x0) / scale_, (y1 - y0) / scale_};
+    }
     clip_[0] = {0, 0, area_.w, area_.h};
     applyClip();
 }

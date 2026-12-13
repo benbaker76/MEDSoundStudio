@@ -771,6 +771,8 @@ export component WinDialog inherits Rectangle {
     // Enter and Esc. The original wired neither (UI-SPEC §3); the rewrite does.
     callback accepted();
     callback cancelled();
+    // F1: WM_HELP (added by ui-framework)
+    callback help();
 
     property <length> caption-h: root.tool-window ? 23px : 31px;
     property <length> dx;
@@ -789,6 +791,7 @@ export component WinDialog inherits Rectangle {
         key-pressed(e) => {
             if e.text == Key.Escape { root.cancelled(); return accept; }
             if e.text == Key.Return { root.accepted(); return accept; }
+            if e.text == Key.F1 { root.help(); return accept; }   // added by ui-framework
             return reject;
         }
         frame := Rectangle {

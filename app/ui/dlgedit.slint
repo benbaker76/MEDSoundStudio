@@ -1,0 +1,97 @@
+// The edits of MED's dialogs (tools/gen_dialogs.py) and their tooltips.
+//
+// DlgEdit: an EDIT control with MED's edit subclass (EditSubclass::wndProc
+// 0x44EC70), which MDialog::initControls put on the edits of a dialog's
+// control table: Enter commits (0x810A, sent as EN_KILLFOCUS 0x200), Esc
+// reverts (0x810B), losing the focus commits (Win32's EN_KILLFOCUS for
+// every edit), Tab moves on (and so commits). The edit keeps Enter and Esc
+// (WM_GETDLGCODE 0x8D): the dialog's default and cancel buttons don't
+// see them. A `plain` edit is Win32's own: Enter presses the dialog's
+// default button, Esc its cancel button.
+//
+// `text` follows the dialog's model (ui::Dialog::SetText); what is typed
+// goes back through `edited`.
+import { Win } from "win.slint";
+
+export component DlgEdit inherits Rectangle {
+    in property <string> text;
+    in property <bool> read-only;
+    in property <bool> enabled: true;
+    in property <bool> plain;
+    in property <length> font-size: Win.font-size;
+    callback edited(string);
+    callback commit(string);       // 0x810A / EN_KILLFOCUS
+    callback revert();             // 0x810B
+    callback default-button();     // a plain edit's Enter: IDOK
+    height: 20px;
+    background: root.enabled && !root.read-only ? Win.window : Win.face;
+    border-width: 1px;
+    border-color: !root.enabled ? Win.disabled-border : input.has-focus ? Win.hover-border : Win.field-border;
+    clip: true;
+    changed text => {
+        if input.text != root.text {
+            input.text = root.text;
+        }
+    }
+    init => { input.text = root.text; }
+    keys := FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        key-pressed(e) => {
+            if e.text == Key.Escape && !root.plain {
+                root.revert();
+                return accept;
+            }
+            return reject;
+        }
+        input := TextInput {
+            x: 3px;
+            width: parent.width - 6px;
+            height: parent.height;
+            font-size: root.font-size;
+            color: root.enabled ? Win.text : Win.disabled-text;
+            vertical-alignment: center;
+            read-only: root.read-only || !root.enabled;
+            enabled: root.enabled;
+            single-line: true;
+            edited => { root.edited(self.text); }
+            accepted => {
+                root.commit(self.text);
+                if root.plain {
+                    root.default-button();
+                }
+            }
+            changed has-focus => {
+                if !self.has-focus {
+                    root.commit(self.text);
+                }
+            }
+        }
+    }
+}
+
+// The tooltip of a dialog control (MDialog::addTooltip 0x451A80: MED's
+// balloon text, shown for modeless dialogs while ShowBalloonHelp is on):
+// put over the control, it takes no input.
+export component DlgTip inherits Rectangle {
+    in property <string> tip;
+    if root.tip != "": Tooltip {
+        Rectangle {
+            background: Win.info-back;
+            border-width: 1px;
+            border-color: Win.frame;
+            width: min(260px, t.preferred-width + 10px);
+            height: t.height + 6px;
+            t := Text {
+                x: 5px;
+                y: 3px;
+                width: parent.width - 10px;
+                height: self.preferred-height;
+                text: root.tip;
+                wrap: word-wrap;
+                font-size: Win.ui-font-size;
+                color: Win.info-text;
+            }
+        }
+    }
+}

@@ -16,9 +16,26 @@
 // MED's custom window classes in a dialog are CustomControls
 // (dialogs/CustomControls.h), created with the dialog; Custom<T>(id) is the
 // port's GetDlgItem for them.
+//
+// Edits behave as MED's edit subclass made them (EditSubclass 0x44EC70):
+// Enter, Tab and losing the focus commit (OnCommand(id, EN_KILLFOCUS), MED's
+// 0x810A), Esc reverts (OnCommand(id, EN_REVERT), MED's 0x810B); a click on
+// another control commits a changed edit first (Win32's EN_KILLFOCUS as the
+// focus moved). SetEditSubclassed(id, false) gives Win32's plain edit
+// (Enter / Esc press the default / cancel button).
+//
+// MED's control tables (CtrlDesc, framework/CtrlDesc.h): a dialog whose
+// port returns one from ControlTable() gets MED's DialogManager behaviour
+// (framework/DialogManager.h): values shown when it opens and whenever
+// refreshControl names them, read back and clamped when the controls are
+// used. Its edits outside the table are plain, as in MED.
+//
+// Tooltips: a modeless dialog shows MED's balloon texts over its controls
+// while ShowBalloonHelp is on (MDialog::addTooltip 0x451A80).
 #pragma once
 
 #include "dialogs/CustomControls.h"
+#include "framework/CtrlDesc.h"
 
 #include "main.h"   // generated from ui/main.slint (DlgCtrl)
 
@@ -42,6 +59,7 @@ constexpr int CBN_SELCHANGE = 1, LBN_SELCHANGE = 1;
 constexpr int LBN_DBLCLK = 2;
 constexpr int EN_KILLFOCUS = 0x200;   // also Enter / Tab: MED's edit subclass commit 0x810A
 constexpr int EN_CHANGE = 0x300;
+constexpr int EN_REVERT = 0x810B;     // Esc in an edit: MED's edit subclass 0x810B (added by ui-framework)
 
 class Dialog {
 public:
@@ -102,6 +120,23 @@ public:
     int CurSel(int id) const;
     int Count(int id) const;
 
+    // ---- added by ui-framework --------------------------------------------
+    // MED's control table (MDialog vfunc +44, 0-terminated), nullptr: none.
+    virtual CtrlDesc* ControlTable() { return nullptr; }
+    // EditSubclass::install / not: Enter, Tab, Esc as MED's subclass made
+    // them (the default), or Win32's own.
+    void SetEditSubclassed(int id, bool on);
+    // EM_LIMITTEXT (0: no limit).
+    void SetTextLimit(int id, int chars);
+    // MDialog::addTooltip (0x451A80) / removeTooltip (0x44EBF0) /
+    // removeAllTooltips (0x451000): MED's balloon text over the control,
+    // for a modeless dialog with ShowBalloonHelp on.
+    void AddTooltip(int id);
+    void RemoveTooltip(int id);
+    void RemoveAllTooltips();
+    // WM_HELP (F1): the dialog's help topic (framework/HelpTexts.h).
+    virtual void OnHelp();
+
 protected:
     // WM_INITDIALOG.
     virtual void OnInit() {}
@@ -120,6 +155,10 @@ private:
 
     void attachCustoms();
     void detachCustoms();
+    void opened();                 // initControls and tooltips, before OnInit
+    void applyTooltips();
+    bool isEdit(int id) const;
+    void commitDirtyEdits(int except);
 
     int resId_;
     const generated::DialogTemplate* tmpl_;
@@ -128,6 +167,9 @@ private:
     bool embedded_ = false;
     std::map<int, std::unique_ptr<CustomControl>> customs_;   // by control id
     std::map<int, int> customIndex_;                          // id -> model index
+    std::map<int, int> textLimit_;                            // EM_LIMITTEXT by id
+    std::vector<int> tooltips_;                               // MDialog+8: ids with a tooltip
+    std::vector<int> dirtyEdits_;                             // typed in since their last commit
 };
 
 // Routes the generated dialogs' events (DialogEvents) to the open dialogs.
@@ -136,6 +178,8 @@ void InitDialogs();
 void CloseAllDialogs();
 // The open dialog with this resource id, nullptr if none.
 Dialog* OpenDialog(int resourceId);
+// The open dialogs in the order they opened (DialogManager's vector; added by ui-framework).
+std::vector<Dialog*> OpenDialogs();
 template <typename T>
 T* OpenDialogAs(int resourceId)
 {
