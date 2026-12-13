@@ -1,0 +1,14 @@
+// The port of ui.synthed (SynthEdDlg, DIALOG 142 with MENU 143): MED's
+// modeless synth sound editor, a dialog with a menu bar. Its window is
+// drawn here (a WinDialog with the menu row over D142Body) and shown as a
+// layer over the main window; its state for C++ is in SynthEdUi, which
+// main.slint re-exports.
+
+import { Win } from "../win.slint";
+import { GlArea } from "../glarea.slint";
+
+export global SynthEdUi {
+}
+
+export component SynthEditorLayer inherits Rectangle {
+}

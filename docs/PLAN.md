@@ -213,6 +213,32 @@ analysis/modules), each dialog a `ui::Dialog` subclass, the tracker /
 sample editor / synth editor / hex editor as GL views, the panels'
 contents, RtMidi behind libmed's MIDI port interfaces.
 
+### The framework the UI modules port onto (2026-12-13)
+
+Before the UI modules were ported in parallel (analysis/BRIEF_ui.md, one
+agent per area, each in its own worktree) the app got the pieces every
+port needs, so that each part registers itself and no two parts edit the
+same file:
+
+* GL widgets in slots (`editor/GlWidget.h`, `editor/Slots.h`): a window MED
+  painted with GDI is a GlWidget (Paint on a Canvas with rectangles, lines,
+  text and clipping; keys, mouse, wheel, focus) attached to a slot whose
+  `GlArea` (ui/glarea.slint) places it in the Slint layout.
+* MED's custom window classes in dialogs (`dialogs/CustomControls.h`): the
+  generator gives each such control a GL slot; the class's port registers a
+  factory; placeholders until then.
+* Dialogs: modeless (`SetModal(false)`), docked in a panel (`Embed`, the
+  generated `D<id>Body`), Enter/Esc as IDOK/IDCANCEL. No backdrop tint
+  behind a modal dialog (Windows had none, and a tint hides the GL views,
+  which show through the key colour only where it is exact).
+* `ui::MessageBox` (async), `ui::PopupMenu` (MENU resources or built menus),
+  `panels::Show/OnShown` (panels in files of their own, app/ui/panels/),
+  `MED_UI_STARTUP` hooks, and subscriptions to libmed's host notifications
+  (`ui/HostEvents.h`).
+* `MED_THIRD_PARTY`: a worktree's build uses the main checkout's
+  submodules; Slint prebuilt in `~/build/deps` (`cmake --install` of the
+  fetched build).
+
 ## MIDI and audio
 
 * Audio: SDL3 (replaces DirectSound and the WinAmp output plugins). ASIO is
