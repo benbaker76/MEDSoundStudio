@@ -140,6 +140,11 @@ def menus():
     for p in main:
         if "items" in p:
             p["items"] = [i for i in p["items"] if i.get("id") not in MOVED_TO_HELP or p is help_]
+    # Help > "Visit the MED Users Forum" (which shared Shortcut Keys' id,
+    # 40302) points at the project's GitHub page instead (41020)
+    for it in help_["items"]:
+        if it.get("text", "").startswith("Visit the MED Users Forum"):
+            it.update({"id": 41020, "text": "Visit the MED GitHub page", "shortcut": ""})
     settings = next(p for p in main if p.get("popup") == "Settings")
     settings["items"] += [{"separator": True}, {"id": 41010, "text": "Visualizations...", "shortcut": ""}]
     gui = next(p for p in main if p.get("popup") == "GUI")

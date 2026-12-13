@@ -17,4 +17,5 @@ emcmake cmake -G Ninja -S "$ROOT" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DMED_B
 cmake --build "$BUILD"
 mkdir -p "$ROOT/build-web/app"
 cp "$BUILD"/app/MED.html "$BUILD"/app/MED.js "$BUILD"/app/MED.wasm "$BUILD"/app/favicon.ico "$ROOT/build-web/app/"
+rm -rf "$ROOT/build-web/app/help" && cp -r "$BUILD/app/help" "$ROOT/build-web/app/help"
 echo "Built: $ROOT/build-web/app/MED.html"

@@ -1,0 +1,33 @@
+.bigheadline { font-weight: bold; font-size: 12px; font-family: verdana, geneva, arial, helvetica }
+.normal { font-weight: normal; font-size: 12px; font-family: verdana, geneva, arial, helvetica }
+.subheadline { color: #900; font-weight: bold; font-size: 10px; font-family: verdana, geneva, arial, sans-serif; clear: both }
+.tinytext { font-weight: normal; font-size: 9px; font-family: verdana, geneva, arial, helvetica }
+.whiteText { color: #ffffff; }
+.whitetext { color: #ffffff; }
+.blackText { color: #000000; }
+a { color: #0000ff; font-weight: bold; font-family: tahoma; font-size:10px; text-decoration: none}
+body { font-weight: normal; font-size: 10px; font-family: verdana, geneva, arial, helvetica }
+dd { font-size: 10px; font-family: verdana, geneva, arial, helvetica }
+div { font-size: 10px; font-family: verdana, geneva, arial, helvetica }
+dl { font-size: 10px; font-family: verdana, geneva, arial, helvetica }
+li { font-weight: normal; font-size: 10px; font-family: verdana, geneva, arial, helvetica }
+ol { font-weight: normal; font-size: 10px; font-family: verdana, geneva, arial, helvetica }
+p { font-weight: normal; font-size: 10px; font-family: verdana, geneva, arial, helvetica }
+td { font-weight: normal; font-size: 10px; font-family: verdana, geneva, arial, helvetica }
+ul { font-weight: normal; font-size: 10px; font-family: verdana, geneva, arial, helvetica }
+input, textarea, select {font-family: verdana, geneva, arial, helvetica; font-size:10px;}
+
+body         { scrollbar-face-color: #0000FF; scrollbar-shadow-color: #FF00FF; 
+               scrollbar-highlight-color: #FFCC00; scrollbar-3dlight-color: 
+               #FFFFFF; scrollbar-darkshadow-color: black; 
+               scrollbar-track-color: #000000; scrollbar-arrow-color: #00FFFF }
+a:hover      { color: #FF0000; font-family: tahoma; font-size:10px }
+
+
+
+
+
+
+
+
+

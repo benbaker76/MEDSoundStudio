@@ -41,4 +41,7 @@ set_property(TARGET MED APPEND PROPERTY LINK_DEPENDS
 set_target_properties(MED PROPERTIES SUFFIX ".html")
 # the tab's icon beside the page (shell.html also embeds it)
 add_custom_command(TARGET MED POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MED_WEB_DIR}/favicon.ico $<TARGET_FILE_DIR:MED>/favicon.ico VERBATIM)
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MED_WEB_DIR}/favicon.ico $<TARGET_FILE_DIR:MED>/favicon.ico
+    # MED's help, opened in a new tab (served beside the page)
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different ${CMAKE_CURRENT_SOURCE_DIR}/data/help $<TARGET_FILE_DIR:MED>/help
+    VERBATIM)

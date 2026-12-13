@@ -6,6 +6,8 @@
 // selected" for WM_INITMENUPOPUP of menu 8.
 #include "Commands.h"
 
+#include <SDL3/SDL.h>
+
 #include "App.h"
 #include "FileDialogs.h"
 #include "LangStrings.h"
@@ -200,6 +202,8 @@ MED_UI_STARTUP(60)
     Help(40305, "dsk.htm");            // 0x9D71 cmd_helpDsk 0x44AE60
     Help(40306, "youtube.htm");        // 0x9D72 cmd_helpYoutube 0x44AD50
     Help(40307, "asio.htm");           // 0x9D73 cmd_helpAsio 0x44B2A0
+    // Help > Visit the MED GitHub page (port addition; MED's forum item)
+    commands::Register(41020, {[] { SDL_OpenURL("https://github.com/benbaker76/MEDSoundStudio"); }});
 }
 
 } // namespace mainwin

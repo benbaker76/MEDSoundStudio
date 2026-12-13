@@ -35,6 +35,7 @@
 #include <SDL3/SDL.h>
 
 #include <cstdio>
+#include <cctype>
 #include <filesystem>
 #include <vector>
 
@@ -848,32 +849,69 @@ std::string app_getHelpFilePath()
 
 namespace {
 
-// ShellExecute("open", file) / HtmlHelp: the platform's handler for the
-// file, if it is there (no HtmlHelp viewer here).
-void OpenDocument(const std::filesystem::path& p)
+// MED's help files (htm\*.chm, *.htm) as the port ships them: the CHMs
+// converted to HTML, and MED's own HTML pages, in help/ beside the program
+// (app/data/help; the web build serves them beside the page).
+const char* HelpPage(const std::string& file)
 {
+    std::string f = file;
+    for (char& c : f)
+        c = char(std::tolower(static_cast<unsigned char>(c)));
+    if (f == "med.chm") return "main/index.html";
+    if (f == "highlifeins.chm") return "highlife-instruments/highlifeins.html";
+    if (f == "highlifehelp.chm") return "highlife/HighLifeHelp.html";
+    if (f == "vstihost.chm") return "vsti-host/VSTiHost.html";
+    if (f == "vstefx.chm") return "vst-effects/vstefx.html";
+    if (f == "faq.chm") return "faq/getstarted.htm";
+    return nullptr;
+}
+
+// ShellExecute("open", file) / HtmlHelp: the page in the system's browser
+// (Slint has no web view), a new tab on the web.
+void OpenHelp(const std::string& file)
+{
+    std::string rel;
+    if (const char* page = HelpPage(file))
+        rel = page;
+    else if (file.size() > 4 && file.compare(file.size() - 4, 4, ".htm") == 0)
+        rel = "htm/" + file;   // MED's own pages (shortcuts, ASIO, DSK ...)
+    else {
+        StatusMsg::ShowTimed("This help file is not available: " + file);
+        return;
+    }
+#ifdef __EMSCRIPTEN__
+    const std::string url = "help/" + rel;
+#else
     std::error_code ec;
+    const std::filesystem::path p = med::getExecutableDir() / "help" / std::filesystem::path(rel);
     if (!std::filesystem::exists(p, ec)) {
         StatusMsg::ShowTimed("Help file not found: " + p.string());
         return;
     }
-    const std::string url = "file://" + std::filesystem::absolute(p, ec).string();
+    // a file URL: forward slashes, spaces escaped
+    std::string path = std::filesystem::absolute(p, ec).generic_string();
+    std::string url = "file://";
+    if (!path.empty() && path[0] != '/')
+        url += '/';   // file:///C:/...
+    for (char c : path)
+        url += c == ' ' ? std::string("%20") : std::string(1, c);
+#endif
     if (!SDL_OpenURL(url.c_str()))
         StatusMsg::ShowTimed(SDL_GetError());
 }
 
 } // namespace
 
-// 0x44A3C0 .. 0x44B2A0: <exe dir>\htm\<file>.
+// 0x44A3C0 .. 0x44B2A0: <exe dir>\htm\<file>, here help/ (OpenHelp).
 void cmd_openHelpFile(const char* file)
 {
-    OpenDocument(med::getExecutableDir() / "htm" / file);
+    OpenHelp(file);
 }
 
-// 0x44B480
+// 0x44B480: HtmlHelp(MED.chm).
 void cmd_helpContents()
 {
-    OpenDocument(app_getHelpFilePath());
+    OpenHelp("MED.chm");
 }
 
 } // namespace mainwin

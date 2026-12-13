@@ -59,6 +59,14 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ui/main.slint)
     slint_target_sources(MED ui/main.slint)
 endif()
 
+# MED's help (app/data/help: the CHMs converted to HTML and MED's own
+# pages), beside the program; the Help menu opens it in the browser.
+if(NOT EMSCRIPTEN)
+    add_custom_command(TARGET MED POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${CMAKE_CURRENT_SOURCE_DIR}/data/help"
+                "$<TARGET_FILE_DIR:MED>/help" VERBATIM)
+endif()
+
 # The executable's icon, as each system wants it (tools/make_app_icon.py
 # makes them from art/med-icon.svg). The window icon at run time is
 # app/resources/WindowIcon.h, set with SDL_SetWindowIcon.
