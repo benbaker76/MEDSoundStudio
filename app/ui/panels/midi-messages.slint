@@ -1,4 +1,9 @@
-// The port of ui.dialogs (MIDIMsgEdDlg, DIALOG 173, HexEdit_Int).
+// The port of ui.dialogs (MIDIMsgEdDlg, DIALOG 173, HexEdit_Int): MED's
+// MIDI Message Editor window as a docked panel. Its controls are the
+// dialog's (D173Body, driven by app/src/dialogs/settings/MIDIMsgEdDlg.cpp);
+// the byte view (HexEditClass) is a GL area that takes the rest of the
+// panel, as MED's onSize (0x4A7F40) stretched it to the client area less
+// its margins.
 // Its state for C++ is in MidiMsgUi; main.slint re-exports it.
 
 import { Win } from "../win.slint";
@@ -7,14 +12,35 @@ import { Panel, Panels } from "panel.slint";
 import { D173Body } from "../generated/dialogs.slint";
 
 export global MidiMsgUi {
+    // editor::slot::MidiMessages (app/src/editor/Slots.h): the byte view
+    out property <int> hex-slot: 768;
 }
 
 export component MidiMessagesPanel inherits Panel {
     name: "midi-messages";
     title: "MIDI Message Editor";
-    // the dialog at its own size, the panel free to be wider
-    Rectangle {
-        clip: true;
-        D173Body { x: 0; y: 0; }
+    VerticalLayout {
+        // the dialog's controls (above its byte view, which starts at y 96px)
+        Rectangle {
+            height: 94px;
+            clip: true;
+            D173Body { x: 0; y: 0; }
+        }
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-bottom: 6px;
+            Rectangle {
+                border-width: 1px;
+                border-color: Win.field-border;
+                GlArea {
+                    x: 1px;
+                    y: 1px;
+                    width: parent.width - 2px;
+                    height: parent.height - 2px;
+                    slot: MidiMsgUi.hex-slot;
+                }
+            }
+        }
     }
 }
