@@ -1,0 +1,15 @@
+// The port of ui.instr (IPoolWin, IPoolDir).
+// Its state for C++ is in InstrPoolUi; main.slint re-exports it.
+
+import { Win } from "../win.slint";
+import { GlArea } from "../glarea.slint";
+import { Panel, Panels } from "panel.slint";
+
+export global InstrPoolUi {
+}
+
+export component InstrumentPoolPanel inherits Panel {
+    name: "instrument-pool";
+    title: "Instrument Pool";
+    Rectangle { background: Win.window; }
+}

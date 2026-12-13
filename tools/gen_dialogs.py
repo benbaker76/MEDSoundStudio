@@ -3,9 +3,11 @@
 (analysis/resources/en/resources.json) for Slint, controls where MED put
 them:
 
-  app/ui/generated/dialogs.slint   per dialog: global D<id> (shown, title,
-                                   c: one DlgCtrl per control, in template
-                                   order) and component D<id>Window; the
+  app/ui/generated/dialogs.slint   per dialog: global D<id> (shown, modal,
+                                   title, c: one DlgCtrl per control, in
+                                   template order), component D<id>Body (the
+                                   controls, for a dialog docked in a panel)
+                                   and D<id>Window (the body in a frame); the
                                    shared DlgCtrl, DialogEvents, and
                                    DialogLayer (every dialog, shown while
                                    its D<id>.shown)
@@ -22,15 +24,18 @@ y px = dlu * BASE_Y / 8.
 Controls: BUTTON push / check / radio / group box, STATIC text / frames /
 etched lines, EDIT, COMBOBOX, LISTBOX, SCROLLBAR and msctls_trackbar32
 (sliders), msctls_progress32, msctls_updown32 (merged with its buddy EDIT
-into one up-down), and MED's own classes as DlgCustom placeholders (their
-ports replace them).
+into one up-down), and MED's own window classes (NoteButtonClass,
+SynthWaveClass ...) as GL areas: slot = dialog id * 0x10000 + the control's
+index in the model, drawn by the C++ class registered for the window class
+(app/src/dialogs/CustomControls.h).
 
 Events go to DialogEvents in Win32's terms, so a ported dialog procedure
 gets what it got on Windows: command(dialog, control, code) with BN_CLICKED
 0, EN_CHANGE 0x300, EN_KILLFOCUS 0x200 (MED's 0x810A commit), CBN_SELCHANGE
 / LBN_SELCHANGE 1, LBN_DBLCLK 2; scroll(dialog, control, value) for
 up-downs, track bars and scroll bars; text(dialog, control, string) as an
-edit is typed in. The close box is IDCANCEL (2).
+edit is typed in. The close box and Esc are IDCANCEL (2); Enter is IDOK
+(1) when the dialog has a control 1.
 
     python3 tools/gen_dialogs.py        (outputs are committed)
 """
@@ -135,7 +140,8 @@ def plan(d):
 
 def gen_slint():
     L = [HEADER, 'import { Win, WinDialog, WinButton, WinCheckBox, WinRadioButton, WinGroupFrame, WinLabel,',
-         '         WinTextBox, WinNumUpDown, WinComboBox, WinListBox, WinTrackBar, WinProgressBar } from "../win.slint";', "",
+         '         WinTextBox, WinNumUpDown, WinComboBox, WinListBox, WinTrackBar, WinProgressBar } from "../win.slint";',
+         'import { GlArea } from "../glarea.slint";', "",
          "// One control's state; a dialog's model has one per control, in MED's",
          "// template order (app/src/generated/Dialogs.cpp lists their ids).",
          "export struct DlgCtrl {", "    text: string,", "    checked: bool,", "    enabled: bool,",
@@ -152,12 +158,7 @@ def gen_slint():
          "    // A list or combo box selection (also sent as command code 1).",
          "    callback select(int, int, int);",
          "}", "",
-         "// MED's own control classes until their ports replace them.",
-         "export component DlgCustom inherits Rectangle {",
-         "    in property <string> class-name;",
-         "    border-width: 1px;", "    border-color: Win.frame;", "    background: Win.window;",
-         "    Text { text: root.class-name; color: Win.disabled-text; font-size: 9px; horizontal-alignment: center; vertical-alignment: center; }",
-         "}", ""]
+         ]
     windows = []
     for did, d in sorted(RES["dialogs"].items(), key=lambda kv: int(kv[0])):
         if did in DROPPED:
@@ -168,14 +169,14 @@ def gen_slint():
         L += [f"// DIALOG {did} \"{esc(d['caption'])}\" ({d['cx']} x {d['cy']} dlu)",
               f"export global {g} {{",
               "    in-out property <bool> shown;",
+              "    // false: modeless (MED's CreateDialog windows), the window stays usable",
+              "    in-out property <bool> modal: true;",
               f"    in-out property <string> title: \"{esc(d['caption'])}\";",
               "    in-out property <[DlgCtrl]> c;",
               "}", "",
-              f"export component {g}Window inherits WinDialog {{",
-              f"    title: {g}.title;",
-              f"    client-width: {px_x(d['cx'])}px;",
-              f"    client-height: {px_y(d['cy'])}px;",
-              f"    close => {{ DialogEvents.command({did}, 2, 0); }}"]
+              f"export component {g}Body inherits Rectangle {{",
+              f"    width: {px_x(d['cx'])}px;",
+              f"    height: {px_y(d['cy'])}px;"]
         for i, c in enumerate(ctrls):
             if c.get("merged"):
                 continue
@@ -241,8 +242,19 @@ def gen_slint():
                 L.append(f"    WinNumUpDown {{ {geo} {vis} enabled: {m}.enabled; minimum: {m}.minimum; maximum: {m}.maximum; "
                          f"value: {m}.value; edited(v) => {{ DialogEvents.scroll({did}, {cid}, v); }} }}")
             else:
-                L.append(f'    DlgCustom {{ {geo} {vis} class-name: "{esc(c["class"])}"; }}')
-        L += ["}", ""]
+                # MED's own window class: drawn with GL by its port
+                L.append(f'    GlArea {{ {geo} {vis} slot: {int(did) * 0x10000 + i}; }}   // {esc(c["class"])}')
+        L += ["}", "",
+              f"export component {g}Window inherits WinDialog {{",
+              f"    title: {g}.title;",
+              f"    modal: {g}.modal;",
+              f"    client-width: {px_x(d['cx'])}px;",
+              f"    client-height: {px_y(d['cy'])}px;",
+              f"    close => {{ DialogEvents.command({did}, 2, 0); }}",
+              f"    cancelled => {{ DialogEvents.command({did}, 2, 0); }}"]
+        if any(c["id"] == 1 for c in ctrls):
+            L.append(f"    accepted => {{ DialogEvents.command({did}, 1, 0); }}")
+        L += [f"    {g}Body {{ x: 0; y: 0; }}", "}", ""]
     L.append("// Every dialog, shown while its global's shown is set (over the window).")
     L.append("export component DialogLayer inherits Rectangle {")
     for did in windows:
@@ -276,6 +288,7 @@ struct DialogTemplate {
     const uint8_t* kinds;      // DlgKind per control
     const char* const* texts;  // the template's text per control
     const uint32_t* styles;    // Win32 style per control
+    const char* const* classes;// the window class per control
     size_t count;
 };
 
@@ -291,6 +304,10 @@ void SetDialogModel(const MainWindow& ui, int id, std::shared_ptr<slint::Model<D
 void SetDialogShown(const MainWindow& ui, int id, bool shown);
 bool DialogShown(const MainWindow& ui, int id);
 void SetDialogTitle(const MainWindow& ui, int id, const std::string& title);
+void SetDialogModal(const MainWindow& ui, int id, bool modal);
+
+// The GL slot of the control at this model index (glarea.slint).
+constexpr int CustomSlot(int dialogId, int index) { return dialogId * 0x10000 + index; }
 
 } // namespace generated
 """
@@ -305,13 +322,14 @@ void SetDialogTitle(const MainWindow& ui, int id, const std::string& title);
         L.append(f"const uint8_t kKind{did}[] = {{{', '.join(str(kinds.index(c['kind'])) for c in ctrls) or '0'}}};")
         L.append(f"const char* const kText{did}[] = {{{', '.join(chr(34) + esc(label(c['text'])) + chr(34) for c in ctrls) or 'nullptr'}}};")
         L.append(f"const uint32_t kStyle{did}[] = {{{', '.join(hex(c['style']) for c in ctrls) or '0'}}};")
+        L.append(f"const char* const kClass{did}[] = {{{', '.join(chr(34) + esc(c['class']) + chr(34) for c in ctrls) or 'nullptr'}}};")
     L.append("")
     L.append("const DialogTemplate kDialogs[] = {")
     for did in windows:
         d = RES["dialogs"][did]
         n = len(plan(d))
         L.append(f'    {{{did}, "{esc(d["caption"])}", {px_x(d["cx"])}, {px_y(d["cy"])}, kCtl{did}, kKind{did}, '
-                 f"kText{did}, kStyle{did}, {n}}},")
+                 f"kText{did}, kStyle{did}, kClass{did}, {n}}},")
     L.append("};")
     L.append("")
     L.append("const int kDialogIds[] = {" + ", ".join(windows) + "};")
@@ -341,6 +359,8 @@ void SetDialogTitle(const MainWindow& ui, int id, const std::string& title);
            "return ui.global<{g}>().get_shown();")
     switch("void SetDialogTitle(const MainWindow& ui, int id, const std::string& title)", "",
            "ui.global<{g}>().set_title(slint::SharedString(title)); break;")
+    switch("void SetDialogModal(const MainWindow& ui, int id, bool modal)", "",
+           "ui.global<{g}>().set_modal(modal); break;")
     L += ["} // namespace generated", ""]
     return h, "\n".join(L)
 
@@ -354,7 +374,8 @@ def splice_exports(windows):
     path = os.path.join(ROOT, "app", "ui", "main.slint")
     src = open(path, encoding="utf-8").read()
     names = ["DlgCtrl", "DialogEvents", "DialogLayer"] + [f"D{d}" for d in windows]
-    lines = [EXPORT_BEGIN, "import { " + ", ".join(names) + ' } from "generated/dialogs.slint";',
+    bodies = [f"D{d}Body" for d in windows]
+    lines = [EXPORT_BEGIN, "import { " + ", ".join(names + bodies) + ' } from "generated/dialogs.slint";',
              "export { " + ", ".join(n for n in names if n != "DialogLayer") + " }", EXPORT_END]
     a, b = src.index(EXPORT_BEGIN), src.index(EXPORT_END) + len(EXPORT_END)
     write(path, src[:a] + "\n".join(lines) + src[b:])

@@ -2,6 +2,8 @@
 // by the program. libmed calls notify / refreshControl / postCommand from
 // any thread (the player's from the audio callback): they are queued to the
 // UI thread, as MED posted 0x810C / 0x810E when not on its UI thread.
+// What MED's windows did with them is done by their ports, which subscribe
+// through ui/HostEvents.h.
 #pragma once
 
 #include <med/Host.h>
@@ -20,4 +22,11 @@ public:
     void popStatus() override;
     void showStatusTimed(const std::string& text) override;
     void postCommand(int commandId) override;
+    void notifyWindow(int windowId, uint32_t msg, uintptr_t wParam, intptr_t lParam) override;
+    void setSpinPos(int id, int pos) override;
+    void clearSelection() override;
+    void invalidateCells(int track0, int line0, int track1, int line1) override;
+    void setCurrentTrack(int track) override;
+    void setCmdPage(int page) override;
+    void advanceAfterNoteEntry(int line, int track, uint8_t instr) override;
 };

@@ -1,0 +1,15 @@
+// The port of ui.instr (InstrListWin).
+// Its state for C++ is in InstrListUi; main.slint re-exports it.
+
+import { Win } from "../win.slint";
+import { GlArea } from "../glarea.slint";
+import { Panel, Panels } from "panel.slint";
+
+export global InstrListUi {
+}
+
+export component InstrumentListPanel inherits Panel {
+    name: "instrument-list";
+    title: "Instrument List";
+    Rectangle { background: Win.window; }
+}

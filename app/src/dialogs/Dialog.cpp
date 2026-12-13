@@ -2,6 +2,7 @@
 
 #include "App.h"
 #include "generated/Dialogs.h"
+#include "ui/Startup.h"
 
 #include <algorithm>
 #include <map>
@@ -60,10 +61,48 @@ Dialog::Dialog(int resourceId)
         c.items = std::make_shared<slint::VectorModel<slint::SharedString>>();
         c.index = -1;
         model_->push_back(c);
+        // MED's own window classes: their ports (or placeholders)
+        if (tmpl_->kinds[i] == uint8_t(generated::DlgKind::Custom)) {
+            const int id = tmpl_->controls[i];
+            auto ctl = CreateCustomControl(tmpl_->classes[i] ? tmpl_->classes[i] : "");
+            ctl->owner_ = this;
+            ctl->id_ = id;
+            ctl->enabled_ = c.enabled;
+            customIndex_[id] = int(i);
+            customs_[id] = std::move(ctl);
+        }
     }
 }
 
-Dialog::~Dialog() = default;
+Dialog::~Dialog()
+{
+    detachCustoms();
+}
+
+void Dialog::attachCustoms()
+{
+    const std::string group = "dialog:" + std::to_string(resId_);
+    for (auto& [id, ctl] : customs_)
+        TheApp().editors.Attach(generated::CustomSlot(resId_, customIndex_[id]), ctl.get(), group);
+    for (auto& [id, ctl] : customs_)
+        ctl->Created();
+}
+
+void Dialog::detachCustoms()
+{
+    if (customs_.empty())
+        return;
+    TheApp().editors.HideGroup("dialog:" + std::to_string(resId_));
+    for (auto& [id, ctl] : customs_)
+        TheApp().editors.Detach(generated::CustomSlot(resId_, customIndex_[id]), ctl.get());
+}
+
+void Dialog::SetModal(bool modal)
+{
+    modal_ = modal;
+    if (g_open.count(resId_) && g_open[resId_].get() == this)
+        generated::SetDialogModal(Ui(), resId_, modal);
+}
 
 void Dialog::Show(std::unique_ptr<Dialog> dlg)
 {
@@ -71,21 +110,45 @@ void Dialog::Show(std::unique_ptr<Dialog> dlg)
         return;
     const int id = dlg->resId_;
     Dialog* d = dlg.get();
+    if (auto old = g_open.find(id); old != g_open.end()) {
+        // the same dialog again: the old one closes first (MED never had two)
+        old->second->End(IDCANCEL);
+    }
     g_open[id] = std::move(dlg);
     generated::SetDialogModel(Ui(), id, d->model_);
     generated::SetDialogTitle(Ui(), id, d->tmpl_->caption);
+    generated::SetDialogModal(Ui(), id, d->modal_);
+    d->attachCustoms();
     DialogLayerAccess::init(*d);
     generated::SetDialogShown(Ui(), id, true);
+    TheApp().dirty = true;
+}
+
+void Dialog::Embed(std::unique_ptr<Dialog> dlg)
+{
+    if (!dlg || !dlg->tmpl_)
+        return;
+    const int id = dlg->resId_;
+    Dialog* d = dlg.get();
+    d->embedded_ = true;
+    if (auto old = g_open.find(id); old != g_open.end())
+        old->second->End(IDCANCEL);
+    g_open[id] = std::move(dlg);
+    generated::SetDialogModel(Ui(), id, d->model_);
+    d->attachCustoms();
+    DialogLayerAccess::init(*d);
     TheApp().dirty = true;
 }
 
 void Dialog::End(int result)
 {
     const int id = resId_;
-    generated::SetDialogShown(Ui(), id, false);
+    if (!embedded_)
+        generated::SetDialogShown(Ui(), id, false);
     auto it = g_open.find(id);
     if (it == g_open.end() || it->second.get() != this)
         return;
+    detachCustoms();
     std::unique_ptr<Dialog> self = std::move(it->second);
     g_open.erase(it);
     if (self->onClosed)
@@ -180,6 +243,8 @@ void Dialog::CheckRadio(int first, int last, int id)
 
 void Dialog::Enable(int id, bool enabled)
 {
+    if (CustomControl* ctl = CustomAt(id))
+        ctl->SetEnabled(enabled);
     DlgCtrl c = get(id);
     c.enabled = enabled;
     put(id, c);
@@ -274,6 +339,13 @@ void InitDialogs()
         if (Dialog* d = OpenDialog(dlg))
             DialogLayerAccess::select(*d, id, i);
     });
+}
+
+void CloseAllDialogs()
+{
+    auto open = std::move(g_open);
+    g_open.clear();
+    open.clear();
 }
 
 Dialog* OpenDialog(int resourceId)

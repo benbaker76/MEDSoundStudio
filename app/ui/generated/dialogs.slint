@@ -2,6 +2,7 @@
 
 import { Win, WinDialog, WinButton, WinCheckBox, WinRadioButton, WinGroupFrame, WinLabel,
          WinTextBox, WinNumUpDown, WinComboBox, WinListBox, WinTrackBar, WinProgressBar } from "../win.slint";
+import { GlArea } from "../glarea.slint";
 
 // One control's state; a dialog's model has one per control, in MED's
 // template order (app/src/generated/Dialogs.cpp lists their ids).
@@ -29,27 +30,18 @@ export global DialogEvents {
     callback select(int, int, int);
 }
 
-// MED's own control classes until their ports replace them.
-export component DlgCustom inherits Rectangle {
-    in property <string> class-name;
-    border-width: 1px;
-    border-color: Win.frame;
-    background: Win.window;
-    Text { text: root.class-name; color: Win.disabled-text; font-size: 9px; horizontal-alignment: center; vertical-alignment: center; }
-}
-
 // DIALOG 113 "About MED Soundstudio For Windows" (320 x 247 dlu)
 export global D113 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "About MED Soundstudio For Windows";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D113Window inherits WinDialog {
-    title: D113.title;
-    client-width: 560px;
-    client-height: 463px;
-    close => { DialogEvents.command(113, 2, 0); }
+export component D113Body inherits Rectangle {
+    width: 560px;
+    height: 463px;
     WinLabel { x: 122px; y: 2px; width: 189px; height: 15px; visible: D113.c[0].visible; text: D113.c[0].text; color: D113.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 324px; y: 2px; width: 46px; height: 15px; visible: D113.c[1].visible; text: D113.c[1].text; color: D113.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 373px; y: 4px; width: 126px; height: 15px; visible: D113.c[2].visible; text: D113.c[2].text; color: D113.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -64,18 +56,29 @@ export component D113Window inherits WinDialog {
     WinLabel { x: 63px; y: 105px; width: 441px; height: 15px; visible: D113.c[11].visible; text: D113.c[11].text; color: D113.c[11].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
 }
 
+export component D113Window inherits WinDialog {
+    title: D113.title;
+    modal: D113.modal;
+    client-width: 560px;
+    client-height: 463px;
+    close => { DialogEvents.command(113, 2, 0); }
+    cancelled => { DialogEvents.command(113, 2, 0); }
+    accepted => { DialogEvents.command(113, 1, 0); }
+    D113Body { x: 0; y: 0; }
+}
+
 // DIALOG 114 "Instrument Properties" (298 x 276 dlu)
 export global D114 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Instrument Properties";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D114Window inherits WinDialog {
-    title: D114.title;
-    client-width: 522px;
-    client-height: 518px;
-    close => { DialogEvents.command(114, 2, 0); }
+export component D114Body inherits Rectangle {
+    width: 522px;
+    height: 518px;
     WinLabel { x: 12px; y: 13px; width: 35px; height: 22px; visible: D114.c[0].visible; text: D114.c[0].text; color: D114.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTextBox { x: 56px; y: 13px; width: 324px; height: 22px; visible: D114.c[1].visible; text: D114.c[1].text; read-only: false || !D114.c[1].enabled; edited(t) => { DialogEvents.text(114, 1001, t); DialogEvents.command(114, 1001, 768); } accepted(t) => { DialogEvents.text(114, 1001, t); DialogEvents.command(114, 1001, 512); } }
     WinLabel { x: 388px; y: 15px; width: 40px; height: 15px; visible: D114.c[2].visible; text: D114.c[2].text; color: D114.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -91,7 +94,7 @@ export component D114Window inherits WinDialog {
     WinRadioButton { x: 228px; y: 77px; width: 70px; height: 19px; visible: D114.c[12].visible; text: D114.c[12].text; enabled: D114.c[12].enabled; checked: D114.c[12].checked; clicked => { DialogEvents.command(114, 1534, 0); } }
     WinRadioButton { x: 310px; y: 77px; width: 70px; height: 19px; visible: D114.c[13].visible; text: D114.c[13].text; enabled: D114.c[13].enabled; checked: D114.c[13].checked; clicked => { DialogEvents.command(114, 1541, 0); } }
     WinLabel { x: 23px; y: 204px; width: 77px; height: 15px; visible: D114.c[14].visible; text: D114.c[14].text; color: D114.c[14].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 103px; y: 201px; width: 105px; height: 24px; visible: D114.c[15].visible; class-name: "NoteAndFreqClass"; }
+    GlArea { x: 103px; y: 201px; width: 105px; height: 24px; visible: D114.c[15].visible; slot: 7471119; }   // NoteAndFreqClass
     WinGroupFrame { x: 12px; y: 103px; width: 497px; height: 75px; visible: D114.c[16].visible; caption: D114.c[16].text; }
     WinLabel { x: 40px; y: 122px; width: 46px; height: 22px; visible: D114.c[17].visible; text: D114.c[17].text; color: D114.c[17].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 94px; y: 122px; width: 66px; height: 22px; visible: D114.c[18].visible; enabled: D114.c[18].enabled; minimum: D114.c[19].minimum; maximum: D114.c[19].maximum; value: D114.c[19].value; edited(v) => { DialogEvents.scroll(114, 1021, v); } }
@@ -138,36 +141,57 @@ export component D114Window inherits WinDialog {
     WinButton { x: 276px; y: 437px; width: 220px; height: 22px; visible: D114.c[68].visible; text: D114.c[68].text; enabled: D114.c[68].enabled; clicked => { DialogEvents.command(114, 1544, 0); } }
 }
 
+export component D114Window inherits WinDialog {
+    title: D114.title;
+    modal: D114.modal;
+    client-width: 522px;
+    client-height: 518px;
+    close => { DialogEvents.command(114, 2, 0); }
+    cancelled => { DialogEvents.command(114, 2, 0); }
+    accepted => { DialogEvents.command(114, 1, 0); }
+    D114Body { x: 0; y: 0; }
+}
+
 // DIALOG 115 "Module Annotation" (276 x 121 dlu)
 export global D115 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Module Annotation";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D115Window inherits WinDialog {
-    title: D115.title;
-    client-width: 483px;
-    client-height: 227px;
-    close => { DialogEvents.command(115, 2, 0); }
+export component D115Body inherits Rectangle {
+    width: 483px;
+    height: 227px;
     WinLabel { x: 12px; y: 13px; width: 63px; height: 22px; visible: D115.c[0].visible; text: D115.c[0].text; color: D115.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTextBox { x: 84px; y: 13px; width: 387px; height: 22px; visible: D115.c[1].visible; text: D115.c[1].text; read-only: false || !D115.c[1].enabled; edited(t) => { DialogEvents.text(115, 1036, t); DialogEvents.command(115, 1036, 768); } accepted(t) => { DialogEvents.text(115, 1036, t); DialogEvents.command(115, 1036, 512); } }
     WinLabel { x: 12px; y: 38px; width: 61px; height: 15px; visible: D115.c[2].visible; text: D115.c[2].text; color: D115.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTextBox { x: 12px; y: 56px; width: 458px; height: 158px; visible: D115.c[3].visible; text: D115.c[3].text; read-only: false || !D115.c[3].enabled; edited(t) => { DialogEvents.text(115, 1038, t); DialogEvents.command(115, 1038, 768); } accepted(t) => { DialogEvents.text(115, 1038, t); DialogEvents.command(115, 1038, 512); } }
 }
 
+export component D115Window inherits WinDialog {
+    title: D115.title;
+    modal: D115.modal;
+    client-width: 483px;
+    client-height: 227px;
+    close => { DialogEvents.command(115, 2, 0); }
+    cancelled => { DialogEvents.command(115, 2, 0); }
+    D115Body { x: 0; y: 0; }
+}
+
 // DIALOG 116 "Playback settings" (264 x 173 dlu)
 export global D116 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Playback settings";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D116Window inherits WinDialog {
-    title: D116.title;
-    client-width: 462px;
-    client-height: 324px;
-    close => { DialogEvents.command(116, 2, 0); }
+export component D116Body inherits Rectangle {
+    width: 462px;
+    height: 324px;
     WinGroupFrame { x: 12px; y: 13px; width: 438px; height: 122px; visible: D116.c[0].visible; caption: D116.c[0].text; }
     WinLabel { x: 28px; y: 30px; width: 63px; height: 15px; visible: D116.c[1].visible; text: D116.c[1].text; color: D116.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinRadioButton { x: 28px; y: 47px; width: 82px; height: 19px; visible: D116.c[2].visible; text: D116.c[2].text; enabled: D116.c[2].enabled; checked: D116.c[2].checked; clicked => { DialogEvents.command(116, 1040, 0); } }
@@ -204,18 +228,29 @@ export component D116Window inherits WinDialog {
     WinButton { x: 186px; y: 294px; width: 88px; height: 26px; visible: D116.c[34].visible; text: D116.c[34].text; enabled: D116.c[34].enabled; clicked => { DialogEvents.command(116, 1, 0); } }
 }
 
+export component D116Window inherits WinDialog {
+    title: D116.title;
+    modal: D116.modal;
+    client-width: 462px;
+    client-height: 324px;
+    close => { DialogEvents.command(116, 2, 0); }
+    cancelled => { DialogEvents.command(116, 2, 0); }
+    accepted => { DialogEvents.command(116, 1, 0); }
+    D116Body { x: 0; y: 0; }
+}
+
 // DIALOG 117 "Song Properties" (257 x 134 dlu)
 export global D117 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Song Properties";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D117Window inherits WinDialog {
-    title: D117.title;
-    client-width: 450px;
-    client-height: 251px;
-    close => { DialogEvents.command(117, 2, 0); }
+export component D117Body inherits Rectangle {
+    width: 450px;
+    height: 251px;
     WinLabel { x: 12px; y: 13px; width: 70px; height: 22px; visible: D117.c[0].visible; text: D117.c[0].text; color: D117.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTextBox { x: 89px; y: 13px; width: 348px; height: 22px; visible: D117.c[1].visible; text: D117.c[1].text; read-only: false || !D117.c[1].enabled; edited(t) => { DialogEvents.text(117, 1055, t); DialogEvents.command(117, 1055, 768); } accepted(t) => { DialogEvents.text(117, 1055, t); DialogEvents.command(117, 1055, 512); } }
     WinGroupFrame { x: 12px; y: 43px; width: 425px; height: 161px; visible: D117.c[2].visible; caption: D117.c[2].text; }
@@ -237,18 +272,29 @@ export component D117Window inherits WinDialog {
     WinCheckBox { x: 126px; y: 98px; width: 215px; height: 19px; visible: D117.c[20].visible; text: D117.c[20].text; enabled: D117.c[20].enabled; checked: D117.c[20].checked; toggled => { DialogEvents.command(117, 1317, 0); } }
 }
 
+export component D117Window inherits WinDialog {
+    title: D117.title;
+    modal: D117.modal;
+    client-width: 450px;
+    client-height: 251px;
+    close => { DialogEvents.command(117, 2, 0); }
+    cancelled => { DialogEvents.command(117, 2, 0); }
+    accepted => { DialogEvents.command(117, 1, 0); }
+    D117Body { x: 0; y: 0; }
+}
+
 // DIALOG 118 "Block Properties" (204 x 79 dlu)
 export global D118 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Block Properties";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D118Window inherits WinDialog {
-    title: D118.title;
-    client-width: 357px;
-    client-height: 148px;
-    close => { DialogEvents.command(118, 2, 0); }
+export component D118Body inherits Rectangle {
+    width: 357px;
+    height: 148px;
     WinLabel { x: 12px; y: 13px; width: 38px; height: 22px; visible: D118.c[0].visible; text: D118.c[0].text; color: D118.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTextBox { x: 54px; y: 13px; width: 290px; height: 22px; visible: D118.c[1].visible; text: D118.c[1].text; read-only: false || !D118.c[1].enabled; edited(t) => { DialogEvents.text(118, 1064, t); DialogEvents.command(118, 1064, 768); } accepted(t) => { DialogEvents.text(118, 1064, t); DialogEvents.command(118, 1064, 512); } }
     WinLabel { x: 12px; y: 45px; width: 44px; height: 22px; visible: D118.c[2].visible; text: D118.c[2].text; color: D118.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -261,18 +307,29 @@ export component D118Window inherits WinDialog {
     WinButton { x: 135px; y: 109px; width: 88px; height: 26px; visible: D118.c[11].visible; text: D118.c[11].text; enabled: D118.c[11].enabled; clicked => { DialogEvents.command(118, 1, 0); } }
 }
 
+export component D118Window inherits WinDialog {
+    title: D118.title;
+    modal: D118.modal;
+    client-width: 357px;
+    client-height: 148px;
+    close => { DialogEvents.command(118, 2, 0); }
+    cancelled => { DialogEvents.command(118, 2, 0); }
+    accepted => { DialogEvents.command(118, 1, 0); }
+    D118Body { x: 0; y: 0; }
+}
+
 // DIALOG 119 "Keyboard settings" (266 x 141 dlu)
 export global D119 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Keyboard settings";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D119Window inherits WinDialog {
-    title: D119.title;
-    client-width: 466px;
-    client-height: 264px;
-    close => { DialogEvents.command(119, 2, 0); }
+export component D119Body inherits Rectangle {
+    width: 466px;
+    height: 264px;
     WinGroupFrame { x: 12px; y: 13px; width: 441px; height: 71px; visible: D119.c[0].visible; caption: D119.c[0].text; }
     WinCheckBox { x: 26px; y: 34px; width: 184px; height: 19px; visible: D119.c[1].visible; text: D119.c[1].text; enabled: D119.c[1].enabled; checked: D119.c[1].checked; toggled => { DialogEvents.command(119, 1072, 0); } }
     WinCheckBox { x: 26px; y: 52px; width: 175px; height: 19px; visible: D119.c[2].visible; text: D119.c[2].text; enabled: D119.c[2].enabled; checked: D119.c[2].checked; toggled => { DialogEvents.command(119, 1075, 0); } }
@@ -288,18 +345,29 @@ export component D119Window inherits WinDialog {
     WinButton { x: 187px; y: 225px; width: 88px; height: 26px; visible: D119.c[12].visible; text: D119.c[12].text; enabled: D119.c[12].enabled; clicked => { DialogEvents.command(119, 1, 0); } }
 }
 
+export component D119Window inherits WinDialog {
+    title: D119.title;
+    modal: D119.modal;
+    client-width: 466px;
+    client-height: 264px;
+    close => { DialogEvents.command(119, 2, 0); }
+    cancelled => { DialogEvents.command(119, 2, 0); }
+    accepted => { DialogEvents.command(119, 1, 0); }
+    D119Body { x: 0; y: 0; }
+}
+
 // DIALOG 120 "Playing Sequence" (186 x 146 dlu)
 export global D120 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Playing Sequence";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D120Window inherits WinDialog {
-    title: D120.title;
-    client-width: 326px;
-    client-height: 274px;
-    close => { DialogEvents.command(120, 2, 0); }
+export component D120Body inherits Rectangle {
+    width: 326px;
+    height: 274px;
     WinGroupFrame { x: 12px; y: 2px; width: 301px; height: 75px; visible: D120.c[0].visible; caption: D120.c[0].text; }
     WinLabel { x: 19px; y: 24px; width: 38px; height: 21px; visible: D120.c[1].visible; text: D120.c[1].text; color: D120.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 58px; y: 22px; width: 28px; height: 22px; visible: D120.c[2].visible; enabled: D120.c[2].enabled; minimum: D120.c[2].minimum; maximum: D120.c[2].maximum; value: D120.c[2].value; edited(v) => { DialogEvents.scroll(120, 1084, v); } }
@@ -325,18 +393,28 @@ export component D120Window inherits WinDialog {
     WinButton { x: 240px; y: 137px; width: 74px; height: 22px; visible: D120.c[23].visible; text: D120.c[23].text; enabled: D120.c[23].enabled; clicked => { DialogEvents.command(120, 1103, 0); } }
 }
 
+export component D120Window inherits WinDialog {
+    title: D120.title;
+    modal: D120.modal;
+    client-width: 326px;
+    client-height: 274px;
+    close => { DialogEvents.command(120, 2, 0); }
+    cancelled => { DialogEvents.command(120, 2, 0); }
+    D120Body { x: 0; y: 0; }
+}
+
 // DIALOG 122 "Section Sequence" (186 x 86 dlu)
 export global D122 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Section Sequence";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D122Window inherits WinDialog {
-    title: D122.title;
-    client-width: 326px;
-    client-height: 161px;
-    close => { DialogEvents.command(122, 2, 0); }
+export component D122Body inherits Rectangle {
+    width: 326px;
+    height: 161px;
     WinButton { x: 12px; y: 2px; width: 74px; height: 22px; visible: D122.c[0].visible; text: D122.c[0].text; enabled: D122.c[0].enabled; clicked => { DialogEvents.command(122, 1098, 0); } }
     WinButton { x: 88px; y: 2px; width: 75px; height: 22px; visible: D122.c[1].visible; text: D122.c[1].text; enabled: D122.c[1].enabled; clicked => { DialogEvents.command(122, 1100, 0); } }
     WinButton { x: 163px; y: 2px; width: 75px; height: 22px; visible: D122.c[2].visible; text: D122.c[2].text; enabled: D122.c[2].enabled; clicked => { DialogEvents.command(122, 1102, 0); } }
@@ -350,18 +428,28 @@ export component D122Window inherits WinDialog {
     WinListBox { x: 12px; y: 52px; width: 301px; height: 96px; visible: D122.c[11].visible; enabled: D122.c[11].enabled; items: D122.c[11].items; current: D122.c[11].index; selected(i) => { DialogEvents.select(122, 1106, i); DialogEvents.command(122, 1106, 1); } double-clicked(i) => { DialogEvents.command(122, 1106, 2); } }
 }
 
+export component D122Window inherits WinDialog {
+    title: D122.title;
+    modal: D122.modal;
+    client-width: 326px;
+    client-height: 161px;
+    close => { DialogEvents.command(122, 2, 0); }
+    cancelled => { DialogEvents.command(122, 2, 0); }
+    D122Body { x: 0; y: 0; }
+}
+
 // DIALOG 123 "Block List" (186 x 100 dlu)
 export global D123 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Block List";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D123Window inherits WinDialog {
-    title: D123.title;
-    client-width: 326px;
-    client-height: 188px;
-    close => { DialogEvents.command(123, 2, 0); }
+export component D123Body inherits Rectangle {
+    width: 326px;
+    height: 188px;
     WinButton { x: 12px; y: 2px; width: 96px; height: 22px; visible: D123.c[0].visible; text: D123.c[0].text; enabled: D123.c[0].enabled; clicked => { DialogEvents.command(123, 1113, 0); } }
     WinButton { x: 114px; y: 2px; width: 96px; height: 22px; visible: D123.c[1].visible; text: D123.c[1].text; enabled: D123.c[1].enabled; clicked => { DialogEvents.command(123, 1114, 0); } }
     WinButton { x: 217px; y: 2px; width: 96px; height: 22px; visible: D123.c[2].visible; text: D123.c[2].text; enabled: D123.c[2].enabled; clicked => { DialogEvents.command(123, 1115, 0); } }
@@ -376,18 +464,28 @@ export component D123Window inherits WinDialog {
     WinListBox { x: 12px; y: 79px; width: 301px; height: 96px; visible: D123.c[11].visible; enabled: D123.c[11].enabled; items: D123.c[11].items; current: D123.c[11].index; selected(i) => { DialogEvents.select(123, 1119, i); DialogEvents.command(123, 1119, 1); } double-clicked(i) => { DialogEvents.command(123, 1119, 2); } }
 }
 
+export component D123Window inherits WinDialog {
+    title: D123.title;
+    modal: D123.modal;
+    client-width: 326px;
+    client-height: 188px;
+    close => { DialogEvents.command(123, 2, 0); }
+    cancelled => { DialogEvents.command(123, 2, 0); }
+    D123Body { x: 0; y: 0; }
+}
+
 // DIALOG 124 "MIDI Patch Names setup" (222 x 177 dlu)
 export global D124 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "MIDI Patch Names setup";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D124Window inherits WinDialog {
-    title: D124.title;
-    client-width: 388px;
-    client-height: 332px;
-    close => { DialogEvents.command(124, 2, 0); }
+export component D124Body inherits Rectangle {
+    width: 388px;
+    height: 332px;
     WinLabel { x: 12px; y: 6px; width: 96px; height: 19px; visible: D124.c[0].visible; text: D124.c[0].text; color: D124.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 110px; y: 6px; width: 30px; height: 19px; visible: D124.c[1].visible; enabled: D124.c[1].enabled; minimum: D124.c[1].minimum; maximum: D124.c[1].maximum; value: D124.c[1].value; edited(v) => { DialogEvents.scroll(124, 1131, v); } }
     WinTextBox { x: 145px; y: 4px; width: 231px; height: 22px; visible: D124.c[2].visible; text: D124.c[2].text; read-only: false || !D124.c[2].enabled; edited(t) => { DialogEvents.text(124, 1127, t); DialogEvents.command(124, 1127, 768); } accepted(t) => { DialogEvents.text(124, 1127, t); DialogEvents.command(124, 1127, 512); } }
@@ -397,7 +495,7 @@ export component D124Window inherits WinDialog {
     WinLabel { x: 12px; y: 60px; width: 130px; height: 22px; visible: D124.c[6].visible; text: D124.c[6].text; color: D124.c[6].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinComboBox { x: 152px; y: 60px; width: 224px; height: 21px; visible: D124.c[7].visible; model: D124.c[7].items; current-index: D124.c[7].index; selected(i) => { DialogEvents.select(124, 1132, i); DialogEvents.command(124, 1132, 1); } }
     WinLabel { x: 79px; y: 88px; width: 231px; height: 15px; visible: D124.c[8].visible; text: D124.c[8].text; color: D124.c[8].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 12px; y: 107px; width: 364px; height: 26px; visible: D124.c[9].visible; class-name: "MIDIChannelsClass"; }
+    GlArea { x: 12px; y: 107px; width: 364px; height: 26px; visible: D124.c[9].visible; slot: 8126473; }   // MIDIChannelsClass
     WinLabel { x: 12px; y: 139px; width: 80px; height: 22px; visible: D124.c[10].visible; text: D124.c[10].text; color: D124.c[10].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinComboBox { x: 96px; y: 139px; width: 152px; height: 21px; visible: D124.c[11].visible; model: D124.c[11].items; current-index: D124.c[11].index; selected(i) => { DialogEvents.select(124, 1133, i); DialogEvents.command(124, 1133, 1); } }
     WinLabel { x: 254px; y: 139px; width: 35px; height: 22px; visible: D124.c[12].visible; text: D124.c[12].text; color: D124.c[12].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -416,18 +514,28 @@ export component D124Window inherits WinDialog {
     WinButton { x: 313px; y: 30px; width: 63px; height: 24px; visible: D124.c[27].visible; text: D124.c[27].text; enabled: D124.c[27].enabled; clicked => { DialogEvents.command(124, 1137, 0); } }
 }
 
+export component D124Window inherits WinDialog {
+    title: D124.title;
+    modal: D124.modal;
+    client-width: 388px;
+    client-height: 332px;
+    close => { DialogEvents.command(124, 2, 0); }
+    cancelled => { DialogEvents.command(124, 2, 0); }
+    D124Body { x: 0; y: 0; }
+}
+
 // DIALOG 128 "Adjust DC" (175 x 60 dlu)
 export global D128 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Adjust DC";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D128Window inherits WinDialog {
-    title: D128.title;
-    client-width: 306px;
-    client-height: 112px;
-    close => { DialogEvents.command(128, 2, 0); }
+export component D128Body inherits Rectangle {
+    width: 306px;
+    height: 112px;
     WinLabel { x: 12px; y: 13px; width: 119px; height: 22px; visible: D128.c[0].visible; text: D128.c[0].text; color: D128.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 138px; y: 13px; width: 66px; height: 22px; visible: D128.c[1].visible; enabled: D128.c[1].enabled; minimum: D128.c[2].minimum; maximum: D128.c[2].maximum; value: D128.c[2].value; edited(v) => { DialogEvents.scroll(128, 1139, v); } }
     WinLabel { x: 215px; y: 13px; width: 79px; height: 22px; visible: D128.c[3].visible; text: D128.c[3].text; color: D128.c[3].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -435,18 +543,29 @@ export component D128Window inherits WinDialog {
     WinButton { x: 108px; y: 73px; width: 88px; height: 26px; visible: D128.c[5].visible; text: D128.c[5].text; enabled: D128.c[5].enabled; clicked => { DialogEvents.command(128, 1, 0); } }
 }
 
+export component D128Window inherits WinDialog {
+    title: D128.title;
+    modal: D128.modal;
+    client-width: 306px;
+    client-height: 112px;
+    close => { DialogEvents.command(128, 2, 0); }
+    cancelled => { DialogEvents.command(128, 2, 0); }
+    accepted => { DialogEvents.command(128, 1, 0); }
+    D128Body { x: 0; y: 0; }
+}
+
 // DIALOG 129 "Change Volume" (186 x 148 dlu)
 export global D129 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Change Volume";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D129Window inherits WinDialog {
-    title: D129.title;
-    client-width: 326px;
-    client-height: 278px;
-    close => { DialogEvents.command(129, 2, 0); }
+export component D129Body inherits Rectangle {
+    width: 326px;
+    height: 278px;
     WinLabel { x: 12px; y: 13px; width: 75px; height: 15px; visible: D129.c[0].visible; text: D129.c[0].text; color: D129.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTrackBar { x: 12px; y: 32px; width: 247px; height: 21px; visible: D129.c[1].visible; enabled: D129.c[1].enabled; minimum: D129.c[1].minimum; maximum: D129.c[1].maximum; value: D129.c[1].value; changed-value(v) => { DialogEvents.scroll(129, 1141, v); } }
     WinLabel { x: 266px; y: 32px; width: 35px; height: 21px; visible: D129.c[2].visible; text: D129.c[2].text; color: D129.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
@@ -467,18 +586,29 @@ export component D129Window inherits WinDialog {
     WinButton { x: 226px; y: 238px; width: 88px; height: 26px; visible: D129.c[18].visible; text: D129.c[18].text; enabled: D129.c[18].enabled; clicked => { DialogEvents.command(129, 2, 0); } }
 }
 
+export component D129Window inherits WinDialog {
+    title: D129.title;
+    modal: D129.modal;
+    client-width: 326px;
+    client-height: 278px;
+    close => { DialogEvents.command(129, 2, 0); }
+    cancelled => { DialogEvents.command(129, 2, 0); }
+    accepted => { DialogEvents.command(129, 1, 0); }
+    D129Body { x: 0; y: 0; }
+}
+
 // DIALOG 130 "Filter" (213 x 87 dlu)
 export global D130 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Filter";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D130Window inherits WinDialog {
-    title: D130.title;
-    client-width: 373px;
-    client-height: 163px;
-    close => { DialogEvents.command(130, 2, 0); }
+export component D130Body inherits Rectangle {
+    width: 373px;
+    height: 163px;
     WinGroupFrame { x: 12px; y: 13px; width: 122px; height: 105px; visible: D130.c[0].visible; caption: D130.c[0].text; }
     WinRadioButton { x: 28px; y: 34px; width: 77px; height: 19px; visible: D130.c[1].visible; text: D130.c[1].text; enabled: D130.c[1].enabled; checked: D130.c[1].checked; clicked => { DialogEvents.command(130, 1150, 0); } }
     WinRadioButton { x: 28px; y: 52px; width: 79px; height: 19px; visible: D130.c[2].visible; text: D130.c[2].text; enabled: D130.c[2].enabled; checked: D130.c[2].checked; clicked => { DialogEvents.command(130, 1152, 0); } }
@@ -494,22 +624,33 @@ export component D130Window inherits WinDialog {
     WinButton { x: 273px; y: 124px; width: 88px; height: 26px; visible: D130.c[13].visible; text: D130.c[13].text; enabled: D130.c[13].enabled; clicked => { DialogEvents.command(130, 2, 0); } }
 }
 
+export component D130Window inherits WinDialog {
+    title: D130.title;
+    modal: D130.modal;
+    client-width: 373px;
+    client-height: 163px;
+    close => { DialogEvents.command(130, 2, 0); }
+    cancelled => { DialogEvents.command(130, 2, 0); }
+    accepted => { DialogEvents.command(130, 1, 0); }
+    D130Body { x: 0; y: 0; }
+}
+
 // DIALOG 131 "Change Pitch" (138 x 130 dlu)
 export global D131 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Change Pitch";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D131Window inherits WinDialog {
-    title: D131.title;
-    client-width: 242px;
-    client-height: 244px;
-    close => { DialogEvents.command(131, 2, 0); }
+export component D131Body inherits Rectangle {
+    width: 242px;
+    height: 244px;
     WinLabel { x: 12px; y: 17px; width: 77px; height: 15px; visible: D131.c[0].visible; text: D131.c[0].text; color: D131.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 96px; y: 13px; width: 105px; height: 24px; visible: D131.c[1].visible; class-name: "NoteAndFreqClass"; }
+    GlArea { x: 96px; y: 13px; width: 105px; height: 24px; visible: D131.c[1].visible; slot: 8585217; }   // NoteAndFreqClass
     WinLabel { x: 23px; y: 49px; width: 66px; height: 15px; visible: D131.c[2].visible; text: D131.c[2].text; color: D131.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 96px; y: 45px; width: 105px; height: 24px; visible: D131.c[3].visible; class-name: "NoteAndFreqClass"; }
+    GlArea { x: 96px; y: 45px; width: 105px; height: 24px; visible: D131.c[3].visible; slot: 8585219; }   // NoteAndFreqClass
     WinGroupFrame { x: 12px; y: 82px; width: 217px; height: 94px; visible: D131.c[4].visible; caption: D131.c[4].text; }
     WinButton { x: 24px; y: 101px; width: 94px; height: 21px; visible: D131.c[5].visible; text: D131.c[5].text; enabled: D131.c[5].enabled; clicked => { DialogEvents.command(131, 1162, 0); } }
     WinButton { x: 122px; y: 101px; width: 94px; height: 21px; visible: D131.c[6].visible; text: D131.c[6].text; enabled: D131.c[6].enabled; clicked => { DialogEvents.command(131, 1163, 0); } }
@@ -521,36 +662,58 @@ export component D131Window inherits WinDialog {
     WinCheckBox { x: 12px; y: 180px; width: 116px; height: 19px; visible: D131.c[12].visible; text: D131.c[12].text; enabled: D131.c[12].enabled; checked: D131.c[12].checked; toggled => { DialogEvents.command(131, 1443, 0); } }
 }
 
+export component D131Window inherits WinDialog {
+    title: D131.title;
+    modal: D131.modal;
+    client-width: 242px;
+    client-height: 244px;
+    close => { DialogEvents.command(131, 2, 0); }
+    cancelled => { DialogEvents.command(131, 2, 0); }
+    accepted => { DialogEvents.command(131, 1, 0); }
+    D131Body { x: 0; y: 0; }
+}
+
 // DIALOG 132 "Create Noise" (143 x 45 dlu)
 export global D132 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Create Noise";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D132Window inherits WinDialog {
-    title: D132.title;
-    client-width: 250px;
-    client-height: 84px;
-    close => { DialogEvents.command(132, 2, 0); }
+export component D132Body inherits Rectangle {
+    width: 250px;
+    height: 84px;
     WinLabel { x: 47px; y: 13px; width: 70px; height: 22px; visible: D132.c[0].visible; text: D132.c[0].text; color: D132.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 126px; y: 13px; width: 56px; height: 22px; visible: D132.c[1].visible; enabled: D132.c[1].enabled; minimum: D132.c[2].minimum; maximum: D132.c[2].maximum; value: D132.c[2].value; edited(v) => { DialogEvents.scroll(132, 1168, v); } }
     WinButton { x: 12px; y: 45px; width: 96px; height: 26px; visible: D132.c[3].visible; text: D132.c[3].text; enabled: D132.c[3].enabled; clicked => { DialogEvents.command(132, 1, 0); } }
     WinButton { x: 150px; y: 45px; width: 88px; height: 26px; visible: D132.c[4].visible; text: D132.c[4].text; enabled: D132.c[4].enabled; clicked => { DialogEvents.command(132, 2, 0); } }
 }
 
+export component D132Window inherits WinDialog {
+    title: D132.title;
+    modal: D132.modal;
+    client-width: 250px;
+    client-height: 84px;
+    close => { DialogEvents.command(132, 2, 0); }
+    cancelled => { DialogEvents.command(132, 2, 0); }
+    accepted => { DialogEvents.command(132, 1, 0); }
+    D132Body { x: 0; y: 0; }
+}
+
 // DIALOG 133 "Sample Editor settings" (177 x 111 dlu)
 export global D133 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Sample Editor settings";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D133Window inherits WinDialog {
-    title: D133.title;
-    client-width: 310px;
-    client-height: 208px;
-    close => { DialogEvents.command(133, 2, 0); }
+export component D133Body inherits Rectangle {
+    width: 310px;
+    height: 208px;
     WinLabel { x: 12px; y: 13px; width: 77px; height: 15px; visible: D133.c[0].visible; text: D133.c[0].text; color: D133.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinRadioButton { x: 107px; y: 13px; width: 51px; height: 19px; visible: D133.c[1].visible; text: D133.c[1].text; enabled: D133.c[1].enabled; checked: D133.c[1].checked; clicked => { DialogEvents.command(133, 1169, 0); } }
     WinRadioButton { x: 172px; y: 13px; width: 54px; height: 19px; visible: D133.c[2].visible; text: D133.c[2].text; enabled: D133.c[2].enabled; checked: D133.c[2].checked; clicked => { DialogEvents.command(133, 1170, 0); } }
@@ -566,18 +729,29 @@ export component D133Window inherits WinDialog {
     WinButton { x: 112px; y: 169px; width: 88px; height: 26px; visible: D133.c[13].visible; text: D133.c[13].text; enabled: D133.c[13].enabled; clicked => { DialogEvents.command(133, 1, 0); } }
 }
 
+export component D133Window inherits WinDialog {
+    title: D133.title;
+    modal: D133.modal;
+    client-width: 310px;
+    client-height: 208px;
+    close => { DialogEvents.command(133, 2, 0); }
+    cancelled => { DialogEvents.command(133, 2, 0); }
+    accepted => { DialogEvents.command(133, 1, 0); }
+    D133Body { x: 0; y: 0; }
+}
+
 // DIALOG 134 "Mix" (186 x 90 dlu)
 export global D134 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Mix";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D134Window inherits WinDialog {
-    title: D134.title;
-    client-width: 326px;
-    client-height: 169px;
-    close => { DialogEvents.command(134, 2, 0); }
+export component D134Body inherits Rectangle {
+    width: 326px;
+    height: 169px;
     WinLabel { x: 12px; y: 13px; width: 79px; height: 15px; visible: D134.c[0].visible; text: D134.c[0].text; color: D134.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTrackBar { x: 12px; y: 32px; width: 254px; height: 22px; visible: D134.c[1].visible; enabled: D134.c[1].enabled; minimum: D134.c[1].minimum; maximum: D134.c[1].maximum; value: D134.c[1].value; changed-value(v) => { DialogEvents.scroll(134, 1176, v); } }
     WinLabel { x: 271px; y: 36px; width: 37px; height: 15px; visible: D134.c[2].visible; text: D134.c[2].text; color: D134.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
@@ -588,36 +762,57 @@ export component D134Window inherits WinDialog {
     WinButton { x: 226px; y: 129px; width: 88px; height: 26px; visible: D134.c[7].visible; text: D134.c[7].text; enabled: D134.c[7].enabled; clicked => { DialogEvents.command(134, 2, 0); } }
 }
 
+export component D134Window inherits WinDialog {
+    title: D134.title;
+    modal: D134.modal;
+    client-width: 326px;
+    client-height: 169px;
+    close => { DialogEvents.command(134, 2, 0); }
+    cancelled => { DialogEvents.command(134, 2, 0); }
+    accepted => { DialogEvents.command(134, 1, 0); }
+    D134Body { x: 0; y: 0; }
+}
+
 // DIALOG 135 "" (158 x 65 dlu)
 export global D135 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D135Window inherits WinDialog {
-    title: D135.title;
-    client-width: 276px;
-    client-height: 122px;
-    close => { DialogEvents.command(135, 2, 0); }
+export component D135Body inherits Rectangle {
+    width: 276px;
+    height: 122px;
     WinLabel { x: 12px; y: 13px; width: 250px; height: 17px; visible: D135.c[0].visible; text: D135.c[0].text; color: D135.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     WinProgressBar { x: 12px; y: 34px; width: 250px; height: 22px; visible: D135.c[1].visible; minimum: D135.c[1].minimum; maximum: D135.c[1].maximum; value: D135.c[1].value; }
     WinLabel { x: 12px; y: 62px; width: 250px; height: 17px; visible: D135.c[2].visible; text: D135.c[2].text; color: D135.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     WinButton { x: 93px; y: 82px; width: 88px; height: 26px; visible: D135.c[3].visible; text: D135.c[3].text; enabled: D135.c[3].enabled; clicked => { DialogEvents.command(135, 2, 0); } }
 }
 
+export component D135Window inherits WinDialog {
+    title: D135.title;
+    modal: D135.modal;
+    client-width: 276px;
+    client-height: 122px;
+    close => { DialogEvents.command(135, 2, 0); }
+    cancelled => { DialogEvents.command(135, 2, 0); }
+    D135Body { x: 0; y: 0; }
+}
+
 // DIALOG 136 "Echo" (163 x 89 dlu)
 export global D136 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Echo";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D136Window inherits WinDialog {
-    title: D136.title;
-    client-width: 285px;
-    client-height: 167px;
-    close => { DialogEvents.command(136, 2, 0); }
+export component D136Body inherits Rectangle {
+    width: 285px;
+    height: 167px;
     WinLabel { x: 12px; y: 13px; width: 156px; height: 22px; visible: D136.c[0].visible; text: D136.c[0].text; color: D136.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 173px; y: 13px; width: 84px; height: 22px; visible: D136.c[1].visible; enabled: D136.c[1].enabled; minimum: D136.c[2].minimum; maximum: D136.c[2].maximum; value: D136.c[2].value; edited(v) => { DialogEvents.scroll(136, 1187, v); } }
     WinLabel { x: 12px; y: 43px; width: 256px; height: 15px; visible: D136.c[3].visible; text: D136.c[3].text; color: D136.c[3].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -627,23 +822,34 @@ export component D136Window inherits WinDialog {
     WinButton { x: 186px; y: 128px; width: 88px; height: 26px; visible: D136.c[8].visible; text: D136.c[8].text; enabled: D136.c[8].enabled; clicked => { DialogEvents.command(136, 2, 0); } }
 }
 
+export component D136Window inherits WinDialog {
+    title: D136.title;
+    modal: D136.modal;
+    client-width: 285px;
+    client-height: 167px;
+    close => { DialogEvents.command(136, 2, 0); }
+    cancelled => { DialogEvents.command(136, 2, 0); }
+    accepted => { DialogEvents.command(136, 1, 0); }
+    D136Body { x: 0; y: 0; }
+}
+
 // DIALOG 137 "Chords" (319 x 140 dlu)
 export global D137 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Chords";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D137Window inherits WinDialog {
-    title: D137.title;
-    client-width: 558px;
-    client-height: 262px;
-    close => { DialogEvents.command(137, 2, 0); }
+export component D137Body inherits Rectangle {
+    width: 558px;
+    height: 262px;
     WinGroupFrame { x: 12px; y: 13px; width: 100px; height: 146px; visible: D137.c[0].visible; caption: D137.c[0].text; }
-    DlgCustom { x: 33px; y: 34px; width: 52px; height: 22px; visible: D137.c[1].visible; class-name: "NoteButtonClass"; }
-    DlgCustom { x: 33px; y: 64px; width: 52px; height: 22px; visible: D137.c[2].visible; class-name: "NoteButtonClass"; }
-    DlgCustom { x: 33px; y: 94px; width: 52px; height: 22px; visible: D137.c[3].visible; class-name: "NoteButtonClass"; }
-    DlgCustom { x: 33px; y: 124px; width: 52px; height: 22px; visible: D137.c[4].visible; class-name: "NoteButtonClass"; }
+    GlArea { x: 33px; y: 34px; width: 52px; height: 22px; visible: D137.c[1].visible; slot: 8978433; }   // NoteButtonClass
+    GlArea { x: 33px; y: 64px; width: 52px; height: 22px; visible: D137.c[2].visible; slot: 8978434; }   // NoteButtonClass
+    GlArea { x: 33px; y: 94px; width: 52px; height: 22px; visible: D137.c[3].visible; slot: 8978435; }   // NoteButtonClass
+    GlArea { x: 33px; y: 124px; width: 52px; height: 22px; visible: D137.c[4].visible; slot: 8978436; }   // NoteButtonClass
     WinGroupFrame { x: 131px; y: 13px; width: 184px; height: 146px; visible: D137.c[5].visible; caption: D137.c[5].text; }
     WinButton { x: 144px; y: 34px; width: 77px; height: 22px; visible: D137.c[6].visible; text: D137.c[6].text; enabled: D137.c[6].enabled; clicked => { DialogEvents.command(137, 1194, 0); } }
     WinButton { x: 144px; y: 64px; width: 77px; height: 22px; visible: D137.c[7].visible; text: D137.c[7].text; enabled: D137.c[7].enabled; clicked => { DialogEvents.command(137, 1196, 0); } }
@@ -670,18 +876,29 @@ export component D137Window inherits WinDialog {
     WinButton { x: 234px; y: 223px; width: 88px; height: 26px; visible: D137.c[28].visible; text: D137.c[28].text; enabled: D137.c[28].enabled; clicked => { DialogEvents.command(137, 1, 0); } }
 }
 
+export component D137Window inherits WinDialog {
+    title: D137.title;
+    modal: D137.modal;
+    client-width: 558px;
+    client-height: 262px;
+    close => { DialogEvents.command(137, 2, 0); }
+    cancelled => { DialogEvents.command(137, 2, 0); }
+    accepted => { DialogEvents.command(137, 1, 0); }
+    D137Body { x: 0; y: 0; }
+}
+
 // DIALOG 138 "Add Workspace" (210 x 98 dlu)
 export global D138 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Add Workspace";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D138Window inherits WinDialog {
-    title: D138.title;
-    client-width: 368px;
-    client-height: 184px;
-    close => { DialogEvents.command(138, 2, 0); }
+export component D138Body inherits Rectangle {
+    width: 368px;
+    height: 184px;
     WinLabel { x: 23px; y: 13px; width: 40px; height: 22px; visible: D138.c[0].visible; text: D138.c[0].text; color: D138.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTrackBar { x: 72px; y: 13px; width: 231px; height: 22px; visible: D138.c[1].visible; enabled: D138.c[1].enabled; minimum: D138.c[1].minimum; maximum: D138.c[1].maximum; value: D138.c[1].value; changed-value(v) => { DialogEvents.scroll(138, 1210, v); } }
     WinLabel { x: 318px; y: 15px; width: 37px; height: 15px; visible: D138.c[2].visible; text: D138.c[2].text; color: D138.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
@@ -696,18 +913,29 @@ export component D138Window inherits WinDialog {
     WinButton { x: 138px; y: 144px; width: 88px; height: 26px; visible: D138.c[11].visible; text: D138.c[11].text; enabled: D138.c[11].enabled; clicked => { DialogEvents.command(138, 1, 0); } }
 }
 
+export component D138Window inherits WinDialog {
+    title: D138.title;
+    modal: D138.modal;
+    client-width: 368px;
+    client-height: 184px;
+    close => { DialogEvents.command(138, 2, 0); }
+    cancelled => { DialogEvents.command(138, 2, 0); }
+    accepted => { DialogEvents.command(138, 1, 0); }
+    D138Body { x: 0; y: 0; }
+}
+
 // DIALOG 139 "New Sample" (149 x 84 dlu)
 export global D139 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "New Sample";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D139Window inherits WinDialog {
-    title: D139.title;
-    client-width: 261px;
-    client-height: 158px;
-    close => { DialogEvents.command(139, 2, 0); }
+export component D139Body inherits Rectangle {
+    width: 261px;
+    height: 158px;
     WinLabel { x: 12px; y: 13px; width: 88px; height: 24px; visible: D139.c[0].visible; text: D139.c[0].text; color: D139.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTextBox { x: 108px; y: 13px; width: 91px; height: 24px; visible: D139.c[1].visible; text: D139.c[1].text; read-only: false || !D139.c[1].enabled; edited(t) => { DialogEvents.text(139, 1219, t); DialogEvents.command(139, 1219, 768); } accepted(t) => { DialogEvents.text(139, 1219, t); DialogEvents.command(139, 1219, 512); } }
     WinCheckBox { x: 108px; y: 43px; width: 65px; height: 19px; visible: D139.c[2].visible; text: D139.c[2].text; enabled: D139.c[2].enabled; checked: D139.c[2].checked; toggled => { DialogEvents.command(139, 1220, 0); } }
@@ -717,18 +945,29 @@ export component D139Window inherits WinDialog {
     WinButton { x: 161px; y: 118px; width: 88px; height: 26px; visible: D139.c[6].visible; text: D139.c[6].text; enabled: D139.c[6].enabled; clicked => { DialogEvents.command(139, 2, 0); } }
 }
 
+export component D139Window inherits WinDialog {
+    title: D139.title;
+    modal: D139.modal;
+    client-width: 261px;
+    client-height: 158px;
+    close => { DialogEvents.command(139, 2, 0); }
+    cancelled => { DialogEvents.command(139, 2, 0); }
+    accepted => { DialogEvents.command(139, 1, 0); }
+    D139Body { x: 0; y: 0; }
+}
+
 // DIALOG 140 "Recording Properties" (186 x 145 dlu)
 export global D140 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Recording Properties";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D140Window inherits WinDialog {
-    title: D140.title;
-    client-width: 326px;
-    client-height: 272px;
-    close => { DialogEvents.command(140, 2, 0); }
+export component D140Body inherits Rectangle {
+    width: 326px;
+    height: 272px;
     WinLabel { x: 12px; y: 13px; width: 77px; height: 15px; visible: D140.c[0].visible; text: D140.c[0].text; color: D140.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinComboBox { x: 12px; y: 32px; width: 301px; height: 21px; visible: D140.c[1].visible; model: D140.c[1].items; current-index: D140.c[1].index; selected(i) => { DialogEvents.select(140, 1223, i); DialogEvents.command(140, 1223, 1); } }
     WinLabel { x: 12px; y: 66px; width: 86px; height: 15px; visible: D140.c[2].visible; text: D140.c[2].text; color: D140.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -751,18 +990,29 @@ export component D140Window inherits WinDialog {
     WinButton { x: 226px; y: 232px; width: 88px; height: 26px; visible: D140.c[19].visible; text: D140.c[19].text; enabled: D140.c[19].enabled; clicked => { DialogEvents.command(140, 2, 0); } }
 }
 
+export component D140Window inherits WinDialog {
+    title: D140.title;
+    modal: D140.modal;
+    client-width: 326px;
+    client-height: 272px;
+    close => { DialogEvents.command(140, 2, 0); }
+    cancelled => { DialogEvents.command(140, 2, 0); }
+    accepted => { DialogEvents.command(140, 1, 0); }
+    D140Body { x: 0; y: 0; }
+}
+
 // DIALOG 141 "Song Tempo" (263 x 79 dlu)
 export global D141 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Song Tempo";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D141Window inherits WinDialog {
-    title: D141.title;
-    client-width: 460px;
-    client-height: 148px;
-    close => { DialogEvents.command(141, 2, 0); }
+export component D141Body inherits Rectangle {
+    width: 460px;
+    height: 148px;
     WinLabel { x: 12px; y: 15px; width: 88px; height: 24px; visible: D141.c[0].visible; text: D141.c[0].text; color: D141.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTrackBar { x: 108px; y: 15px; width: 282px; height: 26px; visible: D141.c[1].visible; enabled: D141.c[1].enabled; minimum: D141.c[1].minimum; maximum: D141.c[1].maximum; value: D141.c[1].value; changed-value(v) => { DialogEvents.scroll(141, 1237, v); } }
     WinNumUpDown { x: 394px; y: 15px; width: 54px; height: 24px; visible: D141.c[2].visible; enabled: D141.c[2].enabled; minimum: D141.c[3].minimum; maximum: D141.c[3].maximum; value: D141.c[3].value; edited(v) => { DialogEvents.scroll(141, 1342, v); } }
@@ -777,20 +1027,31 @@ export component D141Window inherits WinDialog {
     WinButton { x: 186px; y: 109px; width: 88px; height: 26px; visible: D141.c[14].visible; text: D141.c[14].text; enabled: D141.c[14].enabled; clicked => { DialogEvents.command(141, 1, 0); } }
 }
 
+export component D141Window inherits WinDialog {
+    title: D141.title;
+    modal: D141.modal;
+    client-width: 460px;
+    client-height: 148px;
+    close => { DialogEvents.command(141, 2, 0); }
+    cancelled => { DialogEvents.command(141, 2, 0); }
+    accepted => { DialogEvents.command(141, 1, 0); }
+    D141Body { x: 0; y: 0; }
+}
+
 // DIALOG 142 "Synthetic Sound Editor" (352 x 193 dlu)
 export global D142 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Synthetic Sound Editor";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D142Window inherits WinDialog {
-    title: D142.title;
-    client-width: 616px;
-    client-height: 362px;
-    close => { DialogEvents.command(142, 2, 0); }
-    DlgCustom { x: 12px; y: 13px; width: 228px; height: 158px; visible: D142.c[0].visible; class-name: "SynthWaveClass"; }
-    DlgCustom { x: 371px; y: 13px; width: 233px; height: 158px; visible: D142.c[1].visible; class-name: "SynthWaveClass"; }
+export component D142Body inherits Rectangle {
+    width: 616px;
+    height: 362px;
+    GlArea { x: 12px; y: 13px; width: 228px; height: 158px; visible: D142.c[0].visible; slot: 9306112; }   // SynthWaveClass
+    GlArea { x: 371px; y: 13px; width: 233px; height: 158px; visible: D142.c[1].visible; slot: 9306113; }   // SynthWaveClass
     WinButton { x: 240px; y: 13px; width: 66px; height: 24px; visible: D142.c[2].visible; text: D142.c[2].text; enabled: D142.c[2].enabled; clicked => { DialogEvents.command(142, 1242, 0); } }
     WinButton { x: 306px; y: 13px; width: 65px; height: 24px; visible: D142.c[3].visible; text: D142.c[3].text; enabled: D142.c[3].enabled; clicked => { DialogEvents.command(142, 1243, 0); } }
     WinButton { x: 240px; y: 38px; width: 131px; height: 24px; visible: D142.c[4].visible; text: D142.c[4].text; enabled: D142.c[4].enabled; clicked => { DialogEvents.command(142, 1244, 0); } }
@@ -826,7 +1087,7 @@ export component D142Window inherits WinDialog {
     WinLabel { x: 268px; y: 234px; width: 28px; height: 15px; visible: D142.c[37].visible; text: D142.c[37].text; color: D142.c[37].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 303px; y: 229px; width: 56px; height: 24px; visible: D142.c[38].visible; enabled: D142.c[38].enabled; minimum: D142.c[39].minimum; maximum: D142.c[39].maximum; value: D142.c[39].value; edited(v) => { DialogEvents.scroll(142, 1268, v); } }
     WinGroupFrame { x: 374px; y: 176px; width: 229px; height: 146px; visible: D142.c[40].visible; caption: D142.c[40].text; }
-    DlgCustom { x: 387px; y: 197px; width: 158px; height: 90px; visible: D142.c[41].visible; class-name: "SynthProgClass"; }
+    GlArea { x: 387px; y: 197px; width: 158px; height: 90px; visible: D142.c[41].visible; slot: 9306153; }   // SynthProgClass
     WinButton { x: 551px; y: 193px; width: 42px; height: 24px; visible: D142.c[42].visible; text: D142.c[42].text; enabled: D142.c[42].enabled; clicked => { DialogEvents.command(142, 1277, 0); } }
     WinButton { x: 551px; y: 218px; width: 42px; height: 24px; visible: D142.c[43].visible; text: D142.c[43].text; enabled: D142.c[43].enabled; clicked => { DialogEvents.command(142, 1278, 0); } }
     WinButton { x: 551px; y: 242px; width: 42px; height: 24px; visible: D142.c[44].visible; text: D142.c[44].text; enabled: D142.c[44].enabled; clicked => { DialogEvents.command(142, 1279, 0); } }
@@ -837,54 +1098,87 @@ export component D142Window inherits WinDialog {
     WinButton { x: 262px; y: 322px; width: 88px; height: 26px; visible: D142.c[51].visible; text: D142.c[51].text; enabled: D142.c[51].enabled; clicked => { DialogEvents.command(142, 1, 0); } }
 }
 
+export component D142Window inherits WinDialog {
+    title: D142.title;
+    modal: D142.modal;
+    client-width: 616px;
+    client-height: 362px;
+    close => { DialogEvents.command(142, 2, 0); }
+    cancelled => { DialogEvents.command(142, 2, 0); }
+    accepted => { DialogEvents.command(142, 1, 0); }
+    D142Body { x: 0; y: 0; }
+}
+
 // DIALOG 144 "Change Volume" (120 x 45 dlu)
 export global D144 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Change Volume";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D144Window inherits WinDialog {
-    title: D144.title;
-    client-width: 210px;
-    client-height: 84px;
-    close => { DialogEvents.command(144, 2, 0); }
+export component D144Body inherits Rectangle {
+    width: 210px;
+    height: 84px;
     WinLabel { x: 26px; y: 13px; width: 94px; height: 24px; visible: D144.c[0].visible; text: D144.c[0].text; color: D144.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 126px; y: 13px; width: 56px; height: 24px; visible: D144.c[1].visible; enabled: D144.c[1].enabled; minimum: D144.c[2].minimum; maximum: D144.c[2].maximum; value: D144.c[2].value; edited(v) => { DialogEvents.scroll(144, 1283, v); } }
     WinButton { x: 12px; y: 45px; width: 88px; height: 26px; visible: D144.c[3].visible; text: D144.c[3].text; enabled: D144.c[3].enabled; clicked => { DialogEvents.command(144, 1, 0); } }
     WinButton { x: 110px; y: 45px; width: 88px; height: 26px; visible: D144.c[4].visible; text: D144.c[4].text; enabled: D144.c[4].enabled; clicked => { DialogEvents.command(144, 2, 0); } }
 }
 
+export component D144Window inherits WinDialog {
+    title: D144.title;
+    modal: D144.modal;
+    client-width: 210px;
+    client-height: 84px;
+    close => { DialogEvents.command(144, 2, 0); }
+    cancelled => { DialogEvents.command(144, 2, 0); }
+    accepted => { DialogEvents.command(144, 1, 0); }
+    D144Body { x: 0; y: 0; }
+}
+
 // DIALOG 145 "Stretch" (120 x 45 dlu)
 export global D145 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Stretch";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D145Window inherits WinDialog {
-    title: D145.title;
-    client-width: 210px;
-    client-height: 84px;
-    close => { DialogEvents.command(145, 2, 0); }
+export component D145Body inherits Rectangle {
+    width: 210px;
+    height: 84px;
     WinLabel { x: 42px; y: 13px; width: 61px; height: 24px; visible: D145.c[0].visible; text: D145.c[0].text; color: D145.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 108px; y: 13px; width: 56px; height: 24px; visible: D145.c[1].visible; enabled: D145.c[1].enabled; minimum: D145.c[2].minimum; maximum: D145.c[2].maximum; value: D145.c[2].value; edited(v) => { DialogEvents.scroll(145, 1285, v); } }
     WinButton { x: 12px; y: 45px; width: 88px; height: 26px; visible: D145.c[3].visible; text: D145.c[3].text; enabled: D145.c[3].enabled; clicked => { DialogEvents.command(145, 1, 0); } }
     WinButton { x: 110px; y: 45px; width: 88px; height: 26px; visible: D145.c[4].visible; text: D145.c[4].text; enabled: D145.c[4].enabled; clicked => { DialogEvents.command(145, 2, 0); } }
 }
 
+export component D145Window inherits WinDialog {
+    title: D145.title;
+    modal: D145.modal;
+    client-width: 210px;
+    client-height: 84px;
+    close => { DialogEvents.command(145, 2, 0); }
+    cancelled => { DialogEvents.command(145, 2, 0); }
+    accepted => { DialogEvents.command(145, 1, 0); }
+    D145Body { x: 0; y: 0; }
+}
+
 // DIALOG 146 "Effects" (338 x 129 dlu)
 export global D146 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Effects";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D146Window inherits WinDialog {
-    title: D146.title;
-    client-width: 592px;
-    client-height: 242px;
-    close => { DialogEvents.command(146, 2, 0); }
+export component D146Body inherits Rectangle {
+    width: 592px;
+    height: 242px;
     WinGroupFrame { x: 12px; y: 13px; width: 331px; height: 182px; visible: D146.c[0].visible; caption: D146.c[0].text; }
     WinListBox { x: 23px; y: 32px; width: 164px; height: 99px; visible: D146.c[1].visible; enabled: D146.c[1].enabled; items: D146.c[1].items; current: D146.c[1].index; selected(i) => { DialogEvents.select(146, 1286, i); DialogEvents.command(146, 1286, 1); } double-clicked(i) => { DialogEvents.command(146, 1286, 2); } }
     WinButton { x: 23px; y: 133px; width: 54px; height: 22px; visible: D146.c[2].visible; text: D146.c[2].text; enabled: D146.c[2].enabled; clicked => { DialogEvents.command(146, 1287, 0); } }
@@ -914,18 +1208,29 @@ export component D146Window inherits WinDialog {
     WinButton { x: 250px; y: 202px; width: 88px; height: 26px; visible: D146.c[28].visible; text: D146.c[28].text; enabled: D146.c[28].enabled; clicked => { DialogEvents.command(146, 1, 0); } }
 }
 
+export component D146Window inherits WinDialog {
+    title: D146.title;
+    modal: D146.modal;
+    client-width: 592px;
+    client-height: 242px;
+    close => { DialogEvents.command(146, 2, 0); }
+    cancelled => { DialogEvents.command(146, 2, 0); }
+    accepted => { DialogEvents.command(146, 1, 0); }
+    D146Body { x: 0; y: 0; }
+}
+
 // DIALOG 147 "Record Song As Sample (.WAV)" (202 x 165 dlu)
 export global D147 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Record Song As Sample (.WAV)";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D147Window inherits WinDialog {
-    title: D147.title;
-    client-width: 354px;
-    client-height: 309px;
-    close => { DialogEvents.command(147, 2, 0); }
+export component D147Body inherits Rectangle {
+    width: 354px;
+    height: 309px;
     WinGroupFrame { x: 12px; y: 13px; width: 329px; height: 81px; visible: D147.c[0].visible; caption: D147.c[0].text; }
     WinButton { x: 23px; y: 30px; width: 61px; height: 24px; visible: D147.c[1].visible; text: D147.c[1].text; enabled: D147.c[1].enabled; clicked => { DialogEvents.command(147, 1300, 0); } }
     WinTextBox { x: 86px; y: 30px; width: 245px; height: 24px; visible: D147.c[2].visible; text: D147.c[2].text; read-only: false || !D147.c[2].enabled; edited(t) => { DialogEvents.text(147, 1301, t); DialogEvents.command(147, 1301, 768); } accepted(t) => { DialogEvents.text(147, 1301, t); DialogEvents.command(147, 1301, 512); } }
@@ -947,18 +1252,29 @@ export component D147Window inherits WinDialog {
     WinButton { x: 133px; y: 270px; width: 88px; height: 26px; visible: D147.c[19].visible; text: D147.c[19].text; enabled: D147.c[19].enabled; clicked => { DialogEvents.command(147, 1, 0); } }
 }
 
+export component D147Window inherits WinDialog {
+    title: D147.title;
+    modal: D147.modal;
+    client-width: 354px;
+    client-height: 309px;
+    close => { DialogEvents.command(147, 2, 0); }
+    cancelled => { DialogEvents.command(147, 2, 0); }
+    accepted => { DialogEvents.command(147, 1, 0); }
+    D147Body { x: 0; y: 0; }
+}
+
 // DIALOG 148 "Instrument Pool Entry Properties" (236 x 82 dlu)
 export global D148 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Instrument Pool Entry Properties";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D148Window inherits WinDialog {
-    title: D148.title;
-    client-width: 413px;
-    client-height: 154px;
-    close => { DialogEvents.command(148, 2, 0); }
+export component D148Body inherits Rectangle {
+    width: 413px;
+    height: 154px;
     WinLabel { x: 12px; y: 13px; width: 38px; height: 24px; visible: D148.c[0].visible; text: D148.c[0].text; color: D148.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTextBox { x: 52px; y: 13px; width: 346px; height: 24px; visible: D148.c[1].visible; text: D148.c[1].text; read-only: false || !D148.c[1].enabled; edited(t) => { DialogEvents.text(148, 1316, t); DialogEvents.command(148, 1316, 768); } accepted(t) => { DialogEvents.text(148, 1316, t); DialogEvents.command(148, 1316, 512); } }
     WinLabel { x: 12px; y: 45px; width: 63px; height: 24px; visible: D148.c[2].visible; text: D148.c[2].text; color: D148.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
@@ -976,18 +1292,29 @@ export component D148Window inherits WinDialog {
     WinButton { x: 161px; y: 114px; width: 88px; height: 26px; visible: D148.c[17].visible; text: D148.c[17].text; enabled: D148.c[17].enabled; clicked => { DialogEvents.command(148, 1, 0); } }
 }
 
+export component D148Window inherits WinDialog {
+    title: D148.title;
+    modal: D148.modal;
+    client-width: 413px;
+    client-height: 154px;
+    close => { DialogEvents.command(148, 2, 0); }
+    cancelled => { DialogEvents.command(148, 2, 0); }
+    accepted => { DialogEvents.command(148, 1, 0); }
+    D148Body { x: 0; y: 0; }
+}
+
 // DIALOG 151 "Songs In Current Module" (186 x 86 dlu)
 export global D151 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Songs In Current Module";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D151Window inherits WinDialog {
-    title: D151.title;
-    client-width: 326px;
-    client-height: 161px;
-    close => { DialogEvents.command(151, 2, 0); }
+export component D151Body inherits Rectangle {
+    width: 326px;
+    height: 161px;
     WinButton { x: 12px; y: 2px; width: 96px; height: 22px; visible: D151.c[0].visible; text: D151.c[0].text; enabled: D151.c[0].enabled; clicked => { DialogEvents.command(151, 1328, 0); } }
     WinButton { x: 114px; y: 2px; width: 96px; height: 22px; visible: D151.c[1].visible; text: D151.c[1].text; enabled: D151.c[1].enabled; clicked => { DialogEvents.command(151, 1329, 0); } }
     WinButton { x: 217px; y: 2px; width: 96px; height: 22px; visible: D151.c[2].visible; text: D151.c[2].text; enabled: D151.c[2].enabled; clicked => { DialogEvents.command(151, 1330, 0); } }
@@ -998,18 +1325,28 @@ export component D151Window inherits WinDialog {
     WinListBox { x: 12px; y: 56px; width: 301px; height: 96px; visible: D151.c[7].visible; enabled: D151.c[7].enabled; items: D151.c[7].items; current: D151.c[7].index; selected(i) => { DialogEvents.select(151, 1333, i); DialogEvents.command(151, 1333, 1); } double-clicked(i) => { DialogEvents.command(151, 1333, 2); } }
 }
 
+export component D151Window inherits WinDialog {
+    title: D151.title;
+    modal: D151.modal;
+    client-width: 326px;
+    client-height: 161px;
+    close => { DialogEvents.command(151, 2, 0); }
+    cancelled => { DialogEvents.command(151, 2, 0); }
+    D151Body { x: 0; y: 0; }
+}
+
 // DIALOG 152 "" (266 x 41 dlu)
 export global D152 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D152Window inherits WinDialog {
-    title: D152.title;
-    client-width: 466px;
-    client-height: 77px;
-    close => { DialogEvents.command(152, 2, 0); }
+export component D152Body inherits Rectangle {
+    width: 466px;
+    height: 77px;
     WinCheckBox { x: 94px; y: 43px; width: 68px; height: 24px; visible: D152.c[0].visible; text: D152.c[0].text; enabled: D152.c[0].enabled; checked: D152.c[0].checked; toggled => { DialogEvents.command(152, 1334, 0); } }
     WinComboBox { x: 247px; y: 43px; width: 210px; height: 21px; visible: D152.c[1].visible; model: D152.c[1].items; current-index: D152.c[1].index; selected(i) => { DialogEvents.select(152, 1401, i); DialogEvents.command(152, 1401, 1); } }
     WinLabel { x: 192px; y: 45px; width: 52px; height: 17px; visible: D152.c[2].visible; text: D152.c[2].text; color: D152.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -1017,21 +1354,31 @@ export component D152Window inherits WinDialog {
     WinLabel { x: 7px; y: 2px; width: 452px; height: 32px; visible: D152.c[4].visible; text: D152.c[4].text; color: D152.c[4].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
 }
 
+export component D152Window inherits WinDialog {
+    title: D152.title;
+    modal: D152.modal;
+    client-width: 466px;
+    client-height: 77px;
+    close => { DialogEvents.command(152, 2, 0); }
+    cancelled => { DialogEvents.command(152, 2, 0); }
+    D152Body { x: 0; y: 0; }
+}
+
 // DIALOG 153 "Transpose" (156 x 106 dlu)
 export global D153 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Transpose";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D153Window inherits WinDialog {
-    title: D153.title;
-    client-width: 273px;
-    client-height: 199px;
-    close => { DialogEvents.command(153, 2, 0); }
+export component D153Body inherits Rectangle {
+    width: 273px;
+    height: 199px;
     WinButton { x: 93px; y: 159px; width: 88px; height: 26px; visible: D153.c[0].visible; text: D153.c[0].text; enabled: D153.c[0].enabled; clicked => { DialogEvents.command(153, 1, 0); } }
     WinLabel { x: 12px; y: 26px; width: 38px; height: 15px; visible: D153.c[1].visible; text: D153.c[1].text; color: D153.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 63px; y: 13px; width: 198px; height: 52px; visible: D153.c[2].visible; class-name: "RangeOpArea"; }
+    GlArea { x: 63px; y: 13px; width: 198px; height: 52px; visible: D153.c[2].visible; slot: 10027010; }   // RangeOpArea
     WinButton { x: 21px; y: 73px; width: 112px; height: 24px; visible: D153.c[3].visible; text: D153.c[3].text; enabled: D153.c[3].enabled; clicked => { DialogEvents.command(153, 1336, 0); } }
     WinButton { x: 21px; y: 98px; width: 112px; height: 24px; visible: D153.c[4].visible; text: D153.c[4].text; enabled: D153.c[4].enabled; clicked => { DialogEvents.command(153, 1337, 0); } }
     WinButton { x: 136px; y: 73px; width: 112px; height: 24px; visible: D153.c[5].visible; text: D153.c[5].text; enabled: D153.c[5].enabled; clicked => { DialogEvents.command(153, 1338, 0); } }
@@ -1040,64 +1387,96 @@ export component D153Window inherits WinDialog {
     WinComboBox { x: 128px; y: 128px; width: 133px; height: 21px; visible: D153.c[8].visible; model: D153.c[8].items; current-index: D153.c[8].index; selected(i) => { DialogEvents.select(153, 1340, i); DialogEvents.command(153, 1340, 1); } }
 }
 
+export component D153Window inherits WinDialog {
+    title: D153.title;
+    modal: D153.modal;
+    client-width: 273px;
+    client-height: 199px;
+    close => { DialogEvents.command(153, 2, 0); }
+    cancelled => { DialogEvents.command(153, 2, 0); }
+    accepted => { DialogEvents.command(153, 1, 0); }
+    D153Body { x: 0; y: 0; }
+}
+
 // DIALOG 154 "Playing Sequence Cmd" (135 x 65 dlu)
 export global D154 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Playing Sequence Cmd";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D154Window inherits WinDialog {
-    title: D154.title;
-    client-width: 236px;
-    client-height: 122px;
-    close => { DialogEvents.command(154, 2, 0); }
+export component D154Body inherits Rectangle {
+    width: 236px;
+    height: 122px;
     WinComboBox { x: 12px; y: 13px; width: 212px; height: 21px; visible: D154.c[0].visible; model: D154.c[0].items; current-index: D154.c[0].index; selected(i) => { DialogEvents.select(154, 1345, i); DialogEvents.command(154, 1345, 1); } }
     WinLabel { x: 12px; y: 45px; width: 144px; height: 26px; visible: D154.c[1].visible; text: D154.c[1].text; color: D154.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 163px; y: 45px; width: 61px; height: 26px; visible: D154.c[2].visible; enabled: D154.c[2].enabled; minimum: D154.c[3].minimum; maximum: D154.c[3].maximum; value: D154.c[3].value; edited(v) => { DialogEvents.scroll(154, 1348, v); } }
     WinButton { x: 75px; y: 82px; width: 88px; height: 26px; visible: D154.c[4].visible; text: D154.c[4].text; enabled: D154.c[4].enabled; clicked => { DialogEvents.command(154, 1, 0); } }
 }
 
+export component D154Window inherits WinDialog {
+    title: D154.title;
+    modal: D154.modal;
+    client-width: 236px;
+    client-height: 122px;
+    close => { DialogEvents.command(154, 2, 0); }
+    cancelled => { DialogEvents.command(154, 2, 0); }
+    accepted => { DialogEvents.command(154, 1, 0); }
+    D154Body { x: 0; y: 0; }
+}
+
 // DIALOG 155 "Find & Replace" (189 x 102 dlu)
 export global D155 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Find & Replace";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D155Window inherits WinDialog {
-    title: D155.title;
-    client-width: 331px;
-    client-height: 191px;
-    close => { DialogEvents.command(155, 2, 0); }
+export component D155Body inherits Rectangle {
+    width: 331px;
+    height: 191px;
     WinLabel { x: 33px; y: 17px; width: 46px; height: 15px; visible: D155.c[0].visible; text: D155.c[0].text; color: D155.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 12px; y: 49px; width: 66px; height: 15px; visible: D155.c[1].visible; text: D155.c[1].text; color: D155.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 88px; y: 45px; width: 124px; height: 24px; visible: D155.c[2].visible; class-name: "TrackerCellAndMaskClass"; }
-    DlgCustom { x: 88px; y: 13px; width: 124px; height: 24px; visible: D155.c[3].visible; class-name: "TrackerCellAndMaskClass"; }
+    GlArea { x: 88px; y: 45px; width: 124px; height: 24px; visible: D155.c[2].visible; slot: 10158082; }   // TrackerCellAndMaskClass
+    GlArea { x: 88px; y: 13px; width: 124px; height: 24px; visible: D155.c[3].visible; slot: 10158083; }   // TrackerCellAndMaskClass
     WinButton { x: 214px; y: 13px; width: 52px; height: 24px; visible: D155.c[4].visible; text: D155.c[4].text; enabled: D155.c[4].enabled; clicked => { DialogEvents.command(155, 1354, 0); } }
     WinButton { x: 212px; y: 45px; width: 52px; height: 24px; visible: D155.c[5].visible; text: D155.c[5].text; enabled: D155.c[5].enabled; clicked => { DialogEvents.command(155, 1356, 0); } }
     WinButton { x: 266px; y: 13px; width: 52px; height: 24px; visible: D155.c[6].visible; text: D155.c[6].text; enabled: D155.c[6].enabled; clicked => { DialogEvents.command(155, 1357, 0); } }
     WinButton { x: 266px; y: 45px; width: 52px; height: 24px; visible: D155.c[7].visible; text: D155.c[7].text; enabled: D155.c[7].enabled; clicked => { DialogEvents.command(155, 1358, 0); } }
     WinButton { x: 88px; y: 79px; width: 124px; height: 24px; visible: D155.c[8].visible; text: D155.c[8].text; enabled: D155.c[8].enabled; clicked => { DialogEvents.command(155, 1355, 0); } }
-    DlgCustom { x: 88px; y: 111px; width: 231px; height: 24px; visible: D155.c[9].visible; class-name: "FireRangeOpArea"; }
+    GlArea { x: 88px; y: 111px; width: 231px; height: 24px; visible: D155.c[9].visible; slot: 10158089; }   // FireRangeOpArea
     WinLabel { x: 14px; y: 114px; width: 65px; height: 15px; visible: D155.c[10].visible; text: D155.c[10].text; color: D155.c[10].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinButton { x: 12px; y: 152px; width: 66px; height: 26px; visible: D155.c[11].visible; text: D155.c[11].text; enabled: D155.c[11].enabled; clicked => { DialogEvents.command(155, 115, 0); } }
     WinButton { x: 131px; y: 152px; width: 66px; height: 26px; visible: D155.c[12].visible; text: D155.c[12].text; enabled: D155.c[12].enabled; clicked => { DialogEvents.command(155, 1524, 0); } }
     WinButton { x: 252px; y: 152px; width: 66px; height: 26px; visible: D155.c[13].visible; text: D155.c[13].text; enabled: D155.c[13].enabled; clicked => { DialogEvents.command(155, 1528, 0); } }
 }
 
+export component D155Window inherits WinDialog {
+    title: D155.title;
+    modal: D155.modal;
+    client-width: 331px;
+    client-height: 191px;
+    close => { DialogEvents.command(155, 2, 0); }
+    cancelled => { DialogEvents.command(155, 2, 0); }
+    D155Body { x: 0; y: 0; }
+}
+
 // DIALOG 156 "Miscellaneous settings" (245 x 134 dlu)
 export global D156 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Miscellaneous settings";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D156Window inherits WinDialog {
-    title: D156.title;
-    client-width: 429px;
-    client-height: 251px;
-    close => { DialogEvents.command(156, 2, 0); }
+export component D156Body inherits Rectangle {
+    width: 429px;
+    height: 251px;
     WinGroupFrame { x: 12px; y: 13px; width: 404px; height: 118px; visible: D156.c[0].visible; caption: D156.c[0].text; }
     WinLabel { x: 38px; y: 41px; width: 52px; height: 24px; visible: D156.c[1].visible; text: D156.c[1].text; color: D156.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTextBox { x: 91px; y: 43px; width: 247px; height: 24px; visible: D156.c[2].visible; text: D156.c[2].text; read-only: false || !D156.c[2].enabled; edited(t) => { DialogEvents.text(156, 1360, t); DialogEvents.command(156, 1360, 768); } accepted(t) => { DialogEvents.text(156, 1360, t); DialogEvents.command(156, 1360, 512); } }
@@ -1112,18 +1491,29 @@ export component D156Window inherits WinDialog {
     WinButton { x: 170px; y: 212px; width: 88px; height: 26px; visible: D156.c[11].visible; text: D156.c[11].text; enabled: D156.c[11].enabled; clicked => { DialogEvents.command(156, 1, 0); } }
 }
 
+export component D156Window inherits WinDialog {
+    title: D156.title;
+    modal: D156.modal;
+    client-width: 429px;
+    client-height: 251px;
+    close => { DialogEvents.command(156, 2, 0); }
+    cancelled => { DialogEvents.command(156, 2, 0); }
+    accepted => { DialogEvents.command(156, 1, 0); }
+    D156Body { x: 0; y: 0; }
+}
+
 // DIALOG 157 "Display settings" (245 x 226 dlu)
 export global D157 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Display settings";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D157Window inherits WinDialog {
-    title: D157.title;
-    client-width: 429px;
-    client-height: 424px;
-    close => { DialogEvents.command(157, 2, 0); }
+export component D157Body inherits Rectangle {
+    width: 429px;
+    height: 424px;
     WinGroupFrame { x: 12px; y: 13px; width: 404px; height: 54px; visible: D157.c[0].visible; caption: D157.c[0].text; }
     WinButton { x: 23px; y: 32px; width: 77px; height: 24px; visible: D157.c[1].visible; text: D157.c[1].text; enabled: D157.c[1].enabled; clicked => { DialogEvents.command(157, 1368, 0); } }
     WinButton { x: 100px; y: 32px; width: 66px; height: 24px; visible: D157.c[2].visible; text: D157.c[2].text; enabled: D157.c[2].enabled; clicked => { DialogEvents.command(157, 1375, 0); } }
@@ -1133,19 +1523,19 @@ export component D157Window inherits WinDialog {
     WinCheckBox { x: 205px; y: 99px; width: 201px; height: 19px; visible: D157.c[6].visible; text: D157.c[6].text; enabled: D157.c[6].enabled; checked: D157.c[6].checked; toggled => { DialogEvents.command(157, 1367, 0); } }
     WinGroupFrame { x: 12px; y: 142px; width: 404px; height: 135px; visible: D157.c[7].visible; caption: D157.c[7].text; }
     WinLabel { x: 19px; y: 167px; width: 74px; height: 17px; visible: D157.c[8].visible; text: D157.c[8].text; color: D157.c[8].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 100px; y: 163px; width: 122px; height: 24px; visible: D157.c[9].visible; class-name: "OctaColorSelectClass"; }
+    GlArea { x: 100px; y: 163px; width: 122px; height: 24px; visible: D157.c[9].visible; slot: 10289161; }   // OctaColorSelectClass
     WinLabel { x: 61px; y: 195px; width: 32px; height: 17px; visible: D157.c[10].visible; text: D157.c[10].text; color: D157.c[10].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 100px; y: 191px; width: 122px; height: 24px; visible: D157.c[11].visible; class-name: "OctaColorSelectClass"; }
+    GlArea { x: 100px; y: 191px; width: 122px; height: 24px; visible: D157.c[11].visible; slot: 10289163; }   // OctaColorSelectClass
     WinLabel { x: 16px; y: 223px; width: 77px; height: 15px; visible: D157.c[12].visible; text: D157.c[12].text; color: D157.c[12].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 100px; y: 219px; width: 122px; height: 24px; visible: D157.c[13].visible; class-name: "OctaColorSelectClass"; }
+    GlArea { x: 100px; y: 219px; width: 122px; height: 24px; visible: D157.c[13].visible; slot: 10289165; }   // OctaColorSelectClass
     WinLabel { x: 16px; y: 251px; width: 77px; height: 15px; visible: D157.c[14].visible; text: D157.c[14].text; color: D157.c[14].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 100px; y: 248px; width: 122px; height: 24px; visible: D157.c[15].visible; class-name: "OctaColorSelectClass"; }
+    GlArea { x: 100px; y: 248px; width: 122px; height: 24px; visible: D157.c[15].visible; slot: 10289167; }   // OctaColorSelectClass
     WinLabel { x: 224px; y: 167px; width: 60px; height: 15px; visible: D157.c[16].visible; text: D157.c[16].text; color: D157.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 289px; y: 163px; width: 122px; height: 24px; visible: D157.c[17].visible; class-name: "OctaColorSelectClass"; }
+    GlArea { x: 289px; y: 163px; width: 122px; height: 24px; visible: D157.c[17].visible; slot: 10289169; }   // OctaColorSelectClass
     WinLabel { x: 238px; y: 195px; width: 46px; height: 15px; visible: D157.c[18].visible; text: D157.c[18].text; color: D157.c[18].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 289px; y: 191px; width: 122px; height: 24px; visible: D157.c[19].visible; class-name: "OctaColorSelectClass"; }
+    GlArea { x: 289px; y: 191px; width: 122px; height: 24px; visible: D157.c[19].visible; slot: 10289171; }   // OctaColorSelectClass
     WinLabel { x: 238px; y: 223px; width: 46px; height: 15px; visible: D157.c[20].visible; text: D157.c[20].text; color: D157.c[20].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 289px; y: 219px; width: 122px; height: 24px; visible: D157.c[21].visible; class-name: "OctaColorSelectClass"; }
+    GlArea { x: 289px; y: 219px; width: 122px; height: 24px; visible: D157.c[21].visible; slot: 10289173; }   // OctaColorSelectClass
     WinGroupFrame { x: 12px; y: 291px; width: 404px; height: 84px; visible: D157.c[22].visible; caption: D157.c[22].text; }
     WinLabel { x: 23px; y: 311px; width: 140px; height: 24px; visible: D157.c[23].visible; text: D157.c[23].text; color: D157.c[23].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 163px; y: 311px; width: 60px; height: 24px; visible: D157.c[24].visible; enabled: D157.c[24].enabled; minimum: D157.c[25].minimum; maximum: D157.c[25].maximum; value: D157.c[25].value; edited(v) => { DialogEvents.scroll(157, 1372, v); } }
@@ -1156,18 +1546,29 @@ export component D157Window inherits WinDialog {
     WinButton { x: 170px; y: 384px; width: 88px; height: 26px; visible: D157.c[32].visible; text: D157.c[32].text; enabled: D157.c[32].enabled; clicked => { DialogEvents.command(157, 1, 0); } }
 }
 
+export component D157Window inherits WinDialog {
+    title: D157.title;
+    modal: D157.modal;
+    client-width: 429px;
+    client-height: 424px;
+    close => { DialogEvents.command(157, 2, 0); }
+    cancelled => { DialogEvents.command(157, 2, 0); }
+    accepted => { DialogEvents.command(157, 1, 0); }
+    D157Body { x: 0; y: 0; }
+}
+
 // DIALOG 160 "Volume Echo" (176 x 79 dlu)
 export global D160 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Volume Echo";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D160Window inherits WinDialog {
-    title: D160.title;
-    client-width: 308px;
-    client-height: 148px;
-    close => { DialogEvents.command(160, 2, 0); }
+export component D160Body inherits Rectangle {
+    width: 308px;
+    height: 148px;
     WinGroupFrame { x: 12px; y: 13px; width: 284px; height: 88px; visible: D160.c[0].visible; caption: D160.c[0].text; }
     WinLabel { x: 23px; y: 36px; width: 186px; height: 24px; visible: D160.c[1].visible; text: D160.c[1].text; color: D160.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 215px; y: 36px; width: 65px; height: 24px; visible: D160.c[2].visible; enabled: D160.c[2].enabled; minimum: D160.c[3].minimum; maximum: D160.c[3].maximum; value: D160.c[3].value; edited(v) => { DialogEvents.scroll(160, 1381, v); } }
@@ -1177,57 +1578,87 @@ export component D160Window inherits WinDialog {
     WinButton { x: 208px; y: 109px; width: 88px; height: 26px; visible: D160.c[8].visible; text: D160.c[8].text; enabled: D160.c[8].enabled; clicked => { DialogEvents.command(160, 2, 0); } }
 }
 
+export component D160Window inherits WinDialog {
+    title: D160.title;
+    modal: D160.modal;
+    client-width: 308px;
+    client-height: 148px;
+    close => { DialogEvents.command(160, 2, 0); }
+    cancelled => { DialogEvents.command(160, 2, 0); }
+    D160Body { x: 0; y: 0; }
+}
+
 // DIALOG 161 "Insert Command into Song" (142 x 82 dlu)
 export global D161 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Insert Command into Song";
     in-out property <[DlgCtrl]> c;
 }
 
+export component D161Body inherits Rectangle {
+    width: 248px;
+    height: 154px;
+    GlArea { x: 12px; y: 13px; width: 224px; height: 90px; visible: D161.c[0].visible; slot: 10551296; }   // OctaCommandSelectClass
+    WinButton { x: 70px; y: 114px; width: 105px; height: 26px; visible: D161.c[1].visible; text: D161.c[1].text; enabled: D161.c[1].enabled; clicked => { DialogEvents.command(161, 1525, 0); } }
+}
+
 export component D161Window inherits WinDialog {
     title: D161.title;
+    modal: D161.modal;
     client-width: 248px;
     client-height: 154px;
     close => { DialogEvents.command(161, 2, 0); }
-    DlgCustom { x: 12px; y: 13px; width: 224px; height: 90px; visible: D161.c[0].visible; class-name: "OctaCommandSelectClass"; }
-    WinButton { x: 70px; y: 114px; width: 105px; height: 26px; visible: D161.c[1].visible; text: D161.c[1].text; enabled: D161.c[1].enabled; clicked => { DialogEvents.command(161, 1525, 0); } }
+    cancelled => { DialogEvents.command(161, 2, 0); }
+    D161Body { x: 0; y: 0; }
 }
 
 // DIALOG 162 "Generate Slide" (290 x 95 dlu)
 export global D162 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Generate Slide";
     in-out property <[DlgCtrl]> c;
 }
 
+export component D162Body inherits Rectangle {
+    width: 508px;
+    height: 178px;
+    WinButton { x: 196px; y: 139px; width: 114px; height: 26px; visible: D162.c[0].visible; text: D162.c[0].text; enabled: D162.c[0].enabled; clicked => { DialogEvents.command(162, 1392, 0); } }
+    GlArea { x: 12px; y: 32px; width: 236px; height: 90px; visible: D162.c[1].visible; slot: 10616833; }   // OctaCommandSelectClass
+    GlArea { x: 259px; y: 32px; width: 236px; height: 90px; visible: D162.c[2].visible; slot: 10616834; }   // OctaCommandSelectClass
+    WinLabel { x: 12px; y: 13px; width: 236px; height: 15px; visible: D162.c[3].visible; text: D162.c[3].text; color: D162.c[3].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
+    WinLabel { x: 259px; y: 13px; width: 238px; height: 15px; visible: D162.c[4].visible; text: D162.c[4].text; color: D162.c[4].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
+}
+
 export component D162Window inherits WinDialog {
     title: D162.title;
+    modal: D162.modal;
     client-width: 508px;
     client-height: 178px;
     close => { DialogEvents.command(162, 2, 0); }
-    WinButton { x: 196px; y: 139px; width: 114px; height: 26px; visible: D162.c[0].visible; text: D162.c[0].text; enabled: D162.c[0].enabled; clicked => { DialogEvents.command(162, 1392, 0); } }
-    DlgCustom { x: 12px; y: 32px; width: 236px; height: 90px; visible: D162.c[1].visible; class-name: "OctaCommandSelectClass"; }
-    DlgCustom { x: 259px; y: 32px; width: 236px; height: 90px; visible: D162.c[2].visible; class-name: "OctaCommandSelectClass"; }
-    WinLabel { x: 12px; y: 13px; width: 236px; height: 15px; visible: D162.c[3].visible; text: D162.c[3].text; color: D162.c[3].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
-    WinLabel { x: 259px; y: 13px; width: 238px; height: 15px; visible: D162.c[4].visible; text: D162.c[4].text; color: D162.c[4].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
+    cancelled => { DialogEvents.command(162, 2, 0); }
+    D162Body { x: 0; y: 0; }
 }
 
 // DIALOG 163 "Programmable Keys" (175 x 97 dlu)
 export global D163 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Programmable Keys";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D163Window inherits WinDialog {
-    title: D163.title;
-    client-width: 306px;
-    client-height: 182px;
-    close => { DialogEvents.command(163, 2, 0); }
+export component D163Body inherits Rectangle {
+    width: 306px;
+    height: 182px;
     WinButton { x: 108px; y: 142px; width: 88px; height: 26px; visible: D163.c[0].visible; text: D163.c[0].text; enabled: D163.c[0].enabled; clicked => { DialogEvents.command(163, 1, 0); } }
     WinComboBox { x: 44px; y: 13px; width: 250px; height: 21px; visible: D163.c[1].visible; model: D163.c[1].items; current-index: D163.c[1].index; selected(i) => { DialogEvents.select(163, 1393, i); DialogEvents.command(163, 1393, 1); } }
     WinLabel { x: 10px; y: 15px; width: 26px; height: 19px; visible: D163.c[2].visible; text: D163.c[2].text; color: D163.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    DlgCustom { x: 63px; y: 47px; width: 124px; height: 24px; visible: D163.c[3].visible; class-name: "TrackerCellAndMaskClass"; }
+    GlArea { x: 63px; y: 47px; width: 124px; height: 24px; visible: D163.c[3].visible; slot: 10682371; }   // TrackerCellAndMaskClass
     WinButton { x: 189px; y: 47px; width: 52px; height: 24px; visible: D163.c[4].visible; text: D163.c[4].text; enabled: D163.c[4].enabled; clicked => { DialogEvents.command(163, 1395, 0); } }
     WinButton { x: 10px; y: 81px; width: 93px; height: 24px; visible: D163.c[5].visible; text: D163.c[5].text; enabled: D163.c[5].enabled; clicked => { DialogEvents.command(163, 1396, 0); } }
     WinButton { x: 105px; y: 81px; width: 93px; height: 24px; visible: D163.c[6].visible; text: D163.c[6].text; enabled: D163.c[6].enabled; clicked => { DialogEvents.command(163, 1397, 0); } }
@@ -1236,18 +1667,29 @@ export component D163Window inherits WinDialog {
     WinButton { x: 105px; y: 109px; width: 93px; height: 24px; visible: D163.c[9].visible; text: D163.c[9].text; enabled: D163.c[9].enabled; clicked => { DialogEvents.command(163, 1400, 0); } }
 }
 
+export component D163Window inherits WinDialog {
+    title: D163.title;
+    modal: D163.modal;
+    client-width: 306px;
+    client-height: 182px;
+    close => { DialogEvents.command(163, 2, 0); }
+    cancelled => { DialogEvents.command(163, 2, 0); }
+    accepted => { DialogEvents.command(163, 1, 0); }
+    D163Body { x: 0; y: 0; }
+}
+
 // DIALOG 168 "Time Stretch" (147 x 78 dlu)
 export global D168 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Time Stretch";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D168Window inherits WinDialog {
-    title: D168.title;
-    client-width: 257px;
-    client-height: 146px;
-    close => { DialogEvents.command(168, 2, 0); }
+export component D168Body inherits Rectangle {
+    width: 257px;
+    height: 146px;
     WinButton { x: 12px; y: 107px; width: 105px; height: 26px; visible: D168.c[0].visible; text: D168.c[0].text; enabled: D168.c[0].enabled; clicked => { DialogEvents.command(168, 1, 0); } }
     WinButton { x: 158px; y: 107px; width: 88px; height: 26px; visible: D168.c[1].visible; text: D168.c[1].text; enabled: D168.c[1].enabled; clicked => { DialogEvents.command(168, 2, 0); } }
     WinNumUpDown { x: 140px; y: 13px; width: 66px; height: 22px; visible: D168.c[2].visible; enabled: D168.c[2].enabled; minimum: D168.c[3].minimum; maximum: D168.c[3].maximum; value: D168.c[3].value; edited(v) => { DialogEvents.scroll(168, 1407, v); } }
@@ -1257,18 +1699,29 @@ export component D168Window inherits WinDialog {
     WinButton { x: 46px; y: 73px; width: 164px; height: 26px; visible: D168.c[7].visible; text: D168.c[7].text; enabled: D168.c[7].enabled; clicked => { DialogEvents.command(168, 1526, 0); } }
 }
 
+export component D168Window inherits WinDialog {
+    title: D168.title;
+    modal: D168.modal;
+    client-width: 257px;
+    client-height: 146px;
+    close => { DialogEvents.command(168, 2, 0); }
+    cancelled => { DialogEvents.command(168, 2, 0); }
+    accepted => { DialogEvents.command(168, 1, 0); }
+    D168Body { x: 0; y: 0; }
+}
+
 // DIALOG 169 "Compand" (195 x 69 dlu)
 export global D169 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Compand";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D169Window inherits WinDialog {
-    title: D169.title;
-    client-width: 341px;
-    client-height: 129px;
-    close => { DialogEvents.command(169, 2, 0); }
+export component D169Body inherits Rectangle {
+    width: 341px;
+    height: 129px;
     WinButton { x: 12px; y: 90px; width: 107px; height: 26px; visible: D169.c[0].visible; text: D169.c[0].text; enabled: D169.c[0].enabled; clicked => { DialogEvents.command(169, 1, 0); } }
     WinButton { x: 242px; y: 90px; width: 88px; height: 26px; visible: D169.c[1].visible; text: D169.c[1].text; enabled: D169.c[1].enabled; clicked => { DialogEvents.command(169, 2, 0); } }
     WinGroupFrame { x: 12px; y: 13px; width: 317px; height: 68px; visible: D169.c[2].visible; caption: D169.c[2].text; }
@@ -1278,18 +1731,29 @@ export component D169Window inherits WinDialog {
     WinTextBox { x: 142px; y: 26px; width: 56px; height: 22px; visible: D169.c[6].visible; text: D169.c[6].text; read-only: false || !D169.c[6].enabled; edited(t) => { DialogEvents.text(169, 1410, t); DialogEvents.command(169, 1410, 768); } accepted(t) => { DialogEvents.text(169, 1410, t); DialogEvents.command(169, 1410, 512); } }
 }
 
+export component D169Window inherits WinDialog {
+    title: D169.title;
+    modal: D169.modal;
+    client-width: 341px;
+    client-height: 129px;
+    close => { DialogEvents.command(169, 2, 0); }
+    cancelled => { DialogEvents.command(169, 2, 0); }
+    accepted => { DialogEvents.command(169, 1, 0); }
+    D169Body { x: 0; y: 0; }
+}
+
 // DIALOG 170 "MIDI Controller Commands [31 - 3F]" (217 x 101 dlu)
 export global D170 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "MIDI Controller Commands [31 - 3F]";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D170Window inherits WinDialog {
-    title: D170.title;
-    client-width: 380px;
-    client-height: 189px;
-    close => { DialogEvents.command(170, 2, 0); }
+export component D170Body inherits Rectangle {
+    width: 380px;
+    height: 189px;
     WinLabel { x: 12px; y: 13px; width: 116px; height: 15px; visible: D170.c[0].visible; text: D170.c[0].text; color: D170.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTrackBar { x: 12px; y: 34px; width: 224px; height: 21px; visible: D170.c[1].visible; enabled: D170.c[1].enabled; minimum: D170.c[1].minimum; maximum: D170.c[1].maximum; value: D170.c[1].value; changed-value(v) => { DialogEvents.scroll(170, 1412, v); } }
     WinLabel { x: 247px; y: 34px; width: 66px; height: 21px; visible: D170.c[2].visible; text: D170.c[2].text; color: D170.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
@@ -1308,18 +1772,29 @@ export component D170Window inherits WinDialog {
     WinButton { x: 147px; y: 150px; width: 88px; height: 26px; visible: D170.c[16].visible; text: D170.c[16].text; enabled: D170.c[16].enabled; clicked => { DialogEvents.command(170, 1, 0); } }
 }
 
+export component D170Window inherits WinDialog {
+    title: D170.title;
+    modal: D170.modal;
+    client-width: 380px;
+    client-height: 189px;
+    close => { DialogEvents.command(170, 2, 0); }
+    cancelled => { DialogEvents.command(170, 2, 0); }
+    accepted => { DialogEvents.command(170, 1, 0); }
+    D170Body { x: 0; y: 0; }
+}
+
 // DIALOG 171 "MIDI settings" (341 x 119 dlu)
 export global D171 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "MIDI settings";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D171Window inherits WinDialog {
-    title: D171.title;
-    client-width: 597px;
-    client-height: 223px;
-    close => { DialogEvents.command(171, 2, 0); }
+export component D171Body inherits Rectangle {
+    width: 597px;
+    height: 223px;
     WinGroupFrame { x: 12px; y: 13px; width: 334px; height: 139px; visible: D171.c[0].visible; caption: D171.c[0].text; }
     WinLabel { x: 24px; y: 30px; width: 88px; height: 22px; visible: D171.c[1].visible; text: D171.c[1].text; color: D171.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinComboBox { x: 121px; y: 30px; width: 219px; height: 21px; visible: D171.c[2].visible; model: D171.c[2].items; current-index: D171.c[2].index; selected(i) => { DialogEvents.select(171, 1432, i); DialogEvents.command(171, 1432, 1); } }
@@ -1341,18 +1816,29 @@ export component D171Window inherits WinDialog {
     WinButton { x: 254px; y: 184px; width: 88px; height: 26px; visible: D171.c[18].visible; text: D171.c[18].text; enabled: D171.c[18].enabled; clicked => { DialogEvents.command(171, 1, 0); } }
 }
 
+export component D171Window inherits WinDialog {
+    title: D171.title;
+    modal: D171.modal;
+    client-width: 597px;
+    client-height: 223px;
+    close => { DialogEvents.command(171, 2, 0); }
+    cancelled => { DialogEvents.command(171, 2, 0); }
+    accepted => { DialogEvents.command(171, 1, 0); }
+    D171Body { x: 0; y: 0; }
+}
+
 // DIALOG 173 "MIDI Message Editor" (287 x 118 dlu)
 export global D173 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "MIDI Message Editor";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D173Window inherits WinDialog {
-    title: D173.title;
-    client-width: 502px;
-    client-height: 221px;
-    close => { DialogEvents.command(173, 2, 0); }
+export component D173Body inherits Rectangle {
+    width: 502px;
+    height: 221px;
     WinLabel { x: 12px; y: 15px; width: 40px; height: 15px; visible: D173.c[0].visible; text: D173.c[0].text; color: D173.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 56px; y: 11px; width: 60px; height: 24px; visible: D173.c[1].visible; enabled: D173.c[1].enabled; minimum: D173.c[2].minimum; maximum: D173.c[2].maximum; value: D173.c[2].value; edited(v) => { DialogEvents.scroll(173, 1459, v); } }
     WinLabel { x: 122px; y: 15px; width: 46px; height: 15px; visible: D173.c[3].visible; text: D173.c[3].text; color: D173.c[3].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -1371,39 +1857,59 @@ export component D173Window inherits WinDialog {
     WinLabel { x: 147px; y: 71px; width: 28px; height: 15px; visible: D173.c[16].visible; text: D173.c[16].text; color: D173.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinComboBox { x: 178px; y: 68px; width: 154px; height: 21px; visible: D173.c[17].visible; model: D173.c[17].items; current-index: D173.c[17].index; selected(i) => { DialogEvents.select(173, 1433, i); DialogEvents.command(173, 1433, 1); } }
     WinCheckBox { x: 336px; y: 68px; width: 154px; height: 24px; visible: D173.c[18].visible; text: D173.c[18].text; enabled: D173.c[18].enabled; checked: D173.c[18].checked; toggled => { DialogEvents.command(173, 1441, 0); } }
-    DlgCustom { x: 12px; y: 96px; width: 478px; height: 111px; visible: D173.c[19].visible; class-name: "HexEditClass"; }
+    GlArea { x: 12px; y: 96px; width: 478px; height: 111px; visible: D173.c[19].visible; slot: 11337747; }   // HexEditClass
+}
+
+export component D173Window inherits WinDialog {
+    title: D173.title;
+    modal: D173.modal;
+    client-width: 502px;
+    client-height: 221px;
+    close => { DialogEvents.command(173, 2, 0); }
+    cancelled => { DialogEvents.command(173, 2, 0); }
+    D173Body { x: 0; y: 0; }
 }
 
 // DIALOG 177 "Expand/Shrink Block" (160 x 47 dlu)
 export global D177 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Expand/Shrink Block";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D177Window inherits WinDialog {
-    title: D177.title;
-    client-width: 280px;
-    client-height: 88px;
-    close => { DialogEvents.command(177, 2, 0); }
+export component D177Body inherits Rectangle {
+    width: 280px;
+    height: 88px;
     WinLabel { x: 30px; y: 13px; width: 131px; height: 22px; visible: D177.c[0].visible; text: D177.c[0].text; color: D177.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 166px; y: 13px; width: 61px; height: 22px; visible: D177.c[1].visible; enabled: D177.c[1].enabled; minimum: D177.c[2].minimum; maximum: D177.c[2].maximum; value: D177.c[2].value; edited(v) => { DialogEvents.scroll(177, 1474, v); } }
     WinButton { x: 12px; y: 49px; width: 88px; height: 26px; visible: D177.c[3].visible; text: D177.c[3].text; enabled: D177.c[3].enabled; clicked => { DialogEvents.command(177, 1527, 0); } }
     WinButton { x: 180px; y: 49px; width: 88px; height: 26px; visible: D177.c[4].visible; text: D177.c[4].text; enabled: D177.c[4].enabled; clicked => { DialogEvents.command(177, 1529, 0); } }
 }
 
+export component D177Window inherits WinDialog {
+    title: D177.title;
+    modal: D177.modal;
+    client-width: 280px;
+    client-height: 88px;
+    close => { DialogEvents.command(177, 2, 0); }
+    cancelled => { DialogEvents.command(177, 2, 0); }
+    D177Body { x: 0; y: 0; }
+}
+
 // DIALOG 178 "MIDI File Load settings" (305 x 118 dlu)
 export global D178 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "MIDI File Load settings";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D178Window inherits WinDialog {
-    title: D178.title;
-    client-width: 534px;
-    client-height: 221px;
-    close => { DialogEvents.command(178, 2, 0); }
+export component D178Body inherits Rectangle {
+    width: 534px;
+    height: 221px;
     WinGroupFrame { x: 12px; y: 13px; width: 178px; height: 139px; visible: D178.c[0].visible; caption: D178.c[0].text; }
     WinLabel { x: 24px; y: 32px; width: 84px; height: 22px; visible: D178.c[1].visible; text: D178.c[1].text; color: D178.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 112px; y: 32px; width: 68px; height: 22px; visible: D178.c[2].visible; enabled: D178.c[2].enabled; minimum: D178.c[3].minimum; maximum: D178.c[3].maximum; value: D178.c[3].value; edited(v) => { DialogEvents.scroll(178, 1476, v); } }
@@ -1436,36 +1942,58 @@ export component D178Window inherits WinDialog {
     WinButton { x: 222px; y: 182px; width: 88px; height: 26px; visible: D178.c[42].visible; text: D178.c[42].text; enabled: D178.c[42].enabled; clicked => { DialogEvents.command(178, 1, 0); } }
 }
 
+export component D178Window inherits WinDialog {
+    title: D178.title;
+    modal: D178.modal;
+    client-width: 534px;
+    client-height: 221px;
+    close => { DialogEvents.command(178, 2, 0); }
+    cancelled => { DialogEvents.command(178, 2, 0); }
+    accepted => { DialogEvents.command(178, 1, 0); }
+    D178Body { x: 0; y: 0; }
+}
+
 // DIALOG 183 "Midi Port Mapping" (167 x 149 dlu)
 export global D183 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Midi Port Mapping";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D183Window inherits WinDialog {
-    title: D183.title;
-    client-width: 292px;
-    client-height: 279px;
-    close => { DialogEvents.command(183, 2, 0); }
+export component D183Body inherits Rectangle {
+    width: 292px;
+    height: 279px;
     WinButton { x: 102px; y: 240px; width: 88px; height: 26px; visible: D183.c[0].visible; text: D183.c[0].text; enabled: D183.c[0].enabled; clicked => { DialogEvents.command(183, 1, 0); } }
     WinListBox { x: 10px; y: 13px; width: 270px; height: 159px; visible: D183.c[1].visible; enabled: D183.c[1].enabled; items: D183.c[1].items; current: D183.c[1].index; selected(i) => { DialogEvents.select(183, 1489, i); DialogEvents.command(183, 1489, 1); } double-clicked(i) => { DialogEvents.command(183, 1489, 2); } }
     WinComboBox { x: 30px; y: 189px; width: 229px; height: 21px; visible: D183.c[2].visible; model: D183.c[2].items; current-index: D183.c[2].index; selected(i) => { DialogEvents.select(183, 1438, i); DialogEvents.command(183, 1438, 1); } }
     WinGroupFrame { x: 10px; y: 169px; width: 270px; height: 58px; visible: D183.c[3].visible; caption: D183.c[3].text; }
 }
 
+export component D183Window inherits WinDialog {
+    title: D183.title;
+    modal: D183.modal;
+    client-width: 292px;
+    client-height: 279px;
+    close => { DialogEvents.command(183, 2, 0); }
+    cancelled => { DialogEvents.command(183, 2, 0); }
+    accepted => { DialogEvents.command(183, 1, 0); }
+    D183Body { x: 0; y: 0; }
+}
+
 // DIALOG 192 "GUI Languages" (295 x 124 dlu)
 export global D192 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "GUI Languages";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D192Window inherits WinDialog {
-    title: D192.title;
-    client-width: 516px;
-    client-height: 232px;
-    close => { DialogEvents.command(192, 2, 0); }
+export component D192Body inherits Rectangle {
+    width: 516px;
+    height: 232px;
     WinButton { x: 212px; y: 193px; width: 88px; height: 26px; visible: D192.c[0].visible; text: D192.c[0].text; enabled: D192.c[0].enabled; clicked => { DialogEvents.command(192, 1, 0); } }
     Rectangle { x: 23px; y: 13px; width: 469px; height: 69px; visible: D192.c[1].visible; }   // STATIC image (style 0x5080120E)
     WinLabel { x: 33px; y: 94px; width: 458px; height: 21px; visible: D192.c[2].visible; text: D192.c[2].text; color: D192.c[2].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -1474,36 +2002,58 @@ export component D192Window inherits WinDialog {
     WinLabel { x: 37px; y: 152px; width: 425px; height: 15px; visible: D192.c[5].visible; text: D192.c[5].text; color: D192.c[5].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
 }
 
+export component D192Window inherits WinDialog {
+    title: D192.title;
+    modal: D192.modal;
+    client-width: 516px;
+    client-height: 232px;
+    close => { DialogEvents.command(192, 2, 0); }
+    cancelled => { DialogEvents.command(192, 2, 0); }
+    accepted => { DialogEvents.command(192, 1, 0); }
+    D192Body { x: 0; y: 0; }
+}
+
 // DIALOG 197 "FAQ (Frequently Asked Questions)" (283 x 133 dlu)
 export global D197 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "FAQ (Frequently Asked Questions)";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D197Window inherits WinDialog {
-    title: D197.title;
-    client-width: 495px;
-    client-height: 249px;
-    close => { DialogEvents.command(197, 2, 0); }
+export component D197Body inherits Rectangle {
+    width: 495px;
+    height: 249px;
     WinButton { x: 194px; y: 210px; width: 102px; height: 26px; visible: D197.c[0].visible; text: D197.c[0].text; enabled: D197.c[0].enabled; clicked => { DialogEvents.command(197, 1, 0); } }
     WinButton { x: 149px; y: 109px; width: 198px; height: 26px; visible: D197.c[1].visible; text: D197.c[1].text; enabled: D197.c[1].enabled; clicked => { DialogEvents.command(197, 1517, 0); } }
     Rectangle { x: 12px; y: 141px; width: 471px; height: 64px; visible: D197.c[2].visible; }   // STATIC image (style 0x5080120E)
     WinLabel { x: 103px; y: 6px; width: 292px; height: 96px; visible: D197.c[3].visible; text: D197.c[3].text; color: D197.c[3].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
 }
 
+export component D197Window inherits WinDialog {
+    title: D197.title;
+    modal: D197.modal;
+    client-width: 495px;
+    client-height: 249px;
+    close => { DialogEvents.command(197, 2, 0); }
+    cancelled => { DialogEvents.command(197, 2, 0); }
+    accepted => { DialogEvents.command(197, 1, 0); }
+    D197Body { x: 0; y: 0; }
+}
+
 // DIALOG 198 "Other Settings" (194 x 199 dlu)
 export global D198 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Other Settings";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D198Window inherits WinDialog {
-    title: D198.title;
-    client-width: 340px;
-    client-height: 373px;
-    close => { DialogEvents.command(198, 2, 0); }
+export component D198Body inherits Rectangle {
+    width: 340px;
+    height: 373px;
     WinButton { x: 122px; y: 334px; width: 88px; height: 26px; visible: D198.c[0].visible; text: D198.c[0].text; enabled: D198.c[0].enabled; clicked => { DialogEvents.command(198, 1, 0); } }
     WinListBox { x: 12px; y: 13px; width: 315px; height: 150px; visible: D198.c[1].visible; enabled: D198.c[1].enabled; items: D198.c[1].items; current: D198.c[1].index; selected(i) => { DialogEvents.select(198, 1518, i); DialogEvents.command(198, 1518, 1); } double-clicked(i) => { DialogEvents.command(198, 1518, 2); } }
     WinButton { x: 240px; y: 182px; width: 88px; height: 26px; visible: D198.c[2].visible; text: D198.c[2].text; enabled: D198.c[2].enabled; clicked => { DialogEvents.command(198, 1522, 0); } }
@@ -1513,38 +2063,70 @@ export component D198Window inherits WinDialog {
     WinTextBox { x: 26px; y: 204px; width: 189px; height: 22px; visible: D198.c[6].visible; text: D198.c[6].text; read-only: false || !D198.c[6].enabled; edited(t) => { DialogEvents.text(198, 1521, t); DialogEvents.command(198, 1521, 768); } accepted(t) => { DialogEvents.text(198, 1521, t); DialogEvents.command(198, 1521, 512); } }
 }
 
+export component D198Window inherits WinDialog {
+    title: D198.title;
+    modal: D198.modal;
+    client-width: 340px;
+    client-height: 373px;
+    close => { DialogEvents.command(198, 2, 0); }
+    cancelled => { DialogEvents.command(198, 2, 0); }
+    accepted => { DialogEvents.command(198, 1, 0); }
+    D198Body { x: 0; y: 0; }
+}
+
 // DIALOG 205 "Credits & Thanks" (253 x 118 dlu)
 export global D205 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "Credits & Thanks";
     in-out property <[DlgCtrl]> c;
 }
 
-export component D205Window inherits WinDialog {
-    title: D205.title;
-    client-width: 443px;
-    client-height: 221px;
-    close => { DialogEvents.command(205, 2, 0); }
+export component D205Body inherits Rectangle {
+    width: 443px;
+    height: 221px;
     WinButton { x: 182px; y: 182px; width: 102px; height: 26px; visible: D205.c[0].visible; text: D205.c[0].text; enabled: D205.c[0].enabled; clicked => { DialogEvents.command(205, 1, 0); } }
     WinButton { x: 128px; y: 126px; width: 198px; height: 26px; visible: D205.c[1].visible; text: D205.c[1].text; enabled: D205.c[1].enabled; clicked => { DialogEvents.command(205, 1533, 0); } }
     Rectangle { x: 12px; y: 13px; width: 418px; height: 66px; visible: D205.c[2].visible; }   // STATIC image (style 0x5080120E)
     WinLabel { x: 60px; y: 88px; width: 326px; height: 21px; visible: D205.c[3].visible; text: D205.c[3].text; color: D205.c[3].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
 }
 
+export component D205Window inherits WinDialog {
+    title: D205.title;
+    modal: D205.modal;
+    client-width: 443px;
+    client-height: 221px;
+    close => { DialogEvents.command(205, 2, 0); }
+    cancelled => { DialogEvents.command(205, 2, 0); }
+    accepted => { DialogEvents.command(205, 1, 0); }
+    D205Body { x: 0; y: 0; }
+}
+
 // DIALOG 3117 "DDSP Gui Dialog Label" (256 x 29 dlu)
 export global D3117 {
     in-out property <bool> shown;
+    // false: modeless (MED's CreateDialog windows), the window stays usable
+    in-out property <bool> modal: true;
     in-out property <string> title: "DDSP Gui Dialog Label";
     in-out property <[DlgCtrl]> c;
 }
 
+export component D3117Body inherits Rectangle {
+    width: 448px;
+    height: 54px;
+    WinGroupFrame { x: 7px; y: 0px; width: 434px; height: 45px; visible: D3117.c[0].visible; caption: D3117.c[0].text; }
+    WinTextBox { x: 14px; y: 15px; width: 420px; height: 22px; visible: D3117.c[1].visible; text: D3117.c[1].text; read-only: false || !D3117.c[1].enabled; edited(t) => { DialogEvents.text(3117, 3118, t); DialogEvents.command(3117, 3118, 768); } accepted(t) => { DialogEvents.text(3117, 3118, t); DialogEvents.command(3117, 3118, 512); } }
+}
+
 export component D3117Window inherits WinDialog {
     title: D3117.title;
+    modal: D3117.modal;
     client-width: 448px;
     client-height: 54px;
     close => { DialogEvents.command(3117, 2, 0); }
-    WinGroupFrame { x: 7px; y: 0px; width: 434px; height: 45px; visible: D3117.c[0].visible; caption: D3117.c[0].text; }
-    WinTextBox { x: 14px; y: 15px; width: 420px; height: 22px; visible: D3117.c[1].visible; text: D3117.c[1].text; read-only: false || !D3117.c[1].enabled; edited(t) => { DialogEvents.text(3117, 3118, t); DialogEvents.command(3117, 3118, 768); } accepted(t) => { DialogEvents.text(3117, 3118, t); DialogEvents.command(3117, 3118, 512); } }
+    cancelled => { DialogEvents.command(3117, 2, 0); }
+    D3117Body { x: 0; y: 0; }
 }
 
 // Every dialog, shown while its global's shown is set (over the window).

@@ -1,0 +1,15 @@
+// The port of ui.tracker (TrackPropsWin, TrackPropWin, SingleTrackPropsWin).
+// Its state for C++ is in TrackPropsUi; main.slint re-exports it.
+
+import { Win } from "../win.slint";
+import { GlArea } from "../glarea.slint";
+import { Panel, Panels } from "panel.slint";
+
+export global TrackPropsUi {
+}
+
+export component TrackPropertiesPanel inherits Panel {
+    name: "track-properties";
+    title: "Track Properties";
+    Rectangle { background: Win.window; }
+}

@@ -1,0 +1,15 @@
+// The port of ui.sampleed (SampleEdWin, SampleWin).
+// Its state for C++ is in SampleEdUi; main.slint re-exports it.
+
+import { Win } from "../win.slint";
+import { GlArea } from "../glarea.slint";
+import { Panel, Panels } from "panel.slint";
+
+export global SampleEdUi {
+}
+
+export component SampleEditorPanel inherits Panel {
+    name: "sample-editor";
+    title: "Sample Editor";
+    GlArea { slot: 256; }
+}

@@ -9,6 +9,7 @@
 // (analysis/modules/ui.tracker.c).
 #pragma once
 
+#include "editor/GlWidget.h"
 #include "gfx/MsdfText.h"
 
 #include <cstdint>
@@ -36,8 +37,12 @@ struct TrackerTheme {
     uint32_t separator = 0x2B2F38;
 };
 
-class TrackerView {
+class TrackerView : public GlWidget {
 public:
+    void Paint(Canvas& c) override { Draw(c.Raw(), c.PixelArea(), c.Scale()); }
+    bool KeyDown(const Key& k) override;
+    bool Wheel(float dx, float dy, const Mouse& at) override;
+
     const TrackerTheme& Theme() const { return theme_; }
     void Draw(gfx::MsdfText& text, const gfx::Rect& area, float scale);
 

@@ -1,0 +1,70 @@
+// MessageBox in the window (app/src/dialogs/MessageBox.h): MED's
+// MessageBoxA calls, a WinDialog with the text, an icon and the buttons.
+
+import { Win, WinDialog, WinButton } from "win.slint";
+
+export struct MsgBoxButton {
+    text: string,
+    result: int,    // IDOK 1, IDCANCEL 2, IDABORT 3, IDRETRY 4, IDIGNORE 5, IDYES 6, IDNO 7
+}
+
+export global MsgBox {
+    in-out property <bool> shown;
+    in property <string> caption;
+    in property <string> text;
+    // 0 none, 1 error (MB_ICONHAND), 2 question, 3 warning (MB_ICONEXCLAMATION), 4 information
+    in property <int> icon;
+    in property <[MsgBoxButton]> buttons;
+    in property <int> default-button;   // index into buttons
+    in property <int> escape-result: 2;
+    callback clicked(int /* result */);
+}
+
+export component MsgBoxLayer inherits Rectangle {
+    if MsgBox.shown: dlg := WinDialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: MsgBox.caption;
+        // (children are placed in the client area, but `parent` is the dialog)
+        client-width: max(280px, min(560px, body.preferred-width + 90px));
+        client-height: max(60px, body.preferred-height) + 64px;
+        close => { MsgBox.clicked(MsgBox.escape-result); }
+        cancelled => { MsgBox.clicked(MsgBox.escape-result); }
+        accepted => { MsgBox.clicked(MsgBox.buttons[MsgBox.default-button].result); }
+        Rectangle {
+            x: 18px;
+            y: 18px;
+            width: 32px;
+            height: 32px;
+            visible: MsgBox.icon != 0;
+            border-radius: 16px;
+            background: MsgBox.icon == 1 ? #c42b1c : MsgBox.icon == 3 ? #e8a317 : #2f6fca;
+            Text {
+                text: MsgBox.icon == 1 ? "×" : MsgBox.icon == 2 ? "?" : "!";
+                color: #ffffff;
+                font-size: 20px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+        body := Text {
+            x: MsgBox.icon != 0 ? 64px : 18px;
+            y: 20px;
+            width: dlg.client-width - self.x - 18px;
+            text: MsgBox.text;
+            wrap: word-wrap;
+            color: Win.text;
+        }
+        for b[i] in MsgBox.buttons: WinButton {
+            x: dlg.client-width - (MsgBox.buttons.length - i) * 96px - 4px;
+            y: dlg.client-height - 38px;
+            width: 88px;
+            height: 26px;
+            text: b.text;
+            clicked => { MsgBox.clicked(b.result); }
+        }
+    }
+}

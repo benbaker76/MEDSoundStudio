@@ -176,6 +176,24 @@ void Register(int id, Handler h)
     g_handlers[id] = std::move(h);
 }
 
+bool Registered(int id)
+{
+    auto it = g_handlers.find(id);
+    return it != g_handlers.end() && it->second.run;
+}
+
+bool Enabled(int id)
+{
+    auto it = g_handlers.find(id);
+    return it == g_handlers.end() || !it->second.enabled || it->second.enabled();
+}
+
+bool Checked(int id)
+{
+    auto it = g_handlers.find(id);
+    return it != g_handlers.end() && it->second.checked && it->second.checked();
+}
+
 void Init()
 {
     const auto ids = generated::CommandIds();

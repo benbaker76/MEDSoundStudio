@@ -22,6 +22,7 @@ struct DialogTemplate {
     const uint8_t* kinds;      // DlgKind per control
     const char* const* texts;  // the template's text per control
     const uint32_t* styles;    // Win32 style per control
+    const char* const* classes;// the window class per control
     size_t count;
 };
 
@@ -37,5 +38,9 @@ void SetDialogModel(const MainWindow& ui, int id, std::shared_ptr<slint::Model<D
 void SetDialogShown(const MainWindow& ui, int id, bool shown);
 bool DialogShown(const MainWindow& ui, int id);
 void SetDialogTitle(const MainWindow& ui, int id, const std::string& title);
+void SetDialogModal(const MainWindow& ui, int id, bool modal);
+
+// The GL slot of the control at this model index (glarea.slint).
+constexpr int CustomSlot(int dialogId, int index) { return dialogId * 0x10000 + index; }
 
 } // namespace generated
