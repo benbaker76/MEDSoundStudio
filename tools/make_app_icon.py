@@ -7,7 +7,8 @@ a flat redraw of MED's icon, art/CD.ICO):
   app/platform/linux/icons/N.png    hicolor sizes, for `cmake --install`
   app/resources/WindowIcon.h        128 px PNG for SDL_SetWindowIcon
   app/web/favicon.ico + the <link rel="icon"> data URI in app/web/shell.html
-                                    (16 / 32 / 48 px), the browser tab's
+                                    (16 / 32 / 48 px), the browser tab's;
+                                    the page bar's logo (#logo)
 
     .venv/bin/python tools/make_app_icon.py        (needs cairosvg, Pillow)
 """
@@ -78,6 +79,10 @@ def main():
         src = open(shell, encoding="utf-8").read()
         link = '<link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,' + base64.b64encode(fav).decode() + '">'
         src = re.sub(r'<link rel="icon"[^>]*>', lambda m: link, src)
+        # the page bar's logo, 22 px drawn from a 44 px image (sharp on high-DPI screens)
+        logo = ('<img id="logo" src="data:image/png;base64,' + base64.b64encode(png_bytes(render(44))).decode() +
+                '" width="22" height="22" alt="">')
+        src = re.sub(r'<img id="logo"[^>]*>', lambda m: logo, src)
         write(shell, src, "w")
     print("icons written")
 
