@@ -1,6 +1,8 @@
 #include "dialogs/Dialog.h"
 
 #include "App.h"
+#include "framework/DialogManager.h"
+#include "framework/HelpTexts.h"
 #include "generated/Dialogs.h"
 #include "ui/Startup.h"
 
@@ -14,24 +16,61 @@ namespace {
 constexpr uint32_t WS_VISIBLE = 0x10000000, WS_DISABLED = 0x08000000;
 
 std::map<int, std::unique_ptr<Dialog>> g_open;   // by resource id
+std::vector<Dialog*> g_order;                     // DialogManager's vector: in the order they opened
+
+constexpr uint32_t WM_COMMAND = 0x111;
+constexpr uint32_t EDIT_COMMIT = 0x810A, EDIT_REVERT = 0x810B;
 
 const MainWindow& Ui() { return **TheApp().ui; }
 
 } // namespace
 
 struct DialogLayerAccess {
-    static void command(Dialog& d, int id, int code) { d.OnCommand(id, code); }
+    static void command(Dialog& d, int id, int code)
+    {
+        if (d.isEdit(id)) {
+            if (code == EN_KILLFOCUS) {
+                // the edit subclass's 0x810A (MDialog::dialogProc ->
+                // DialogManager::handleControlCommand), then WM_COMMAND EN_KILLFOCUS
+                std::erase(d.dirtyEdits_, id);
+                if (!d.get(id).plain_edit)
+                    DialogManager::HandleControlCommand(d, EDIT_COMMIT, id, 0);
+            } else if (code == EN_REVERT) {
+                std::erase(d.dirtyEdits_, id);
+                DialogManager::HandleControlCommand(d, EDIT_REVERT, id, 0);
+            }
+        } else {
+            // a click elsewhere took the focus from a changed edit first
+            d.commitDirtyEdits(id);
+        }
+        if (OpenDialog(d.resId_) != &d)
+            return;   // closed by the commit
+        d.OnCommand(id, code);
+    }
     static void scroll(Dialog& d, int id, int pos)
     {
         d.SetPos(id, pos);
+        DialogManager::HandleScroll(d, id, pos);   // WM_HSCROLL / WM_VSCROLL
         d.OnScroll(id, pos);
     }
     static void text(Dialog& d, int id, const std::string& t)
     {
         DlgCtrl c = d.get(id);
-        c.text = slint::SharedString(t);
+        std::string v = t;
+        auto lim = d.textLimit_.find(id);
+        if (lim != d.textLimit_.end() && lim->second > 0) {
+            // EM_LIMITTEXT, in characters
+            size_t n = 0, i = 0;
+            for (; i < v.size(); i++)
+                if ((static_cast<unsigned char>(v[i]) & 0xC0) != 0x80 && n++ == size_t(lim->second))
+                    break;
+            v.resize(i);
+        }
+        c.text = slint::SharedString(v);
         d.put(id, c);
-        d.OnText(id, t);
+        if (std::find(d.dirtyEdits_.begin(), d.dirtyEdits_.end(), id) == d.dirtyEdits_.end())
+            d.dirtyEdits_.push_back(id);
+        d.OnText(id, v);
     }
     static void select(Dialog& d, int id, int i)
     {
@@ -60,6 +99,8 @@ Dialog::Dialog(int resourceId)
         c.maximum = 100;
         c.items = std::make_shared<slint::VectorModel<slint::SharedString>>();
         c.index = -1;
+        c.tip = slint::SharedString();
+        c.plain_edit = false;
         model_->push_back(c);
         // MED's own window classes: their ports (or placeholders)
         if (tmpl_->kinds[i] == uint8_t(generated::DlgKind::Custom)) {
@@ -100,8 +141,109 @@ void Dialog::detachCustoms()
 void Dialog::SetModal(bool modal)
 {
     modal_ = modal;
-    if (g_open.count(resId_) && g_open[resId_].get() == this)
+    if (g_open.count(resId_) && g_open[resId_].get() == this) {
         generated::SetDialogModal(Ui(), resId_, modal);
+        applyTooltips();
+    }
+}
+
+// MDialog::staticDlgProc's WM_INITDIALOG (0x452CC0): the control table,
+// the tooltips, initControls, the first refresh; then the dialog's own init.
+void Dialog::opened()
+{
+    if (CtrlDesc* t = ControlTable()) {
+        // MED subclassed only the edits of its table
+        for (size_t i = 0; tmpl_ && i < tmpl_->count; i++) {
+            if (tmpl_->kinds[i] != uint8_t(generated::DlgKind::Edit))
+                continue;
+            bool inTable = false;
+            for (CtrlDesc* c = t; c->id; ++c)
+                inTable = inTable || c->id == tmpl_->controls[i];
+            if (!inTable)
+                SetEditSubclassed(tmpl_->controls[i], false);
+        }
+    }
+    DialogManager::InitControls(*this);
+    applyTooltips();
+}
+
+void Dialog::applyTooltips()
+{
+    // Tooltips::ensureWindow (0x450480) and MDialog::addTooltip (0x451A80):
+    // modeless dialogs only. MED added the tools for its table's controls;
+    // here every control MED has a balloon text for.
+    RemoveAllTooltips();
+    if (modal_ || !framework::TooltipsEnabled() || !tmpl_)
+        return;
+    for (size_t i = 0; i < tmpl_->count; i++)
+        if (tmpl_->controls[i] > 0)
+            AddTooltip(tmpl_->controls[i]);
+}
+
+void Dialog::AddTooltip(int id)
+{
+    const char* text = framework::GetBalloonText(id);
+    if (modal_ || !text || !Has(id))
+        return;
+    DlgCtrl c = get(id);
+    c.tip = slint::SharedString(text);
+    put(id, c);
+    tooltips_.push_back(id);
+}
+
+void Dialog::RemoveTooltip(int id)
+{
+    if (!Has(id))
+        return;
+    DlgCtrl c = get(id);
+    c.tip = slint::SharedString();
+    put(id, c);
+}
+
+void Dialog::RemoveAllTooltips()
+{
+    for (int id : tooltips_)
+        RemoveTooltip(id);
+    tooltips_.clear();
+}
+
+void Dialog::SetEditSubclassed(int id, bool on)
+{
+    if (!isEdit(id))
+        return;
+    DlgCtrl c = get(id);
+    c.plain_edit = !on;
+    put(id, c);
+}
+
+void Dialog::SetTextLimit(int id, int chars)
+{
+    textLimit_[id] = chars;
+}
+
+void Dialog::OnHelp()
+{
+    framework::ShowHelpTopic(resId_);
+}
+
+bool Dialog::isEdit(int id) const
+{
+    const int i = index(id);
+    return i >= 0 && tmpl_->kinds[size_t(i)] == uint8_t(generated::DlgKind::Edit);
+}
+
+void Dialog::commitDirtyEdits(int except)
+{
+    auto dirty = std::move(dirtyEdits_);
+    dirtyEdits_.clear();
+    for (int id : dirty) {
+        if (id == except || OpenDialog(resId_) != this)
+            continue;
+        if (!get(id).plain_edit)
+            DialogManager::HandleControlCommand(*this, EDIT_COMMIT, id, 0);
+        if (OpenDialog(resId_) == this)
+            OnCommand(id, EN_KILLFOCUS);
+    }
 }
 
 void Dialog::Show(std::unique_ptr<Dialog> dlg)
@@ -115,10 +257,12 @@ void Dialog::Show(std::unique_ptr<Dialog> dlg)
         old->second->End(IDCANCEL);
     }
     g_open[id] = std::move(dlg);
+    g_order.push_back(d);
     generated::SetDialogModel(Ui(), id, d->model_);
     generated::SetDialogTitle(Ui(), id, d->tmpl_->caption);
     generated::SetDialogModal(Ui(), id, d->modal_);
     d->attachCustoms();
+    d->opened();
     DialogLayerAccess::init(*d);
     generated::SetDialogShown(Ui(), id, true);
     TheApp().dirty = true;
@@ -134,8 +278,10 @@ void Dialog::Embed(std::unique_ptr<Dialog> dlg)
     if (auto old = g_open.find(id); old != g_open.end())
         old->second->End(IDCANCEL);
     g_open[id] = std::move(dlg);
+    g_order.push_back(d);
     generated::SetDialogModel(Ui(), id, d->model_);
     d->attachCustoms();
+    d->opened();
     DialogLayerAccess::init(*d);
     TheApp().dirty = true;
 }
@@ -151,6 +297,7 @@ void Dialog::End(int result)
     detachCustoms();
     std::unique_ptr<Dialog> self = std::move(it->second);
     g_open.erase(it);
+    std::erase(g_order, this);
     if (self->onClosed)
         self->onClosed(result);
     TheApp().dirty = true;
@@ -185,10 +332,14 @@ void Dialog::put(int id, const DlgCtrl& c)
         model_->set_row_data(size_t(i), c);
 }
 
+// MDialog::onCommand (0x4526F0): IDOK / IDCANCEL close; any other control
+// goes to its control table (DialogManager::handleControlCommand).
 void Dialog::OnCommand(int id, int code)
 {
     if (code == BN_CLICKED && (id == IDOK || id == IDCANCEL))
         End(id);
+    else
+        DialogManager::HandleControlCommand(*this, WM_COMMAND, id, code);
 }
 
 void Dialog::SetText(int id, const std::string& text)
@@ -335,6 +486,10 @@ void InitDialogs()
         if (Dialog* d = OpenDialog(dlg))
             DialogLayerAccess::text(*d, id, std::string(t.data(), t.size()));
     });
+    ev.on_help([](int dlg) {
+        if (Dialog* d = OpenDialog(dlg))
+            d->OnHelp();
+    });
     ev.on_select([](int dlg, int id, int i) {
         if (Dialog* d = OpenDialog(dlg))
             DialogLayerAccess::select(*d, id, i);
@@ -345,7 +500,13 @@ void CloseAllDialogs()
 {
     auto open = std::move(g_open);
     g_open.clear();
+    g_order.clear();
     open.clear();
+}
+
+std::vector<Dialog*> OpenDialogs()
+{
+    return g_order;
 }
 
 Dialog* OpenDialog(int resourceId)

@@ -48,6 +48,9 @@ std::string Function(int n);
 // The Win32 virtual-key code of a key (VK_UP, 'A', VK_F1 ...), 0 if none:
 // for ports of MED's WM_KEYDOWN switches.
 int VirtualKey(const Key& k);
+// The PC (set 1) scan code of the key on a US layout (WM_KEYDOWN's lParam
+// bits 16..23, what MED's keyToNote indexes), 0 if none.
+int ScanCode(const Key& k);
 } // namespace keys
 
 struct Mouse {
