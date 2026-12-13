@@ -1,15 +1,272 @@
-// The port of ui.sampleed (SampleEdWin, SampleWin).
+// The port of ui.sampleed (SampleEdWin 0x494340, SampleWin 0x4C0D60): MED's
+// sample editor window as a docked panel. From the top: MENU 127 as a menu
+// row, the toolbar (bitmap 108) with the window's own controls after it
+// (length edit 105, range edits 106 / 107, the rate field 108), the
+// waveform (SampleWin, GL slot 0x100) with its two scroll bars (the
+// vertical one is the zoom), and the four-part status bar.
 // Its state for C++ is in SampleEdUi; main.slint re-exports it.
 
-import { Win } from "../win.slint";
+import { Win, WinLabel, WinTextBox } from "../win.slint";
 import { GlArea } from "../glarea.slint";
 import { Panel, Panels } from "panel.slint";
+import { SampleEdToolBarSeg0 } from "../generated/toolbars.slint";
 
 export global SampleEdUi {
+    // SampleEdWin::updateTitle (0x491C80): string 402
+    in property <string> title: "Sample Editor";
+    // MENU 127's popups (File, Edit, Tools, Effects, Loop, Settings)
+    in property <[string]> menus: ["File", "Edit", "Tools", "Effects", "Loop", "Settings"];
+    // the toolbar's own controls (SampleEdWin::create 0x494340)
+    in property <string> length-label: "Length:";   // string 409
+    in property <string> range-label: "Sel:";       // string 410
+    in property <string> rate-label: "Rate:";       // string 412
+    in-out property <string> length-text;           // edit 105
+    in-out property <string> start-text;            // edit 106
+    in-out property <string> end-text;              // edit 107
+    in-out property <string> rate-text;             // NoteAndFreq 108 (Hz)
+    in property <string> rate-note;                 // the note of that rate
+    in property <bool> length-enabled;
+    in property <bool> range-enabled;
+    in property <bool> rate-enabled;
+    // the status bar's parts 0..3 (SB_SETTEXT)
+    in property <string> status0;
+    in property <string> status1;
+    in property <string> status2;
+    in property <string> status3;
+    // SampleWin::updateScrollBars (0x4BF3C0): SetScrollInfo / EnableScrollBar
+    in property <int> h-maximum;
+    in property <int> h-page: 1;
+    in property <int> h-value;
+    in property <bool> h-enabled;
+    in property <int> v-maximum;
+    in property <int> v-value;
+    in property <bool> v-enabled;
+
+    // a popup of the menu row: its index, and where (window coordinates)
+    callback menu(int, length, length);
+    // an edit committed (MED's edit subclass 0x810A -> WM_COMMAND id)
+    callback edit-committed(int, string);
+    // WM_HSCROLL / WM_VSCROLL: the SB_ code and the thumb position
+    callback hscroll(int, int);
+    callback vscroll(int, int);
+}
+
+// A Win32 scroll bar (SB_HORZ / SB_VERT of SampleWin's window): arrows send
+// SB_LINEUP / SB_LINEDOWN (0 / 1), the track SB_PAGEUP / SB_PAGEDOWN (2 / 3),
+// the thumb SB_THUMBTRACK (5) with its position in 0 .. maximum - page + 1.
+component SedScrollBar inherits Rectangle {
+    in property <bool> vertical;
+    in property <int> maximum;
+    in property <int> page: 1;
+    in property <int> value;
+    in property <bool> enabled: true;
+    callback scrolled(int, int);
+
+    property <length> len: root.vertical ? root.height : root.width;
+    property <length> thick: root.vertical ? root.width : root.height;
+    property <length> track: max(0px, root.len - 2 * root.thick);
+    property <int> range: max(1, root.maximum - root.page + 1);
+    property <float> frac: root.page / max(1, root.maximum + 1);
+    property <length> thumb: max(10px, root.track * min(1.0, root.frac));
+    property <length> thumb-pos: root.thick + (root.track - root.thumb) * min(1.0, max(0.0, root.value / root.range));
+    property <bool> dragging;
+    property <length> grab;
+
+    background: Win.header;
+
+    // the arrows
+    Rectangle {
+        x: 0; y: 0;
+        width: root.thick; height: root.thick;
+        background: Win.face;
+        Text {
+            text: root.vertical ? "▲" : "◀";
+            font-size: 8px;
+            color: root.enabled ? Win.arrow : Win.disabled-text;
+            horizontal-alignment: center; vertical-alignment: center;
+        }
+    }
+    Rectangle {
+        x: root.vertical ? 0 : root.width - root.thick;
+        y: root.vertical ? root.height - root.thick : 0;
+        width: root.thick; height: root.thick;
+        background: Win.face;
+        Text {
+            text: root.vertical ? "▼" : "▶";
+            font-size: 8px;
+            color: root.enabled ? Win.arrow : Win.disabled-text;
+            horizontal-alignment: center; vertical-alignment: center;
+        }
+    }
+    // the thumb
+    if root.enabled: Rectangle {
+        x: root.vertical ? 1px : root.thumb-pos;
+        y: root.vertical ? root.thumb-pos : 1px;
+        width: root.vertical ? root.width - 2px : root.thumb;
+        height: root.vertical ? root.thumb : root.height - 2px;
+        background: root.dragging || ta.has-hover ? Win.thumb-hover : Win.thumb;
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        property <length> at: root.vertical ? self.mouse-y : self.mouse-x;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                if self.at < root.thick {
+                    root.scrolled(0, root.value);
+                } else if self.at >= root.len - root.thick {
+                    root.scrolled(1, root.value);
+                } else if self.at < root.thumb-pos {
+                    root.scrolled(2, root.value);
+                } else if self.at >= root.thumb-pos + root.thumb {
+                    root.scrolled(3, root.value);
+                } else {
+                    root.dragging = true;
+                    root.grab = self.at - root.thumb-pos;
+                }
+            }
+            if e.kind == PointerEventKind.up {
+                if root.dragging {
+                    root.dragging = false;
+                    root.scrolled(8, root.value);   // SB_ENDSCROLL
+                }
+            }
+        }
+        moved => {
+            if root.dragging && root.track > root.thumb {
+                root.scrolled(5, max(0, min(root.range - 1,
+                    round((self.at - root.grab - root.thick) / (root.track - root.thumb) * (root.range - 1)))));
+            }
+        }
+    }
+}
+
+// One status-bar part (a sunken field).
+component SedStatusPart inherits Rectangle {
+    in property <string> text;
+    border-width: 1px;
+    border-color: Win.line;
+    WinLabel {
+        x: 4px;
+        width: parent.width - 8px;
+        text: root.text;
+        overflow: elide;
+    }
 }
 
 export component SampleEditorPanel inherits Panel {
     name: "sample-editor";
-    title: "Sample Editor";
-    GlArea { slot: 256; }
+    title: SampleEdUi.title;
+
+    VerticalLayout {
+        spacing: 0px;
+        // ---- MENU 127 ----------------------------------------------------------
+        Rectangle {
+            height: 20px;
+            background: Win.face;
+            HorizontalLayout {
+                padding-left: 2px;
+                spacing: 0px;
+                alignment: start;
+                for m[i] in SampleEdUi.menus: Rectangle {
+                    width: label.preferred-width + 14px;
+                    background: mta.pressed ? Win.menu-hover : mta.has-hover ? Win.item-hover : transparent;
+                    label := Text {
+                        text: m;
+                        font-size: Win.ui-font-size;
+                        color: Win.text;
+                        vertical-alignment: center;
+                        horizontal-alignment: center;
+                    }
+                    mta := TouchArea {
+                        clicked => {
+                            SampleEdUi.menu(i, self.absolute-position.x, self.absolute-position.y + self.height);
+                        }
+                    }
+                }
+            }
+        }
+        // ---- the toolbar and the window's controls on it -------------------------
+        Rectangle {
+            height: 28px;
+            background: Win.face;
+            HorizontalLayout {
+                padding-left: 3px;
+                padding-top: 3px;
+                padding-bottom: 3px;
+                spacing: 3px;
+                alignment: start;
+                SampleEdToolBarSeg0 {}
+                WinLabel { text: SampleEdUi.length-label; color: SampleEdUi.length-enabled ? Win.text : Win.disabled-text; }
+                WinTextBox {
+                    width: 70px;
+                    read-only: !SampleEdUi.length-enabled;
+                    text <=> SampleEdUi.length-text;
+                    accepted(t) => { SampleEdUi.edit-committed(105, t); }
+                }
+                WinLabel { text: SampleEdUi.range-label; color: SampleEdUi.range-enabled ? Win.text : Win.disabled-text; }
+                WinTextBox {
+                    width: 70px;
+                    read-only: !SampleEdUi.range-enabled;
+                    text <=> SampleEdUi.start-text;
+                    accepted(t) => { SampleEdUi.edit-committed(106, t); }
+                }
+                WinLabel { text: "-"; }
+                WinTextBox {
+                    width: 70px;
+                    read-only: !SampleEdUi.range-enabled;
+                    text <=> SampleEdUi.end-text;
+                    accepted(t) => { SampleEdUi.edit-committed(107, t); }
+                }
+                WinLabel { text: SampleEdUi.rate-label; color: SampleEdUi.rate-enabled ? Win.text : Win.disabled-text; }
+                WinTextBox {
+                    width: 56px;
+                    read-only: !SampleEdUi.rate-enabled;
+                    text <=> SampleEdUi.rate-text;
+                    accepted(t) => { SampleEdUi.edit-committed(108, t); }
+                }
+                WinLabel { text: SampleEdUi.rate-note; min-width: 28px; }
+            }
+        }
+        Rectangle { height: 1px; background: Win.line; }
+        // ---- SampleWin and its scroll bars --------------------------------------
+        HorizontalLayout {
+            spacing: 0px;
+            vertical-stretch: 1;
+            GlArea { slot: 256; horizontal-stretch: 1; }
+            SedScrollBar {
+                width: 16px;
+                vertical: true;
+                maximum: SampleEdUi.v-maximum;
+                value: SampleEdUi.v-value;
+                enabled: SampleEdUi.v-enabled;
+                scrolled(code, pos) => { SampleEdUi.vscroll(code, pos); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 0px;
+            height: 16px;
+            SedScrollBar {
+                horizontal-stretch: 1;
+                maximum: SampleEdUi.h-maximum;
+                page: SampleEdUi.h-page;
+                value: SampleEdUi.h-value;
+                enabled: SampleEdUi.h-enabled;
+                scrolled(code, pos) => { SampleEdUi.hscroll(code, pos); }
+            }
+            Rectangle { width: 16px; background: Win.face; }
+        }
+        // ---- the status bar (4 parts, SB_SETPARTS from 0xD56D9C) -------------------
+        Rectangle {
+            height: 20px;
+            background: Win.face;
+            HorizontalLayout {
+                padding: 1px;
+                spacing: 2px;
+                SedStatusPart { width: 128px; text: SampleEdUi.status0; }
+                SedStatusPart { width: 93px; text: SampleEdUi.status1; }
+                SedStatusPart { width: 153px; text: SampleEdUi.status2; }
+                SedStatusPart { horizontal-stretch: 1; text: SampleEdUi.status3; }
+            }
+        }
+    }
 }
