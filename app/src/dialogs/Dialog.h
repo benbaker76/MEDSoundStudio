@@ -108,6 +108,10 @@ public:
     void Enable(int id, bool enabled);             // EnableWindow(GetDlgItem)
     bool Enabled(int id) const;
     void ShowControl(int id, bool visible);        // ShowWindow(GetDlgItem)
+    // ShowWindow on the control at a template index: MED's GetWindow(ctrl,
+    // GW_HWNDNEXT) walks also reached static texts, which have no id.
+    void ShowControlAt(int index, bool visible);   // added by ui-dlg-song
+    int IndexOf(int id) const { return index(id); }   // added by ui-dlg-song
     // Up-downs, track bars, scroll bars (UDM_SETRANGE / TBM_SETRANGE / SBM_SETRANGE ...).
     void SetRange(int id, int minimum, int maximum);
     void SetPos(int id, int pos);

@@ -410,6 +410,16 @@ void Dialog::ShowControl(int id, bool visible)
     put(id, c);
 }
 
+// added by ui-dlg-song
+void Dialog::ShowControlAt(int index, bool visible)
+{
+    if (!tmpl_ || index < 0 || size_t(index) >= tmpl_->count)
+        return;
+    DlgCtrl c = model_->row_data(size_t(index)).value_or(DlgCtrl{});
+    c.visible = visible;
+    model_->set_row_data(size_t(index), c);
+}
+
 void Dialog::SetRange(int id, int minimum, int maximum)
 {
     DlgCtrl c = get(id);
