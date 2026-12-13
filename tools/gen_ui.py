@@ -124,6 +124,7 @@ MENU_ICONS = {int(k): v for k, v in json.load(open(os.path.join(ICON_DIR, "menu_
 # Port additions to MED's menus: the window theme (System follows the
 # desktop's light / dark), in the GUI menu beside the languages.
 THEME_COMMANDS = [(41001, "System"), (41002, "Light"), (41003, "Dark")]
+# ... and Settings > Visualizations... (41010): app/src/viz/VizDialog.cpp.
 
 
 def menus():
@@ -139,6 +140,8 @@ def menus():
     for p in main:
         if "items" in p:
             p["items"] = [i for i in p["items"] if i.get("id") not in MOVED_TO_HELP or p is help_]
+    settings = next(p for p in main if p.get("popup") == "Settings")
+    settings["items"] += [{"separator": True}, {"id": 41010, "text": "Visualizations...", "shortcut": ""}]
     gui = next(p for p in main if p.get("popup") == "GUI")
     gui["items"] += [{"separator": True},
                      {"popup": "Window Theme",

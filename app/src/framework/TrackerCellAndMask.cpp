@@ -81,7 +81,7 @@ void TrackerCellAndMask::Paint(editor::Canvas& c)
     const WinColors k = Colors();
     c.Fill(0, 0, c.Width(), c.Height(), Enabled() ? k.window : k.face);
     // DrawEdge: EDGE_SUNKEN while held, else EDGE_ETCHED
-    c.Frame(0, 0, c.Width(), c.Height(), pressed_ ? k.pressedBorder : k.fieldBorder, pressed_ ? 2 : 1);
+    c.Frame(0, 0, c.Width(), c.Height(), pressed_ ? k.pressedBorder : k.fieldBorder, pressed_ ? 2.0f : 1.0f);
     const uint32_t ink = Enabled() ? k.text : k.disabledText;
     if (disabled_) {
         DrawCentred(c, med::loadStr(535), 0, 0, c.Width(), c.Height(), ink);

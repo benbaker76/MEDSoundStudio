@@ -75,6 +75,11 @@ void TrackerDC::Fill(float x, float y, float w, float h, uint32_t rgb)
     c_.Fill(x_ + x, y_ + y, w, h, rgb);
 }
 
+void TrackerDC::Line(float x0, float y0, float x1, float y1, uint32_t rgb, float width)
+{
+    c_.Line(x_ + x0, y_ + y0, x_ + x1, y_ + y1, rgb, width);
+}
+
 void TrackerDC::TextOut(float x, float y, const char* s, int n, uint32_t rgb)
 {
     gfx::MsdfText& text = c_.Raw();

@@ -1,0 +1,120 @@
+// Settings > Visualizations (a port addition): Vortex Tracker 3's Options >
+// Visualizations tab as a dialog of its own. The bars behind the tracker
+// while a song plays and the tracker text's effects; changes show live,
+// Cancel puts the old ones back (app/src/viz/VizDialog.cpp).
+
+import { Win, WinDialog, WinButton, WinCheckBox, WinGroupFrame, WinLabel, WinComboBox, WinTrackBar } from "win.slint";
+
+export global VizUi {
+    in-out property <bool> shown;
+    in-out property <bool> spectrum: true;
+    in-out property <bool> vu: true;
+    in-out property <bool> scopes: true;
+    in-out property <int> opacity: 50;        // %
+    in-out property <int> height;             // half way (VT3's original), all the way
+    in-out property <int> colours;            // rainbow, the tracker's note colour
+    in-out property <int> text-effect;        // none, rainbow, breathing glow
+    in-out property <int> text-glow;          // %
+    in-out property <int> text-glow-width: 35;
+    in-out property <bool> text-glow-stroke;
+    in-out property <int> rainbow-speed: 8;
+    callback changed();   // C++ reads every value
+    callback accepted();
+    callback cancelled();
+}
+
+export component VizLayer inherits Rectangle {
+    if VizUi.shown: WinDialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: "Visualizations";
+        client-width: 545px;
+        client-height: 530px;
+        close => { VizUi.cancelled(); }
+        cancelled => { VizUi.cancelled(); }
+        accepted => { VizUi.accepted(); }
+
+        WinGroupFrame {
+            x: 12px; y: 10px; width: 521px; height: 225px;
+            caption: " Tracker Bars and Scopes (While Playing) ";
+            WinCheckBox { x: 12px; y: 27px; text: "Show the Spectrum Analyzer"; checked <=> VizUi.spectrum; toggled => { VizUi.changed(); } }
+            WinCheckBox { x: 12px; y: 52px; text: "Show the Tracks' VU Meters"; checked <=> VizUi.vu; toggled => { VizUi.changed(); } }
+            WinCheckBox { x: 12px; y: 77px; text: "Show the Tracks' Oscilloscopes (Track Headers)"; checked <=> VizUi.scopes; toggled => { VizUi.changed(); } }
+            WinLabel { x: 12px; y: 110px; height: 13px; text: "Spectrum Opacity:"; }
+            WinTrackBar {
+                x: 150px; y: 103px; width: 300px; height: 26px;
+                minimum: 10; maximum: 100; tick-frequency: 10;
+                enabled: VizUi.spectrum;
+                value <=> VizUi.opacity;
+                changed-value => { VizUi.changed(); }
+            }
+            WinLabel { x: 460px; y: 110px; height: 13px; text: VizUi.opacity + "%"; }
+            WinLabel { x: 12px; y: 149px; height: 13px; text: "Height:"; }
+            WinComboBox {
+                x: 150px; y: 145px; width: 300px;
+                model: ["Half Way to the Cursor Line", "Up to the Cursor Line"];
+                current-index <=> VizUi.height;
+                selected => { VizUi.changed(); }
+            }
+            WinLabel { x: 12px; y: 183px; height: 13px; text: "Spectrum Colours:"; }
+            WinComboBox {
+                x: 150px; y: 179px; width: 300px;
+                model: ["Rainbow", "The Tracker's Note Colour"];
+                current-index <=> VizUi.colours;
+                selected => { VizUi.changed(); }
+            }
+        }
+        WinGroupFrame {
+            x: 12px; y: 247px; width: 521px; height: 232px;
+            caption: " Text Effects (Tracker) ";
+            WinLabel { x: 12px; y: 31px; height: 13px; text: "Effect:"; }
+            WinComboBox {
+                x: 150px; y: 27px; width: 300px;
+                model: ["None", "Rainbow", "Breathing Glow"];
+                current-index <=> VizUi.text-effect;
+                selected => { VizUi.changed(); }
+            }
+            WinLabel { x: 12px; y: 69px; height: 13px; text: "Glow:"; }
+            WinTrackBar {
+                x: 150px; y: 62px; width: 300px; height: 26px;
+                minimum: 0; maximum: 100; tick-frequency: 10;
+                value <=> VizUi.text-glow;
+                changed-value => { VizUi.changed(); }
+            }
+            WinLabel { x: 460px; y: 69px; height: 13px; text: VizUi.text-glow == 0 ? "Off" : VizUi.text-glow + "%"; }
+            WinLabel { x: 12px; y: 107px; height: 13px; text: "Glow Width:"; }
+            WinTrackBar {
+                x: 150px; y: 100px; width: 300px; height: 26px;
+                minimum: 10; maximum: 50; tick-frequency: 5;
+                enabled: VizUi.text-glow > 0;
+                value <=> VizUi.text-glow-width;
+                changed-value => { VizUi.changed(); }
+            }
+            WinLabel { x: 460px; y: 107px; height: 13px; text: VizUi.text-glow-width + "%"; }
+            WinCheckBox {
+                x: 12px; y: 138px; text: "Glow as a Stroke Round the Letters (Not a Soft Halo)";
+                enabled: VizUi.text-glow > 0;
+                checked <=> VizUi.text-glow-stroke;
+                toggled => { VizUi.changed(); }
+            }
+            WinLabel { x: 12px; y: 175px; height: 13px; text: "Rainbow Speed:"; }
+            WinTrackBar {
+                x: 150px; y: 168px; width: 300px; height: 26px;
+                minimum: 1; maximum: 50; tick-frequency: 5;
+                enabled: VizUi.text-effect == 1;
+                value <=> VizUi.rainbow-speed;
+                changed-value => { VizUi.changed(); }
+            }
+            WinLabel { x: 460px; y: 175px; height: 13px; text: VizUi.rainbow-speed; }
+            WinLabel {
+                x: 12px; y: 204px; height: 13px;
+                text: "The Breathing Glow needs some Glow; the colour is each letter's own.";
+                color: Win.disabled-text;
+            }
+        }
+        WinButton { x: 370px; y: 493px; width: 75px; height: 25px; text: "OK"; clicked => { VizUi.accepted(); } }
+        WinButton { x: 458px; y: 493px; width: 75px; height: 25px; text: "Cancel"; clicked => { VizUi.cancelled(); } }
+    }
+}

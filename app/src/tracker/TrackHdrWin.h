@@ -20,6 +20,8 @@ namespace tracker {
 
 class TrackHdrWin {
 public:
+    // The oscilloscope row under MED's header (Settings > Visualizations).
+    static constexpr int ScopeHeight = 24;
     TrackHdrWin(editor::TrackerView* owner, int track) : owner(owner), track(track) {}
     // scalar deleting dtor 0x4ABFE0 (destroys the M button and the name edit)
     ~TrackHdrWin();
@@ -38,6 +40,7 @@ public:
     int OnUserMsg(unsigned msg, const std::string& text = {});
     // 0x4ABC60: the frame, the name box and the track number "%02d".
     int OnPaint(TrackerDC& dc);
+    void PaintScope(TrackerDC& dc);
     // 0x4AEB90: a button (control id) or, for menu commands (no control:
     // id 0), MED's GetDlgCtrlID(NULL) = 0 path.
     int OnCommand(int ctrlId, bool fromControl = true);

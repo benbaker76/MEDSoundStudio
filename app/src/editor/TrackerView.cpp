@@ -11,6 +11,9 @@
 #include <med/EditOps.h>
 #include <med/Host.h>
 #include <med/Player.h>
+
+#include "viz/Analyzer.h"
+#include "viz/VizSettings.h"
 #include <med/Song.h>
 
 #include <algorithm>
@@ -858,6 +861,9 @@ void TrackerView::CreateOrApplySettings(bool a3)
     headerHeight = kDbuY + v10 + 2;
     if (med::Config::getValue(2200))
         headerHeight *= 2;
+    // port addition: the tracks' oscilloscopes, a row under MED's header
+    if (viz::Current().scopes)
+        headerHeight += tracker::TrackHdrWin::ScopeHeight + 4;
     lineNumWidth = lineNumWin.PreferredWidth();
     if (a3) {
         // The track windows are made again by Relayout (SetNumTrackWindows)
@@ -1249,6 +1255,7 @@ void TrackerView::Paint(Canvas& c)
     const float lh = float(lineHeight), cw = float(charWidth);
     const float dispH = float(clientHeight - headerHeight);
     PaintBeatLines(c, dispH);
+    PaintBars(c, dispH);
     if (dispH > 0) {
         TrackerDC dc(c, 0, float(headerHeight), float(lineNumWidth), dispH, cw, lh, fontEm);
         lineNumWin.Paint(dc);
@@ -1302,6 +1309,96 @@ void TrackerView::PaintBeatLines(Canvas& c, float dispH)
             continue;
         const float top = std::max(y, float(headerHeight));
         c.Fill(0, top, w, y + lineHeight - top, hl);
+    }
+}
+
+namespace {
+
+// VT3's Hue (HSV, full saturation and value): the spectrum's rainbow.
+uint32_t Hue(float deg)
+{
+    const float h = std::fmod(std::max(0.0f, deg), 360.0f) / 60.0f;
+    const int hi = int(h);
+    const float f = h - float(hi);
+    const uint32_t v = 255, p = 0, q = uint32_t(std::lround(255 * (1 - f))), t = uint32_t(std::lround(255 * f));
+    uint32_t r, g, b;
+    switch (hi) {
+    case 0: r = v, g = t, b = p; break;
+    case 1: r = q, g = v, b = p; break;
+    case 2: r = p, g = v, b = t; break;
+    case 3: r = p, g = q, b = v; break;
+    case 4: r = t, g = p, b = v; break;
+    default: r = v, g = p, b = q; break;
+    }
+    return (r << 16) | (g << 8) | b;
+}
+
+// VT3's Bar1.png gradient: green at the bottom to red at the top.
+uint32_t VuColor(float t)
+{
+    static const uint32_t stops[] = {0x33D900, 0x7FF300, 0xCCFF00, 0xFEFF00, 0xFECF00, 0xFE8300, 0xF93500, 0xC70000};
+    const float x = std::clamp(t, 0.0f, 1.0f) * 7;
+    const int i = std::min(6, int(x));
+    const float k = x - float(i);
+    auto mix = [&](int shift) {
+        const float a = float((stops[i] >> shift) & 0xFF), b = float((stops[i + 1] >> shift) & 0xFF);
+        return uint32_t(std::lround(a + (b - a) * k)) << shift;
+    };
+    return mix(16) | mix(8) | mix(0);
+}
+
+} // namespace
+
+// Port addition (Settings > Visualizations, as Vortex Tracker 3's pattern
+// bars): while the song plays, the output's spectrum across the tracks and
+// each track's VU meter, rising from the cursor line (half way up, as VT3's
+// original, or all the way). Under the text.
+void TrackerView::PaintBars(Canvas& c, float dispH)
+{
+    const viz::Settings& vs = viz::Current();
+    med::Player* p = med::app().player.get();
+    if (!curBlock || dispH <= 0 || !p || !p->playing || (!vs.spectrum && !vs.vu))
+        return;
+    // VT3: both end at the cursor line; the original rises half way to the
+    // top (CenterLineIndex / 2 lines), the other all the way.
+    const float top = float(headerHeight);
+    const float full = float(std::max(0, cursorY - 1));
+    const float h = vs.height ? full : full / 2;
+    const float spanBottom = top + full;
+    const float x0 = float(lineNumWidth);
+    const float w = float(std::min(clientWidth, std::max(0, totalWidth - hScroll)));
+    if (h <= 0 || w <= 0)
+        return;
+    if (vs.spectrum) {
+        const auto& spec = viz::Spectrum();
+        const float bw = w / float(viz::SpecBands);
+        const float alpha = float(vs.opacity) / 100.0f;
+        for (int i = 0; i < viz::SpecBands; i++) {
+            const float level = std::clamp(spec[size_t(i)], 0.0f, 1.0f);
+            if (level <= 0)
+                continue;
+            const uint32_t col = vs.colours ? noteColor : Hue(360.0f * (1.0f - float(i) / float(viz::SpecBands - 1)));
+            c.Fill(x0 + float(i) * bw, spanBottom - h * level, std::max(1.0f, bw - 1), h * level, col, alpha);
+        }
+    }
+    if (vs.vu) {
+        const auto& vu = viz::Vu();
+        const float vuW = 3.0f * float(charWidth);
+        for (int i = 0; i < numTrackWins && i < int(vu.size()); i++) {
+            const float level = std::clamp(vu[size_t(i)], 0.0f, 1.0f);
+            if (level <= 0)
+                continue;
+            const tracker::TrackDataWin& tw = *trackWins[size_t(i)];
+            const float x = x0 + float(tw.GetX()) + float(tw.width) / 2 - vuW / 2;
+            if (x + vuW <= x0 || x >= x0 + w)
+                continue;
+            const int steps = std::max(1, int(h * level / 3));
+            const float stepH = h * level / float(steps);
+            for (int st = 0; st < steps; st++) {
+                const float y = spanBottom - float(st + 1) * stepH;
+                c.Fill(x, y, vuW, stepH - 1, VuColor((spanBottom - y) / h));
+            }
+        }
     }
 }
 

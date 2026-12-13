@@ -159,10 +159,60 @@ void Mixer::mixChannels(int frames, bool stereo_)
     const int32_t advance = stereo_ ? 2 * frames : frames;
     for (uint32_t c = 0; c < numChannels && c < uint32_t(MaxMixChannels); ++c) {
         MixChannel& ch = channels[c];
-        if (!(ch.flags & VoiceStopped))
+        if (!(ch.flags & VoiceStopped)) {
+            const int32_t p0 = ch.posInt();
             (ch.*(ch.mixFn))(frames);
+            measurePeak(c, p0, frames);
+        } else {
+            scopeSilence(c, frames);
+        }
         ch.outBuffer += advance;
     }
+}
+
+// Port addition: channelPeak[c] (the VU meters) and the oscilloscope ring
+// scope[c] from the sample frames the channel played since p0, times its
+// volume (scaled back from effChannels: full volume is 1).
+void Mixer::measurePeak(uint32_t c, int32_t p0, int frames)
+{
+    MixChannel& ch = channels[c];
+    if (!ch.data[0] || ch.loopEnd <= ch.loopStart || frames <= 0) {
+        scopeSilence(c, frames);
+        return;
+    }
+    const int32_t p1 = ch.posInt();
+    const int32_t span = p1 - p0;
+    const float vol = (stereo ? ch.volL + ch.volR : ch.volL) * float(std::max<uint32_t>(1, effChannels));
+    // the peak: up to 32 of the frames played
+    const int n = std::min<int32_t>(32, std::max<int32_t>(1, span < 0 ? -span : span));
+    int peak = 0;
+    for (int k = 0; k < n; ++k) {
+        const int v = std::abs(int(ch.sampleAtClamped(0, p0 + int32_t(int64_t(span) * k / n))));
+        if (v > peak)
+            peak = v;
+    }
+    const float level = std::min(1.0f, float(peak) / 32768.0f * vol);
+    float old = channelPeak[c].load(std::memory_order_relaxed);
+    while (level > old && !channelPeak[c].compare_exchange_weak(old, level, std::memory_order_relaxed)) {
+    }
+    // the scope: one point per ScopeStep output frames, across what was played
+    const int points = std::max(1, frames / ScopeStep);
+    uint32_t w = scopeWrite[c].load(std::memory_order_relaxed);
+    for (int k = 0; k < points; ++k) {
+        const int32_t pos = p0 + int32_t(int64_t(span) * k / points);
+        const float v = std::clamp(float(ch.sampleAtClamped(0, pos)) / 32768.0f * vol, -1.0f, 1.0f);
+        scope[c][w++ % ScopePoints].store(v, std::memory_order_relaxed);
+    }
+    scopeWrite[c].store(w, std::memory_order_release);
+}
+
+void Mixer::scopeSilence(uint32_t c, int frames)
+{
+    const int points = std::max(1, frames / ScopeStep);
+    uint32_t w = scopeWrite[c].load(std::memory_order_relaxed);
+    for (int k = 0; k < points; ++k)
+        scope[c][w++ % ScopePoints].store(0.0f, std::memory_order_relaxed);
+    scopeWrite[c].store(w, std::memory_order_release);
 }
 
 // 0x4825B0

@@ -35,6 +35,7 @@ public:
 
     // FillRect, in the window's coordinates.
     void Fill(float x, float y, float w, float h, uint32_t rgb);
+    void Line(float x0, float y0, float x1, float y1, uint32_t rgb, float width = 1);
     // TextOutA(x, y, s, n): n characters of s from cell x, y in the text
     // colour; Latin-1 0xB7 (MED's empty-field dots) as a centred dot.
     void TextOut(float x, float y, const char* s, int n, uint32_t rgb);

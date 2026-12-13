@@ -26,6 +26,7 @@
 #include "med/MixChannel.h"
 
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -237,6 +238,22 @@ public:
     std::array<MixChannel, MaxMixChannels> channels;     // +8 (128 bytes each)
     uint32_t numChannels = 0;                            // +8200
     uint32_t effChannels = 0;                            // +8204 for the volume formulas
+
+    // Port addition (the UI's VU meters): each channel's level in the last
+    // render, 0..1 at full volume: the peak of the sample data it played,
+    // times its volume (scaled back from effChannels). The audio thread
+    // raises it, the UI takes it (exchange 0). HighLife / VST instruments
+    // mix their own voices and leave theirs at 0.
+    std::array<std::atomic<float>, 64> channelPeak{};
+    // ... and each channel's recent signal for the oscilloscopes: a ring of
+    // ScopePoints values (-1..1, one per ScopeStep output frames), written
+    // here, read by the UI from scopeWrite[c] back.
+    static constexpr int ScopePoints = 256;
+    static constexpr int ScopeStep = 16;
+    std::array<std::array<std::atomic<float>, ScopePoints>, 64> scope{};
+    std::array<std::atomic<uint32_t>, 64> scopeWrite{};
+    void measurePeak(uint32_t c, int32_t p0, int frames);
+    void scopeSilence(uint32_t c, int frames);
     uint32_t mixRate = 0;                                // +8208
     int32_t outputDeviceSel = 0;                         // +8212 cfg 1506
     uint16_t tickFracInit = 0;                           // +8216

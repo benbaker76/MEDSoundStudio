@@ -202,7 +202,7 @@ void BallSlider::DrawGlossyBar(editor::Canvas& c, double x, double y, double w, 
     const bool early = (flags & 4) != 0;
     const Rgb base = Split(rgb);
     const Rgb black{0, 0, 0}, white{255, 255, 255};
-    const Rgb ground = Split(BallSlider::ground);
+    const Rgb groundRgb = Split(BallSlider::ground);
     const int rows = std::max(1, int(std::lround(h)));
     const double cx = x + w / 2, ry = h / 2, rx = w / 2;
     for (int r = 0; r < rows; r++) {
@@ -218,7 +218,7 @@ void BallSlider::DrawGlossyBar(editor::Canvas& c, double x, double y, double w, 
         const double f = std::min(1.0, t / end);
         // between the stops colour and alpha both interpolate
         const double a = alphaTop + (1.0 - alphaTop) * f;
-        Rgb col = Over(ground, Mix(black, base, f), a);
+        Rgb col = Over(groundRgb, Mix(black, base, f), a);
         if (shade)
             col = Mix(col, black, 0.25);
         c.Fill(float(cx - half), float(y + r), float(2 * half), 1, Join(col));

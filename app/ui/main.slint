@@ -24,9 +24,10 @@ import { InstrPoolUi, InstrumentPoolPanel } from "panels/instrument-pool.slint";
 import { MidiMsgUi, MidiMessagesPanel } from "panels/midi-messages.slint";
 import { VstUi, VstLayer } from "panels/vst.slint";
 import { SynthEdUi, SynthEditorLayer } from "panels/synth-editor.slint";
+import { VizUi, VizLayer } from "visualizations.slint";
 
 export { Win, ToolTip, ContextMenu, MenuEntry, Commands, CommandState, GlInput, MsgBox, MsgBoxButton, Panels,
-         TrackerUi, TrackPropsUi, SampleEdUi, InstrListUi, InstrPoolUi, MidiMsgUi, VstUi, SynthEdUi }
+         TrackerUi, TrackPropsUi, SampleEdUi, InstrListUi, InstrPoolUi, MidiMsgUi, VstUi, SynthEdUi, VizUi }
 
 // <generated dialog exports: tools/gen_dialogs.py>
 import { DlgCtrl, DialogEvents, DialogLayer, D113, D114, D115, D116, D117, D118, D119, D120, D122, D123, D124, D128, D129, D130, D131, D132, D133, D134, D135, D136, D137, D138, D139, D140, D141, D142, D144, D145, D146, D147, D148, D151, D152, D153, D154, D155, D156, D157, D160, D161, D162, D163, D168, D169, D170, D171, D173, D177, D178, D183, D192, D197, D198, D205, D3117, D113Body, D114Body, D115Body, D116Body, D117Body, D118Body, D119Body, D120Body, D122Body, D123Body, D124Body, D128Body, D129Body, D130Body, D131Body, D132Body, D133Body, D134Body, D135Body, D136Body, D137Body, D138Body, D139Body, D140Body, D141Body, D142Body, D144Body, D145Body, D146Body, D147Body, D148Body, D151Body, D152Body, D153Body, D154Body, D155Body, D156Body, D157Body, D160Body, D161Body, D162Body, D163Body, D168Body, D169Body, D170Body, D171Body, D173Body, D177Body, D178Body, D183Body, D192Body, D197Body, D198Body, D205Body, D3117Body } from "generated/dialogs.slint";
@@ -317,6 +318,8 @@ export component MainWindow inherits Window {
             MenuItem { title: "Save settings As..."; icon: Win.dark ? @image-url("icons/dark/menu/file-export.svg") : @image-url("icons/menu/file-export.svg"); enabled: Commands.states[203].enabled; checkable: Commands.states[203].checkable; checked: Commands.states[203].checked; activated => { Commands.run(40247); } }
             MenuSeparator {}
             MenuItem { title: "VST System..."; icon: Win.dark ? @image-url("icons/dark/menu/plug.svg") : @image-url("icons/menu/plug.svg"); enabled: Commands.states[233].enabled; checkable: Commands.states[233].checkable; checked: Commands.states[233].checked; activated => { Commands.run(40309); } }
+            MenuSeparator {}
+            MenuItem { title: "Visualizations..."; icon: Win.dark ? @image-url("icons/dark/menu/chart-bar.svg") : @image-url("icons/menu/chart-bar.svg"); enabled: Commands.states[242].enabled; checkable: Commands.states[242].checkable; checked: Commands.states[242].checked; activated => { Commands.run(41010); } }
         }
         Menu {
             title: "Help";
@@ -451,6 +454,7 @@ export component MainWindow inherits Window {
     DialogLayer { x: 0; y: 0; width: root.width; height: root.height; }
     SynthEditorLayer { x: 0; y: 0; width: root.width; height: root.height; }
     VstLayer { x: 0; y: 0; width: root.width; height: root.height; }
+    VizLayer { x: 0; y: 0; width: root.width; height: root.height; }
     MsgBoxLayer { x: 0; y: 0; width: root.width; height: root.height; }
     ToolTipLayer {}
     ContextMenuLayer {}

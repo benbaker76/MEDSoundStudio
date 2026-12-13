@@ -4,6 +4,7 @@
 #include "LangStrings.h"
 #include "editor/TrackerView.h"
 #include "ui/PopupMenu.h"
+#include "viz/VizSettings.h"
 
 #include <med/AppState.h>
 #include <med/Config.h>
@@ -152,7 +153,41 @@ int TrackHdrWin::OnPaint(TrackerDC& dc)
         dc.Fill(float(n.x), float(n.y), float(n.w), float(n.h), GetSysColor(SysColor::Window));
         dc.TextOutEm(float(n.x) + 2, float(n.y), name, enabled ? GetSysColor(SysColor::WindowText) : 0x808080, kGuiEm);
     }
+    if (viz::Current().scopes)
+        PaintScope(dc);
     return 0;
+}
+
+// Port addition: the track's oscilloscope (the mixer's scope ring for its
+// channel), in a box along the bottom of the header, drawn in the
+// tracker's colours.
+void TrackHdrWin::PaintScope(TrackerDC& dc)
+{
+    const float x = 4, w = float(width - 8);
+    const float h = float(ScopeHeight), y = float(height) - h - 4;
+    if (w <= 4)
+        return;
+    dc.Fill(x - 1, y - 1, w + 2, h + 2, 0x808080);
+    dc.Fill(x, y, w, h, owner->bgColor);
+    const float mid = y + h / 2;
+    dc.Fill(x, mid, w, 1, LerpColor(owner->bgColor, owner->noteColor, 0.18f));
+    med::Player* p = med::app().player.get();
+    if (!p || track < 0 || track >= 64)
+        return;
+    // the latest points, oldest on the left; at most one per pixel
+    constexpr int N = med::Mixer::ScopePoints / 2;
+    const uint32_t end = p->scopeWrite[size_t(track)].load(std::memory_order_acquire);
+    const auto& ring = p->scope[size_t(track)];
+    float px = x, py = mid;
+    for (int i = 0; i < N; i++) {
+        const float v = ring[(end - N + uint32_t(i)) % med::Mixer::ScopePoints].load(std::memory_order_relaxed);
+        const float nx = x + w * float(i) / float(N - 1);
+        const float ny = mid - v * (h / 2 - 1);
+        if (i)
+            dc.Line(px, py, nx, ny, owner->noteColor);
+        px = nx;
+        py = ny;
+    }
 }
 
 // 0x4AEB90

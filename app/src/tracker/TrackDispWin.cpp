@@ -33,10 +33,11 @@ void TrackDispWin::Paint(TrackerDC& dc)
         do {
             if (v7 <= bottom) {
                 if (v6 < 0) {
-                    int rb = v5 + v4;
-                    if (v5 + v4 >= v16 - 1)
-                        rb = v16 - 1;
-                    dc.Fill(0, float(top), dc.Width(), float(rb - top), owner->bgColor);
+                    // MED erased the rows above line 0 with the background
+                    // here (GDI kept what was drawn before); the view is
+                    // cleared every frame, and the visualizations' bars
+                    // (TrackerView::PaintBars) lie under these rows.
+                    (void)v16;
                     break;
                 }
                 DrawLine(dc, v4, v6);
@@ -55,9 +56,7 @@ void TrackDispWin::Paint(TrackerDC& dc)
                 if (v10 < owner->curBlock->numLines) {
                     DrawLine(dc, v8, v10);
                 } else {
-                    const int rt = v8 < v17 + 1 ? v17 + 1 : v8;
-                    dc.Fill(0, float(rt), dc.Width(), float(bottom - rt), owner->bgColor);
-                    break;
+                    break;   // (MED erased below the last line too: see above)
                 }
             }
             v14 += v5;

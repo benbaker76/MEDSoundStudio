@@ -25,6 +25,8 @@
 #include "platform/SdlSlintPlatform.h"
 #include "ui/Startup.h"
 #include "ui/WindowTheme.h"
+#include "viz/Analyzer.h"
+#include "viz/VizSettings.h"
 #include "WindowIcon.h"
 #include "platform/Web.h"
 
@@ -176,6 +178,11 @@ void Frame()
         g_app.running = false;
     if (playing)
         g_app.dirty = true;   // the play position moves (scheduler events)
+    // the visualizations: levels for this frame; bars still falling after a
+    // stop, or animated text, need frames too
+    viz::Update(playing);
+    if (viz::Moving() || viz::Current().textEffect != 0)
+        g_app.dirty = true;
     static uint64_t lastProbe = 0;
     if (SDL_getenv("MED_PROBE") && SDL_GetTicks() - lastProbe >= 500 && med::app().player) {
         lastProbe = SDL_GetTicks();
@@ -202,6 +209,7 @@ void Frame()
     glClearColor(ground.r, ground.g, ground.b, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     g_app.text.SetGround(ground);
+    g_app.text.SetTime(float(SDL_GetTicks() - g_app.start) / 1000.0f);
     g_app.text.Begin(fbW, fbH);
     g_app.editors.Draw(g_app.text, scale);
     g_app.text.End();
@@ -250,12 +258,13 @@ bool OpenAudio()
     int rate = med::Config::getMixRateHz();
     if (rate < 8000)
         rate = 44100;
-    return g_app.audio.Open("", rate, 2, -32, [](uint8_t* samples, int frames) {
+    return g_app.audio.Open("", rate, 2, -32, [rate](uint8_t* samples, int frames) {
         med::Player* p = med::app().player.get();
         if (p)
             p->render(reinterpret_cast<float*>(samples), unsigned(frames));
         else
             std::memset(samples, 0, size_t(frames) * 2 * sizeof(float));
+        viz::Feed(reinterpret_cast<const float*>(samples), frames, rate);   // the spectrum's input
     });
 }
 

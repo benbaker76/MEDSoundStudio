@@ -1,12 +1,30 @@
 #include "editor/EditorHost.h"
 
 #include "editor/Slots.h"
+#include "viz/VizSettings.h"
 
 #include <SDL3/SDL.h>
 
 #include <cmath>
 
 namespace editor {
+
+namespace {
+
+// VT3's text effects from the visualization settings.
+gfx::MsdfText::TextFx TrackerTextFx()
+{
+    const viz::Settings& v = viz::Current();
+    gfx::MsdfText::TextFx fx;
+    fx.effect = v.textEffect;
+    fx.glowStrength = float(v.textGlow) / 100.0f;
+    fx.glowWidth = float(v.textGlowWidth) / 100.0f;
+    fx.glowHard = v.textGlowStroke ? 1.0f : 0.0f;
+    fx.rainbowRate = float(v.rainbowSpeed) / 100.0f;
+    return fx;
+}
+
+} // namespace
 
 EditorHost::EditorHost()
 {
@@ -84,8 +102,15 @@ void EditorHost::Draw(gfx::MsdfText& text, float scale)
         if (e.area.w <= 0 || e.area.h <= 0 || !e.widget || (!e.group.empty() && hidden_.count(e.group)))
             continue;
         Canvas c(text, e.area, scale);
+        // the tracker's text effects (Settings > Visualizations, as VT3's
+        // pattern editor): one setting for its batch, none for the others
+        const bool fx = slot == slot::Tracker;
+        if (fx)
+            text.SetEffects(TrackerTextFx());
         e.widget->Paint(c);
         c.Flush();
+        if (fx)
+            text.SetEffects(gfx::MsdfText::TextFx{});
     }
     glDisable(GL_SCISSOR_TEST);
 }

@@ -72,6 +72,8 @@ public:
 
     void Fill(float x, float y, float w, float h, uint32_t rgb);
     void Fill(const gfx::Rect& r, uint32_t rgb) { Fill(r.x, r.y, r.w, r.h, rgb); }
+    // Translucent: alpha 0..1 over what is drawn already.
+    void Fill(float x, float y, float w, float h, uint32_t rgb, float alpha);
     // A rectangle's outline, `width` px wide, inside the rectangle (GDI's
     // Rectangle / FrameRect).
     void Frame(float x, float y, float w, float h, uint32_t rgb, float width = 1);

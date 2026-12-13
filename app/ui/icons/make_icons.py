@@ -108,6 +108,8 @@ COMMAND_ICONS = {
 MENU_ICONS = {
  # GUI > Window Theme (a port addition, tools/gen_ui.py)
  41001:"device-desktop", 41002:"sun", 41003:"moon",
+ # Settings > Visualizations (a port addition)
+ 41010:"chart-bar",
  # main menu: File
  40033:"file", 40031:"folder-open", 40238:"music", 40032:"device-floppy", 40004:"file-export",
  40202:"file-music", 40283:"plug", 40005:"logout",

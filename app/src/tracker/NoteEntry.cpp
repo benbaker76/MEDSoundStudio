@@ -65,7 +65,7 @@ int8_t keyToNote(int a1)
         case 2: return int8_t(-126);
         case 3: return int8_t(-125);
         case 5: return int8_t(-124);
-        case 31: return int8_t(0x80);
+        case 31: return int8_t(-128);   // 0x80
         default: break;
         }
     }
