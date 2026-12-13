@@ -183,6 +183,7 @@ public:
 private:
     void Layout();
     void PaintScrollBars(Canvas& c);
+    void PaintBeatLines(Canvas& c, float dispH);
     bool ScrollBarMouse(const Mouse& m);
     TrackerTheme theme_;
     int focusedWin_ = -1;

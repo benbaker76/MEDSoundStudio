@@ -1248,6 +1248,7 @@ void TrackerView::Paint(Canvas& c)
     c.Fill(0, 0, float(lineNumWidth), float(headerHeight), tracker::GetSysColor(tracker::SysColor::BtnFace));
     const float lh = float(lineHeight), cw = float(charWidth);
     const float dispH = float(clientHeight - headerHeight);
+    PaintBeatLines(c, dispH);
     if (dispH > 0) {
         TrackerDC dc(c, 0, float(headerHeight), float(lineNumWidth), dispH, cw, lh, fontEm);
         lineNumWin.Paint(dc);
@@ -1275,6 +1276,33 @@ void TrackerView::Paint(Canvas& c)
         c.PopClip();
     }
     PaintScrollBars(c);
+}
+
+// Port addition: each beat's first line (line % the song's Lines/Beat) on
+// the highlight colour, across the line numbers and every track, as Vortex
+// Tracker 3 highlights its lines (MED.cfg 2290 on / off, 2291 the colour).
+// The text and the edit-line bar are drawn over it.
+void TrackerView::PaintBeatLines(Canvas& c, float dispH)
+{
+    med::SubSong* ss = CurSubSong();
+    if (!curBlock || !ss || dispH <= 0 || !med::Config::getValue(2290))
+        return;
+    const int lpb = ss->getLinesPerBeat();
+    if (lpb < 2)
+        return;
+    const uint32_t hl = tracker::FromColorRef(uint32_t(med::Config::getValue(2291)));
+    const int first = curLine - cursorY / std::max(1, lineHeight) - 1;
+    const int last = curLine + (int(dispH) - cursorY) / std::max(1, lineHeight) + 1;
+    const float w = float(lineNumWidth + std::min(clientWidth, std::max(0, totalWidth - hScroll)));
+    for (int line = std::max(0, first); line <= last && line < curBlock->numLines; ++line) {
+        if (line % lpb)
+            continue;
+        const float y = float(headerHeight + cursorY + (line - curLine) * lineHeight);
+        if (y + lineHeight <= headerHeight || y >= headerHeight + dispH)
+            continue;
+        const float top = std::max(y, float(headerHeight));
+        c.Fill(0, top, w, y + lineHeight - top, hl);
+    }
 }
 
 void TrackerView::PaintScrollBars(Canvas& c)

@@ -80,7 +80,13 @@ ConfigEntry g_cfgTable_D51AB8[] = {
     {2207, "Display Options: Color/Command", 0x9, 0xAC97B9, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
     {2208, "Display Options: Color/Level1", 0x9, 0xB2CBA1, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
     {2209, "Display Options: Color/Level2", 0x9, 0xB2CBA1, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
-    {2210, "Display Options: Color/Selection", 0x9, 0x786852, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
+    {2210, "Display Options: Color/Selection", 0x9, 0x786852, 0, 0, nullptr, 0, nullptr},
+    // Port additions: the first line of each beat (the song's Lines/Beat)
+    // highlighted, as Vortex Tracker 3 highlights its lines; FruityLoops'
+    // HighlBackground. (MED for Windows had no highlighting; config 1712
+    // "F6-10 Jump to Highlighted Lines" is the Amiga's, never read.)
+    {2290, "Display Options: Highlight Beat Lines", 0x1, 1, 0, 0, nullptr, 0, nullptr},
+    {2291, "Display Options: Color/Highlight", 0x9, 0x594E3D, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
     {2800, "Expand/Shrink Block: Factor", 0x2, 2, 2, 32, nullptr, 0, nullptr},
     {},
 };
