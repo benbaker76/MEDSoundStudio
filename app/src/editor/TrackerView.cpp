@@ -859,8 +859,17 @@ void TrackerView::CreateOrApplySettings(bool a3)
     if (med::Config::getValue(2200))
         headerHeight *= 2;
     lineNumWidth = lineNumWin.PreferredWidth();
-    if (a3)
+    if (a3) {
+        // The track windows are made again by Relayout (SetNumTrackWindows)
+        // at the new font and gaps: their widths are what totalWidth sums,
+        // so it starts from none. (Keeping the old windows left totalWidth
+        // at 0 when the track count did not change: no horizontal scrolling.)
+        hdrWins.clear();
+        trackWins.clear();
+        numTrackWins = 0;
+        focusedWin_ = -1;
         totalWidth = 0;
+    }
     hScroll = 0;
     clientWidth = std::max(0, areaW_ - lineNumWidth - ScrollBarSize);
     clientHeight = std::max(0, areaH_ - ScrollBarSize);
