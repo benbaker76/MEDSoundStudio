@@ -51,6 +51,7 @@ balloon text gets a DlgTip over it, shown while its `tip` is set.
 """
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = json.load(open(os.path.join(ROOT, "analysis", "resources", "en", "resources.json"), encoding="utf-8"))
@@ -87,7 +88,16 @@ def px_y(d):
     return round(d * BASE_Y / 8)
 
 
+# The product's name as it is written: MED's resources spell it "MED
+# Soundstudio"; the port writes "MED SoundStudio". The install folder's name
+# ('MED Soundstudio', in quotes, string 692) and the web addresses
+# (medsoundstudio.co.uk) are left as they are.
+def product_name(text):
+    return re.sub(r"(?<!')MED Soundstudio", "MED SoundStudio", text)
+
+
 def esc(s):
+    s = product_name(str(s))
     return str(s).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "")
 
 

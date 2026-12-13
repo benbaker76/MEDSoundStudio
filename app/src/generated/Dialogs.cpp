@@ -10,7 +10,7 @@ namespace {
 
 const int kCtl113[] = {-1, -1, 1000, -1, -1, 1, 1004, -1, -1, -1, -1, -1};
 const uint8_t kKind113[] = {4, 4, 4, 4, 4, 0, 4, 7, 4, 4, 4, 4};
-const char* const kText113[] = {"MED Soundstudio - Music Editor ", "Version:", "", "Original Amiga programming:Teijo Kinnunen. Windows version by Andy Philpotts.\nAdditional programming by Ray Burt-Frost.\n1.70a maintenance updates by James Killian.\n2.0 ASIO, VSTi layout and engine updates by George Yohng.\nHighLife Engine ©2008 discoDSP", "REGISTERED USER", "OK", "", "", "On-line Help Author: John Neill.  LZO code©  Markus Oberhumer.\nADPCM codec. Sun Microsystems. Original stretch code: J. Margetts.", "CRACK CREWS PLEASE NOTE", "The owner of this program is disabled, by cracking it/passing out free copies\nyou are stealing the only additional funds he is able to earn due to his illness.", "© 1990 - 2010 & Published by RBF Software. Copying, re-distribution prohibited."};
+const char* const kText113[] = {"MED SoundStudio - Music Editor ", "Version:", "", "Original Amiga programming:Teijo Kinnunen. Windows version by Andy Philpotts.\nAdditional programming by Ray Burt-Frost.\n1.70a maintenance updates by James Killian.\n2.0 ASIO, VSTi layout and engine updates by George Yohng.\nHighLife Engine ©2008 discoDSP", "REGISTERED USER", "OK", "", "", "On-line Help Author: John Neill.  LZO code©  Markus Oberhumer.\nADPCM codec. Sun Microsystems. Original stretch code: J. Margetts.", "CRACK CREWS PLEASE NOTE", "The owner of this program is disabled, by cracking it/passing out free copies\nyou are stealing the only additional funds he is able to earn due to his illness.", "© 1990 - 2010 & Published by RBF Software. Copying, re-distribution prohibited."};
 const uint32_t kStyle113[] = {0x50020000, 0x50020000, 0x50020000, 0x50020001, 0x50020200, 0x50010001, 0x50021001, 0x5080020e, 0x50020000, 0x50020000, 0x50020000, 0x50020000};
 const char* const kClass113[] = {"STATIC", "STATIC", "STATIC", "STATIC", "STATIC", "BUTTON", "STATIC", "STATIC", "STATIC", "STATIC", "STATIC", "STATIC"};
 const int kCtl114[] = {-1, 1001, -1, 1005, -1, 1009, 1008, 1010, -1, 1003, 1006, 1007, 1534, 1541, -1, 1218, -1, -1, 1019, 1021, -1, 1020, -1, 1022, 1023, -1, 1026, 1027, -1, 1028, 1029, 1017, -1, 1011, 1012, 1015, 1016, -1, -1, 1013, 1014, -1, 1024, 1025, -1, -1, 1030, 1031, -1, 1032, 1033, 1018, -1, 1135, -1, 1034, -1, 1042, 1044, 1046, -1, 1035, 1037, 1039, 1, -1, 1542, 1543, 1544};
@@ -265,7 +265,7 @@ const uint32_t kStyle192[] = {0x50010001, 0x5080120e, 0x50020000, 0x48018000, 0x
 const char* const kClass192[] = {"BUTTON", "STATIC", "STATIC", "BUTTON", "STATIC", "STATIC"};
 const int kCtl197[] = {1, 1517, -1, -1};
 const uint8_t kKind197[] = {0, 0, 7, 4};
-const char* const kText197[] = {"OK", "MED Soundstudio Web Site", "", "Have a problem/Want more info?\n\nVisit the MED Soundstudio web site\n and check out the FAQ pages?\n\nFAQ's are updated frequently. "};
+const char* const kText197[] = {"OK", "MED SoundStudio Web Site", "", "Have a problem/Want more info?\n\nVisit the MED SoundStudio web site\n and check out the FAQ pages?\n\nFAQ's are updated frequently. "};
 const uint32_t kStyle197[] = {0x50010001, 0x50000001, 0x5080120e, 0x50020001};
 const char* const kClass197[] = {"BUTTON", "BUTTON", "STATIC", "STATIC"};
 const int kCtl198[] = {1, 1518, 1522, 1523, 1519, -1, 1521};
@@ -285,7 +285,7 @@ const uint32_t kStyle3117[] = {0x50000007, 0x50810080};
 const char* const kClass3117[] = {"BUTTON", "EDIT"};
 
 const DialogTemplate kDialogs[] = {
-    {113, "About MED Soundstudio For Windows", 560, 463, kCtl113, kKind113, kText113, kStyle113, kClass113, 12},
+    {113, "About MED SoundStudio For Windows", 560, 463, kCtl113, kKind113, kText113, kStyle113, kClass113, 12},
     {114, "Instrument Properties", 522, 518, kCtl114, kKind114, kText114, kStyle114, kClass114, 69},
     {115, "Module Annotation", 483, 227, kCtl115, kKind115, kText115, kStyle115, kClass115, 4},
     {116, "Playback settings", 462, 324, kCtl116, kKind116, kText116, kStyle116, kClass116, 35},

@@ -15,8 +15,8 @@ struct Entry {
 };
 
 const Entry k_en[] = {
-    {2, "%s - MED Soundstudio V%s"},
-    {3, "%s - MED Soundstudio V%s (Unregistered!)"},
+    {2, "%s - MED SoundStudio V%s"},
+    {3, "%s - MED SoundStudio V%s (Unregistered!)"},
     {4, "<no song loaded>"},
     {5, "Starts a new module"},
     {6, "Opens an existing module"},
@@ -648,9 +648,9 @@ const Entry k_en[] = {
     {646, "MIDI File uses SMPTE timing."},
     {647, "Not a type 0 or 1 MIDI file."},
     {648, "Too many tracks in a MIDI file."},
-    {649, " MED Soundstudio V2.0\n\nTHIS PROGRAM IS NOT REGISTERED\n\nBrowse to: http://www.medsoundstudio.co.uk/prices.htm\nand follow the instructions on how to register\n\n"},
+    {649, " MED SoundStudio V2.0\n\nTHIS PROGRAM IS NOT REGISTERED\n\nBrowse to: http://www.medsoundstudio.co.uk/prices.htm\nand follow the instructions on how to register\n\n"},
     {650, "setting %s out of range... skipping"},
-    {651, " MED Soundstudio V2.0\n\nNOT REGISTERED. SAVING DISABLED\n\nBrowse to: http://www.medsoundstudio.co.uk/prices.htm\nand follow the instructions on how to register\n\n"},
+    {651, " MED SoundStudio V2.0\n\nNOT REGISTERED. SAVING DISABLED\n\nBrowse to: http://www.medsoundstudio.co.uk/prices.htm\nand follow the instructions on how to register\n\n"},
     {652, "Unassigned"},
     {653, "Capture"},
     {654, "Stop"},
@@ -694,7 +694,7 @@ const Entry k_en[] = {
     {697, "Executable Files (*.exe)"},
     {698, "TwinVQ (aka VQF)"},
     {699, "TwinVQ Files (*.vqf)"},
-    {702, "             MED Soundstudio V2.0\n\nThis is the registered users v2.0."},
+    {702, "             MED SoundStudio V2.0\n\nThis is the registered users v2.0."},
     {703, "Registered Version: "},
     {704, "Opens About HighLife"},
     {705, "HighLife Editor"},
@@ -704,8 +704,8 @@ const Entry k_en[] = {
 };
 
 const Entry k_de[] = {
-    {2, "%s - MED Soundstudio V%s"},
-    {3, "%s - MED Soundstudio V%s (Nicht registriert!)"},
+    {2, "%s - MED SoundStudio V%s"},
+    {3, "%s - MED SoundStudio V%s (Nicht registriert!)"},
     {4, "<Kein Song geladen>"},
     {5, "Erstellt ein neues Modul"},
     {6, "Öffnet ein vorhandenes Modul"},
@@ -1337,9 +1337,9 @@ const Entry k_de[] = {
     {646, "MIDI-File verwendet SMPTE-Timing."},
     {647, "Kein MIDI-File-Typ 0 oder 1."},
     {648, "Zu viele Tracks in einem MIDI-File."},
-    {649, " MED Soundstudio V2.0\n\nDAS PROGRAMM WURDE NICHT REGISTRIERT.\n\nBesuchen Sie http://www.medsoundstudio.co.uk/prices.htm/ \n und folgen Sie den Hinweisen, um das Programm zu registrieren.\n\n"},
+    {649, " MED SoundStudio V2.0\n\nDAS PROGRAMM WURDE NICHT REGISTRIERT.\n\nBesuchen Sie http://www.medsoundstudio.co.uk/prices.htm/ \n und folgen Sie den Hinweisen, um das Programm zu registrieren.\n\n"},
     {650, "Setting %s out of range... skipping"},
-    {651, " MED Soundstudio V2.0\n\nNICHT REGISTRIERT! SPEICHERN NICHT MÖGLICH!\n\nBesuchen Sie http://www.medsoundstudio.co.uk/prices.htm/ \n und folgen Sie den Hinweisen, um das Programm zu registrieren.\n\n"},
+    {651, " MED SoundStudio V2.0\n\nNICHT REGISTRIERT! SPEICHERN NICHT MÖGLICH!\n\nBesuchen Sie http://www.medsoundstudio.co.uk/prices.htm/ \n und folgen Sie den Hinweisen, um das Programm zu registrieren.\n\n"},
     {652, "Nicht zugewiesen"},
     {653, "Erfassen"},
     {654, "Stop"},
@@ -1393,8 +1393,8 @@ const Entry k_de[] = {
 };
 
 const Entry k_fr[] = {
-    {2, "%s - MED Soundstudio V%s"},
-    {3, "%s - MED Soundstudio V%s (non enregistrée!)"},
+    {2, "%s - MED SoundStudio V%s"},
+    {3, "%s - MED SoundStudio V%s (non enregistrée!)"},
     {4, "<pas de morceau chargé>"},
     {5, "Commence un nouveau module"},
     {6, "Ouvre un module déjà existant"},

@@ -38,12 +38,12 @@ export global DialogEvents {
     callback help(int);
 }
 
-// DIALOG 113 "About MED Soundstudio For Windows" (320 x 247 dlu)
+// DIALOG 113 "About MED SoundStudio For Windows" (320 x 247 dlu)
 export global D113 {
     in-out property <bool> shown;
     // false: modeless (MED's CreateDialog windows), the window stays usable
     in-out property <bool> modal: true;
-    in-out property <string> title: "About MED Soundstudio For Windows";
+    in-out property <string> title: "About MED SoundStudio For Windows";
     in-out property <[DlgCtrl]> c;
 }
 

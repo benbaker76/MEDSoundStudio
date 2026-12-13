@@ -399,6 +399,14 @@ const char* MenuIconSvg(int id, bool dark);
     return h, "\n".join(L)
 
 
+# The product's name as it is written: MED's resources spell it "MED
+# Soundstudio"; the port writes "MED SoundStudio". The install folder's name
+# ('MED Soundstudio', in quotes, string 692) and the web addresses
+# (medsoundstudio.co.uk) are left as they are.
+def product_name(text):
+    return re.sub(r"(?<!')MED Soundstudio", "MED SoundStudio", text)
+
+
 def gen_strings():
     L = [HEADER, '#include "LangStrings.h"', "", "#include <algorithm>", "#include <iterator>", "", "namespace strings {",
          "", "namespace {", "", "struct Entry {", "    int id;", "    const char* text;", "};", ""]
@@ -407,7 +415,7 @@ def gen_strings():
         table = json.load(open(path, encoding="utf-8"))["strings"]
         L.append(f"const Entry k_{lang}[] = {{")
         for k in sorted(table, key=int):
-            text = table[k].encode("utf-8").decode("utf-8")
+            text = product_name(table[k])
             c = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
             L.append(f'    {{{int(k)}, "{c}"}},')
         L.append("};")
