@@ -45,6 +45,17 @@ void Mixer::mixChannels(int frames, bool stereo_)
     static std::vector<float> s_scratchA(0x1000);
     static std::vector<float> s_scratchB(0x1000);
 
+    // The channels' outBuffer words (MED: a 64-entry copy on the stack) and
+    // their pans, for HighLife instruments (MED read the pans from the
+    // channel table itself while rendering).
+    int32_t* hlOut[MaxMixChannels];
+    float hlPan[MaxMixChannels];
+    const uint32_t hlChannels = std::min(numChannels, uint32_t(MaxMixChannels));
+    for (uint32_t c = 0; c < hlChannels; ++c) {
+        hlOut[c] = channels[c].outBuffer;
+        hlPan[c] = channels[c].pan;
+    }
+
     Song* song = app().curSong.get();
     if (song) {
         for (int i = 0; i < 63; ++i) {
@@ -59,14 +70,14 @@ void Mixer::mixChannels(int frames, bool stereo_)
                     hl->setBlockSize(512);
                 if (uint32_t(hl->getBlockSize()) < uint32_t(frames))
                     hl->setBlockSize(frames);
-                // MED wrote the channel table, count, the 64 output-buffer
-                // words, the stereo flag and +75620 into CHighLife+372..+392.
-                // The output-buffer words are the channels' outBuffer, which
-                // the context reaches through `channels`.
+                // MED wrote the channel table, count, the channels'
+                // outBuffer words (copied at the top of mixChannels), the
+                // stereo flag and +75620 into CHighLife+372..+392: HighLife
+                // mixes its voices into the channels of their tracks.
                 HighLifeInstrument::MixContext ctx;
-                ctx.channels = channels.data();
-                ctx.numChannels = numChannels;
-                ctx.channelWords = nullptr;
+                ctx.channelPan = hlPan;
+                ctx.numChannels = hlChannels;
+                ctx.channelOut = hlOut;
                 ctx.stereo = stereo_;
                 ctx.mixerUnk75620 = unk75620;
                 hl->setMixContext(ctx);

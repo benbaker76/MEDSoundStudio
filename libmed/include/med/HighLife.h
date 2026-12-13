@@ -11,14 +11,21 @@
 // followed, per channel (HLZone+520), by numSamples (HLZone+524)
 // little-endian float32. Pointer fields inside the raw structs are written
 // as garbage and ignored on read. On load the sample buffers get 256 floats
-// of padding on each side filled with 1e-14 anti-denormal noise.
+// of zero padding on each side. The record layouts: src/HighLife/
+// HighLifeCompat.h; the engine is upstream's 2009 HighLife, so the adapter
+// converts MED's records to and from its hlf_Program / hlf_Zone / hlf_Wave.
+//
+// Output: MED patched HighLife to mix each voice straight into the MED mix
+// channel of the track that played it (setMixContext, render); render's own
+// output buffers stay silent unless HighLife hosts a plugin (not built).
 //
 // Threading: HighLife's own lock / unlock (0x40E0F0 / 0x40E100) are empty;
 // MED serialised the player's noteOn / noteOff and the mixer's render under
 // app().songLock. Callers do the same.
 //
-// Declared by core.song; the adapter's implementation lives with the
-// upstream source (libmed/src/Core/HighLife*.cpp, third_party/highlife).
+// Declared by core.song; the adapter: libmed/src/Core/HighLifeInstrument*.cpp
+// over third_party/highlife (built by cmake/HighLifePatch.cmake with the
+// pieces in libmed/src/HighLife).
 #pragma once
 
 #include <cstddef>
@@ -43,9 +50,8 @@ public:
     // 0x43F240 / 0x43F620): AudioEffectX(128 programs, 256 params), programs
     // initialised, editor object created.
     static std::unique_ptr<HighLifeInstrument> create();
-    // False while the upstream HighLife source is not in the tree: create()
-    // then gives a stand-in that keeps the chunk it is given (so songs save
-    // back unchanged), its parameters and program, and renders silence.
+    // True: the upstream engine is built in (it was false while libmed had
+    // only a stand-in that kept the chunk and rendered silence).
     static bool isAvailable();
     // vtable +0 (scalar deleting dtor), from Instrument::clear / setType.
     ~HighLifeInstrument();
@@ -88,35 +94,54 @@ public:
     // 0x417440 processInternal(outs, frames, replace = 1) (Mixer::mixChannels
     // 0x481A90): outs = 4 float pointers (L, R, L, R: MED passed the two
     // output vectors below twice, each at g_mixFrameOffset), frames <= block
-    // size; replacing.
+    // size. The voices are added into the mix channels of the current
+    // MixContext (0x416850); outs[0] / outs[1] are then cleared (MED left the
+    // hosted plugin's output there).
     void render(float** outs, int frames);
     // The instrument's own output buffers (MED: std::vector<float> at
     // CHighLife+400 / +424, which the mixer grows to g_mixBlockFrames before
     // render and the mix channels read afterwards).
     std::vector<float>& outputBuffer(int ch);
 
-    // MED's HighLife build also read mixer state the mixer stored into
-    // CHighLife+372..+392 before each render (Mixer::mixChannels 0x481A90):
-    // the mix channel table (Mixer+8), the number of channels (Mixer+8200,
-    // stored twice), the 64 channels' output-buffer words, the stereo flag
-    // and Mixer+75620. What upstream code reads them is not established
-    // (docs: analysis/port/core-song.md, open questions); the adapter takes
-    // them so the port can decide.
+    // MED patched its HighLife build to mix through MED's own channels: the
+    // mixer stores its state into CHighLife+372..+392 before each render
+    // (Mixer::mixChannels 0x481A90) and the block render (0x416850) adds
+    // each voice whose tag (noteOn's, MED: the track) is a mix channel
+    // straight into that channel's int32 output buffer, at master volume *
+    // 32767 with the channel's pan (pan > 0.5: left * 2 * (1 - pan), else
+    // right * 2 * pan), interleaved L / R when stereo, (L + R) * the mean
+    // of the two gains when mono. Voices with another tag go to HighLife's
+    // own mix, which MED never outputs. +392 is HighLife's tempo (LFO and
+    // delay sync): MED stores Mixer+75620 there, which is 120 until a BPM
+    // setTempo writes its bpmMode byte (1) into it, a MED bug kept.
     struct MixContext {
-        const void* channels = nullptr;      // +372 Mixer+8 (MixChannel array)
-        uint32_t numChannels = 0;            // +376 / +384 Mixer+8200
-        const int32_t* channelWords = nullptr;  // +380 per channel MixChannel+112, numChannels entries
-        bool stereo = false;                 // +388
-        int32_t mixerUnk75620 = 0;           // +392 Mixer+75620
+        const float* channelPan = nullptr;   // +372 Mixer+8: MixChannel::pan (+120) of each channel
+        uint32_t numChannels = 0;            // +376 / +384 Mixer+8200 (stored twice)
+        int32_t* const* channelOut = nullptr;  // +380 per channel MixChannel::outBuffer (+112) at the
+                                             //      start of mixChannels, numChannels entries
+        bool stereo = true;                  // +388 (ctor 0x40D280: 1)
+        int32_t mixerUnk75620 = 120;         // +392 Mixer+75620, the tempo (ctor: 120)
     };
     void setMixContext(const MixContext& ctx);
     // CHighLife+976772 (a VSTi hosted by HighLife) && +976776 (active): Mixer::fillBuffer adds outputBuffer(0/1) * 32767 to the stereo output then.  // added by core-mixer
     bool hostedPluginActive() const;  // added by core-mixer
 
+    // --- Additions for libmed's UI and tests (no MED counterpart) ---------
+    // Upstream's per-file import (CHighLife::tool_sample_import_dlg without
+    // its dialog): a zone appended to the current program, loaded through
+    // hlf_Zone::loadWave (MED 0x41B330: .wav, .mp3, else raw), the program
+    // named after the first file. False (and no zone) when nothing loaded.
+    bool importSample(const std::string& path);
+    // Zones of the current program; voices sounding (amp envelope running).
+    int zoneCount() const;
+    int activeVoiceCount() const;
+
     // --- Editor (MED's HighlifeEditWindow, ui.instr 0x44A0E0 / 0x447A10:
     // vtable +116 getEditor, editor vtable +12 open(hwnd) / +16 close, open
     // flag CHighLife+396) ----------------------------------------------------
     // parentWindow: the platform's native window handle (the app's child window).
+    // Not implemented yet (HighLife's Win32 editor is not built; the UI is a
+    // later stage): returns false.
     bool openEditor(void* parentWindow);
     void closeEditor();
     bool isEditorOpen() const;
