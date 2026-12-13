@@ -94,6 +94,12 @@ void VSTPluginProxy::refreshPresetList() {
     }
 }
 
+// added by ui-vst-midi: part of 0x4CF8E0 (the combo box's first index).
+int32_t VSTPluginProxy::currentPreset() const {
+    AEffect* e = plugin ? plugin->aeffect() : nullptr;
+    return int32_t(AEffect_dispatch(e, effGetProgram, 0, 0, nullptr, 0.0f)) + numUserPresets;
+}
+
 // 0x4D4870
 void VSTPluginProxy::programChange(int32_t index) {
     if (!plugin) return;

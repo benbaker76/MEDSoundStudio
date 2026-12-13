@@ -1,12 +1,369 @@
 // The port of ui.vst (VstConfig, PluginDlg, BallSlider, VSTWidget): the VST
 // plug-in windows MED drew with Qt, as layers over the window (like the
 // dialogs). Its state for C++ is in VstUi; main.slint re-exports it.
+//
+// * VstConfig (Ui_VstConfig::setupUi 0x4D1740 / retranslateUi 0x4D0960):
+//   "VST Subsystem Configuration", the plug-in folders and their buttons.
+// * VSTWidget (0x4C6DD0): a plug-in's editor window. MED's was a Qt tool
+//   window with VSTPluginProxy's preset bar (32 px) over the host area. The
+//   frame is drawn here; the host area is a GL view (the generic editor's
+//   BallSliders, app/src/vst/GenericEditor) or, for a plug-in with its own
+//   editor, a native window beside the main one (app/src/vst/NativeWindow).
+// * The scan splash (VstScanSplash 0x4C6480).
 
-import { Win } from "../win.slint";
+import { Win, WinButton, WinCheckBox, WinLabel, WinComboBox, WinDialog, WinTextBox, WinListBox } from "../win.slint";
 import { GlArea } from "../glarea.slint";
 
+export struct VstFolderRow {
+    text: string,
+    selected: bool,
+}
+
+export struct VstEditorRow {
+    id: int,
+    title: string,
+    x: length,
+    y: length,
+    // the container's width (at least 400) and the host area's height
+    // under the preset bar (0: the plug-in draws in a window of its own)
+    width: length,
+    host-height: length,
+    slot: int,
+    presets: [string],
+    preset: int,
+    native: bool,
+}
+
 export global VstUi {
+    // ---- VstConfig ----
+    in-out property <bool> config-shown;
+    in property <bool> config-enabled: true;
+    in property <[VstFolderRow]> folders;
+    in-out property <bool> steinberg;
+    // a click in the folder list (QListWidget, ExtendedSelection)
+    callback folder-clicked(int /* row */, bool /* ctrl */, bool /* shift */);
+    callback add-folder();
+    callback remove-folder();
+    callback rescan-all();
+    callback config-close();
+
+    // ---- the scan splash ----
+    in property <string> splash-text;
+
+    // ---- editor windows (VSTWidget) ----
+    in property <[VstEditorRow]> editors;
+    callback editor-close(int /* id */);
+    callback editor-moved(int /* id */, length, length);
+    callback editor-raise(int /* id */);
+    callback editor-preset(int /* id */, int /* index */);
+    callback editor-save(int /* id */);
+    callback editor-delete(int /* id */);
+
+    // ---- "Save Preset" (QInputDialog::getItem in VSTPluginProxy::savePreset 0x4CD570) ----
+    in-out property <bool> save-shown;
+    in property <[string]> save-names;
+    in-out property <string> save-name;
+    in-out property <int> save-current: -1;
+    callback save-ok();
+    callback save-cancel();
+}
+
+// VSTPluginProxy's preset bar (0x4CF8E0): QHBoxLayout margins 9, 0, 9, 0;
+// "Presets:", the combo box, "Save As...", "Delete".
+component PresetBar inherits Rectangle {
+    in property <VstEditorRow> editor;
+    height: 32px;
+    background: Win.face;
+    HorizontalLayout {
+        padding-left: 9px;
+        padding-right: 9px;
+        spacing: 6px;
+        alignment: stretch;
+        WinLabel { text: "Presets:"; }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            WinComboBox {
+                model: root.editor.presets;
+                current-index: root.editor.preset;
+                selected(i) => { VstUi.editor-preset(root.editor.id, i); }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            WinButton { width: 72px; height: 22px; text: "Save As..."; clicked => { VstUi.editor-save(root.editor.id); } }
+        }
+        VerticalLayout {
+            alignment: center;
+            WinButton { width: 60px; height: 22px; text: "Delete"; clicked => { VstUi.editor-delete(root.editor.id); } }
+        }
+    }
+}
+
+// One editor window: a tool-window caption (MED's Qt::Tool frame), the
+// preset bar, the host area.
+component EditorWindow inherits Rectangle {
+    in property <VstEditorRow> editor;
+    in property <length> area-width;
+    in property <length> area-height;
+    property <length> caption-h: 23px;
+    property <length> dx;
+    property <length> dy;
+    x: max(0px, min(root.area-width - self.width, root.editor.x + root.dx));
+    y: max(0px, min(root.area-height - self.height, root.editor.y + root.dy));
+    width: root.editor.width + 2px;
+    height: root.caption-h + 32px + root.editor.host-height + 2px;
+    background: Win.face;
+    border-width: 1px;
+    border-color: Win.frame;
+    drop-shadow-blur: 14px;
+    drop-shadow-offset-y: 3px;
+    drop-shadow-color: Win.shadow;
+    TouchArea { }   // a click on the frame never reaches what is behind it
+    Rectangle {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: root.caption-h - 1px;
+        background: Win.window;
+        TouchArea {
+            moved => {
+                root.dx += self.mouse-x - self.pressed-x;
+                root.dy += self.mouse-y - self.pressed-y;
+            }
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down { VstUi.editor-raise(root.editor.id); }
+                if e.kind == PointerEventKind.up { VstUi.editor-moved(root.editor.id, root.x, root.y); }
+            }
+        }
+        Text {
+            x: 8px;
+            width: parent.width - 46px;
+            height: parent.height;
+            text: root.editor.title;
+            font-size: Win.ui-font-size;
+            color: Win.text;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Rectangle {
+            x: parent.width - self.width;
+            width: 30px;
+            height: parent.height;
+            background: cta.pressed ? #f1707a : cta.has-hover ? #c42b1c : transparent;
+            Image {
+                width: 9px;
+                height: 9px;
+                source: @image-url("../images/close-x.svg");
+                colorize: cta.has-hover ? #ffffff : Win.text;
+            }
+            cta := TouchArea { clicked => { VstUi.editor-close(root.editor.id); } }
+        }
+    }
+    PresetBar {
+        x: 1px;
+        y: root.caption-h;
+        width: root.editor.width;
+        editor: root.editor;
+    }
+    if root.editor.host-height > 0: GlArea {
+        x: 1px;
+        y: root.caption-h + 32px;
+        width: root.editor.width;
+        height: root.editor.host-height;
+        slot: root.editor.slot;
+    }
+}
+
+// The folder list: QListWidget "folderList" with ExtendedSelection, each
+// item with the folder icon (refreshConfigDialog 0x4D3DD0).
+component FolderList inherits Rectangle {
+    in property <bool> enabled: true;
+    background: Win.window;
+    border-width: 1px;
+    border-color: Win.frame;
+    clip: true;
+    Flickable {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        content-height: max(self.height, VstUi.folders.length * 20px);
+        for f[i] in VstUi.folders: Rectangle {
+            y: i * 20px;
+            height: 20px;
+            background: f.selected ? Win.highlight : ta.has-hover ? Win.item-hover : transparent;
+            Image {
+                x: 3px;
+                y: 2px;
+                width: 16px;
+                height: 16px;
+                source: @image-url("../icons/folder.svg");
+                colorize: f.selected ? #ffffff : Win.glyph;
+            }
+            Text {
+                x: 23px;
+                width: parent.width - 26px;
+                height: parent.height;
+                text: f.text;
+                font-size: Win.font-size;
+                color: f.selected ? #ffffff : root.enabled ? Win.text : Win.disabled-text;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            ta := TouchArea {
+                enabled: root.enabled;
+                pointer-event(e) => {
+                    if e.kind == PointerEventKind.down && e.button == PointerEventButton.left {
+                        VstUi.folder-clicked(i, e.modifiers.control, e.modifiers.shift);
+                    }
+                }
+            }
+        }
+    }
 }
 
 export component VstLayer inherits Rectangle {
+    for e in VstUi.editors: EditorWindow {
+        editor: e;
+        area-width: root.width;
+        area-height: root.height;
+    }
+
+    // VstConfig: QDialog, resize at least 505 x 285, vboxLayout margins 9.
+    if VstUi.config-shown: WinDialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: "VST Subsystem Configuration";
+        client-width: 505px;
+        client-height: 285px;
+        close => { VstUi.config-close(); }
+        cancelled => { VstUi.config-close(); }
+        accepted => { VstUi.config-close(); }
+        // the buttons' shortcuts (Alt+A, Alt+D, F5); Esc / Enter go on to the dialog
+        FocusScope {
+            width: 505px;
+            height: 285px;
+            init => { self.focus(); }
+            key-pressed(e) => {
+                if !VstUi.config-enabled { return reject; }
+                if e.text == Key.F5 { VstUi.rescan-all(); return accept; }
+                if e.modifiers.alt && (e.text == "a" || e.text == "A") { VstUi.add-folder(); return accept; }
+                if e.modifiers.alt && (e.text == "d" || e.text == "D") { VstUi.remove-folder(); return accept; }
+                return reject;
+            }
+            VerticalLayout {
+                padding: 9px;
+                spacing: 6px;
+                WinLabel { text: "VST Plugins Folders:"; height: 16px; }
+                HorizontalLayout {
+                    spacing: 6px;
+                    FolderList { horizontal-stretch: 1; enabled: VstUi.config-enabled; }
+                    VerticalLayout {
+                        spacing: 6px;
+                        width: 120px;
+                        WinButton {
+                            height: 24px;
+                            text: "Add Folder";
+                            icon: @image-url("../icons/folder-new.svg");
+                            enabled: VstUi.config-enabled;
+                            clicked => { VstUi.add-folder(); }
+                        }
+                        WinButton {
+                            height: 24px;
+                            text: "Remove Folder";
+                            icon: @image-url("../icons/folder-delete.svg");
+                            enabled: VstUi.config-enabled;
+                            clicked => { VstUi.remove-folder(); }
+                        }
+                        WinButton {
+                            height: 24px;
+                            text: "Rescan All...";
+                            icon: @image-url("../icons/rescan.svg");
+                            tooltip: "F5";
+                            enabled: VstUi.config-enabled;
+                            clicked => { VstUi.rescan-all(); }
+                        }
+                        WinCheckBox {
+                            text: "Steinberg Mode";
+                            checked <=> VstUi.steinberg;
+                            enabled: VstUi.config-enabled;
+                        }
+                        Rectangle { vertical-stretch: 1; }   // the 20 x 40 spacer
+                        WinButton {
+                            height: 24px;
+                            text: "Close";
+                            bold: true;   // the default button
+                            clicked => { VstUi.config-close(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // QInputDialog::getItem("Save Preset", "New Preset Name", names, editable)
+    if VstUi.save-shown: WinDialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: "Save Preset";
+        client-width: 300px;
+        client-height: 210px;
+        close => { VstUi.save-cancel(); }
+        cancelled => { VstUi.save-cancel(); }
+        accepted => { VstUi.save-ok(); }
+        VerticalLayout {
+            padding: 9px;
+            spacing: 6px;
+            WinLabel { text: "New Preset Name"; height: 16px; }
+            name := WinTextBox {
+                text <=> VstUi.save-name;
+                accepted => { VstUi.save-ok(); }
+                init => { self.grab-focus(); }
+            }
+            WinListBox {
+                vertical-stretch: 1;
+                items: VstUi.save-names;
+                current <=> VstUi.save-current;
+                item-height: 16px;
+                selected(i) => { VstUi.save-name = VstUi.save-names[i]; }
+                double-clicked(i) => { VstUi.save-name = VstUi.save-names[i]; VstUi.save-ok(); }
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                WinButton { width: 80px; height: 24px; text: "OK"; bold: true; clicked => { VstUi.save-ok(); } }
+                WinButton { width: 80px; height: 24px; text: "Cancel"; clicked => { VstUi.save-cancel(); } }
+            }
+        }
+    }
+
+    // VstScanSplash: 480 x 100, white, "MED Sound Studio VST" (Arial 22,
+    // 64,192,255), the message at the bottom left in 0,32,64.
+    if VstUi.splash-text != "": Rectangle {
+        x: (root.width - 480px) / 2;
+        y: (root.height - 100px) / 2;
+        width: 480px;
+        height: 100px;
+        background: #ffffff;
+        border-width: 1px;
+        border-color: Win.frame;
+        Text {
+            x: 16px;
+            y: 18px;
+            text: "MED Sound Studio VST";
+            font-size: 22pt;
+            color: rgb(64, 192, 255);
+        }
+        Text {
+            x: 8px;
+            y: parent.height - self.height - 6px;
+            text: VstUi.splash-text;
+            color: rgb(0, 32, 64);
+        }
+    }
 }

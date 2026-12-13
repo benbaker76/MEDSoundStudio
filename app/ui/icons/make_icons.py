@@ -71,6 +71,9 @@ ICONS = {
     "folder-new": "folder-plus",
     "folder-delete": "folder-x",
     "pool-load": "file-upload",
+    # VST configuration (VstConfig's :/reload.png, :/folder_empty.png); added by ui-vst-midi
+    "rescan": "refresh",
+    "folder": "folder",
 }
 
 # MED.exe's toolbar commands -> our icon. The buttons' order, separators,
