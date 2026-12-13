@@ -14,13 +14,13 @@ component Heading inherits Text {
     font-size: Win.ui-font-size + 1px;
     font-weight: 700;
     color: Win.text;
-    wrap: word-wrap;
+    wrap: no-wrap;
 }
 
 component Line inherits Text {
     font-size: Win.ui-font-size;
     color: Win.text;
-    wrap: word-wrap;
+    wrap: no-wrap;
 }
 
 export component CreditsLayer inherits Rectangle {
@@ -30,14 +30,14 @@ export component CreditsLayer inherits Rectangle {
         width: root.width;
         height: root.height;
         title: "Credits & Thanks";
-        client-width: 460px;
+        client-width: 520px;
         client-height: min(560px, root.height - 60px);
         close => { CreditsUi.closed(); }
         cancelled => { CreditsUi.closed(); }
         accepted => { CreditsUi.closed(); }
 
         Image {
-            x: 30px;
+            x: 60px;
             y: 12px;
             width: 400px;
             height: 56px;
@@ -68,38 +68,49 @@ export component CreditsLayer inherits Rectangle {
                 y: 1px;
                 width: parent.width - 2px;
                 height: parent.height - 2px;
-                viewport-height: body.preferred-height + 20px;
+                viewport-height: body.preferred-height + 20px;   // 10 px above and below
                 body := VerticalLayout {
                     x: 10px;
                     y: 10px;
                     width: parent.width - 20px;
+                    // its own height (else it takes the viewport's, 20 px
+                    // more, spreads that between the lines and runs past
+                    // the end by its 10 px offset)
+                    height: self.preferred-height;
                     spacing: 3px;
                     Heading { text: "Credits and Acknowledgments"; }
                     Line { text: "From an original Amiga program by Teijo Kinnunen. (Thanks Teijo)"; }
-                    Line { text: "Windows V1 thru V1.6: major programming by Andrew Philpotts. (Thanks Andy)"; }
+                    Line { text: "Windows V1 thru V1.6: major programming by Andrew Philpotts."; }
+                    Line { text: "    (Thanks Andy)"; }
                     Line { text: "Windows V1.7 and V1.7a bug fixes by James Killian & Ray Burt-Frost."; }
-                    Line { text: "Windows V2: additional code, ASIO, VSTi, HighLife Sampler by George Yohng."; }
-                    Line { text: "ASIO & VSTi are trademarks of Steinberg Media Technologies GmbH."; }
+                    Line { text: "Windows V2: additional code, ASIO, VSTi, HighLife Sampler"; }
+                    Line { text: "    by George Yohng."; }
+                    Line { text: "ASIO & VSTi are trademarks of Steinberg Media Technologies"; }
+                    Line { text: "    GmbH."; }
                     Line { text: "ASIO4ALL © Michael Tippach."; }
                     Line { text: "V2 HighLife Engine © 2004-2008 by discoDSP."; }
                     Line { text: "Sfz definition file is © rgc:audio."; }
                     Line { text: "HighLife and EFX instructions by Patrick Dunn."; }
                     Line { text: "VSTi Host instructions by Patrick Kammerer."; }
                     Line { text: "Original on-line help author: John Neill."; }
-                    Line { text: "LZO code © Markus Oberhumer. ADPCM codec: Sun Microsystems. Original stretch code: J. Margetts."; }
-                    Line { text: "VERY special thanks to George for the many hours he has spent on this version."; }
+                    Line { text: "LZO code © Markus Oberhumer. ADPCM codec: Sun Microsystems."; }
+                    Line { text: "Original stretch code: J. Margetts."; }
+                    Line { text: "VERY special thanks to George for the many hours he has spent"; }
+                    Line { text: "    on this version."; }
                     Rectangle { height: 6px; }
                     Heading { text: "Ray sends personal thanks to all beta-testers"; }
                     Line { text: "for the hours of dedication spent beta-testing MED."; }
                     Rectangle { height: 6px; }
                     Heading { text: "Special thanks also go to:"; }
                     Line { text: "Allister Brimble: MIDI advice (Orchestral Media)"; }
-                    Line { text: "Patrick Dunn (Patch): HighLife (discoDSP) & EFX instructions (Darksound)"; }
+                    Line { text: "Patrick Dunn (Patch): HighLife (discoDSP) & EFX instructions"; }
+                    Line { text: "    (Darksound)"; }
                     Line { text: "Patrick Kammerer: VSTi Host instructions (Wearecords)"; }
                     Line { text: "Louis van Dompselaar: Stop/Start bug and excellent beta reports"; }
                     Line { text: "Jesse Livengood: Stop/Start bug and excellent beta reports"; }
                     Line { text: "Blue (Vince Whittingham): MED Support Site"; }
-                    Line { text: "Starlord (Chris Calhoun): MIDI testing on the Mac using VMWare"; }
+                    Line { text: "Starlord (Chris Calhoun): MIDI testing on the Mac using"; }
+                    Line { text: "    VMWare"; }
                     Line { text: "Manolis Gerasidis: original Windows version graphics"; }
                     Line { text: "Ed (Ed Wiles): original Amiga version help files editor"; }
                     Line { text: "Catzwolf (John Neill): original Windows version help files editor"; }
@@ -108,11 +119,13 @@ export component CreditsLayer inherits Rectangle {
                     Line { text: "and to the many others that have helped over the last 18 years."; }
                     Rectangle { height: 10px; }
                     Heading { text: "This port"; }
-                    Line { text: "MED SoundStudio in C++ with SDL3, OpenGL and Slint, after Vortex Tracker 3."; }
+                    Line { text: "MED SoundStudio in C++ with SDL3, OpenGL and Slint,"; }
+                    Line { text: "    after Vortex Tracker 3."; }
                     Line { text: "HighLife sampler engine © discoDSP (BSD licence)."; }
                     Line { text: "Amiga packed songs: ancient © Teemu Suutari (BSD-2-Clause)."; }
                     Line { text: "MP3 decoding: minimp3 by lieff (CC0). MIDI: RtMidi © Gary P. Scavone."; }
-                    Line { text: "UI toolkit: Slint (royalty-free licence). Windows, audio and input: SDL3 (zlib)."; }
+                    Line { text: "UI toolkit: Slint (royalty-free licence)."; }
+                    Line { text: "Windows, audio and input: SDL3 (zlib)."; }
                     Line { text: "Icons: Tabler Icons © Paweł Kuna (MIT)."; }
                     Line { text: "Full notices: THIRD-PARTY.md."; color: Win.disabled-text; }
                 }
