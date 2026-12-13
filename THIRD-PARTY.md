@@ -8,3 +8,4 @@
 | Slint | fetched or installed package | GPLv3 / Royalty-free / commercial (Slint licences) |
 | MSDF text rendering, SDL/Slint platform glue | `app/src/gfx`, `app/src/platform` | from Vortex Tracker 3 (same author) |
 | discoDSP HighLife (sampler engine for MED's HighLife instruments) | `third_party/highlife` (github.com/AlbertJean/highlife @ f5bc66b) | BSD 3-clause, Copyright (c) discoDSP |
+| minimp3 (MP3 decoding for HighLife's .mp3 import) | `third_party/minimp3` (github.com/lieff/minimp3 @ 4d4fc5c) | CC0 1.0 |

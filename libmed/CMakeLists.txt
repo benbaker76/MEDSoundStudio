@@ -9,6 +9,12 @@ target_include_directories(med
     PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}/include
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+# minimp3 (header-only, CC0): HighLife's .mp3 sample import (med/Mp3Decoder.h).
+if(NOT EXISTS ${PROJECT_SOURCE_DIR}/third_party/minimp3/minimp3.h)
+    message(FATAL_ERROR "third_party/minimp3 is empty -- run: git submodule update --init")
+endif()
+target_include_directories(med SYSTEM PRIVATE ${PROJECT_SOURCE_DIR}/third_party/minimp3)
+
 if(MSVC)
     target_compile_options(med PRIVATE /W4 /permissive- /utf-8)
     target_compile_definitions(med PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)

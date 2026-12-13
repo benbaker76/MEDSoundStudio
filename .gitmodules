@@ -1,3 +1,6 @@
 [submodule "third_party/highlife"]
 	path = third_party/highlife
 	url = https://github.com/AlbertJean/highlife.git
+[submodule "third_party/minimp3"]
+	path = third_party/minimp3
+	url = https://github.com/lieff/minimp3.git

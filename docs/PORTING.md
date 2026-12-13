@@ -140,8 +140,8 @@ microplayer.exe (keep the writer, it needs that file).
 | In MED.exe | Here |
 |---|---|
 | discoDSP HighLife OSS (`CHighLife`, 0x40D280..) | `med/HighLife.h` `HighLifeInstrument` adapter over the upstream source; its chunk format (raw HLProgram 116 B / HLZone 3008 B + float sample data) read and written byte for byte |
-| mpglib | minimp3 behind `med/Mp3Decoder.h` |
-| minilzo 2.02 | upstream minilzo |
+| mpglib | minimp3 (`third_party/minimp3`, CC0) behind `med/Mp3Decoder.h` |
+| minilzo 2.02 | nothing: linked into MED.exe but never called (no caller outside 0x4B25B0..0x4B2FE0) |
 | Freeverb (FvComb, FvAllpass, Revmodel) | a clean port (public domain), same tunings |
 | Sun G.72x ADPCM | a clean port (public domain), same modes |
 | MD5 | any RFC 1321 implementation |
