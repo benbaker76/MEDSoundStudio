@@ -139,9 +139,19 @@ void TrackerView::DrawEditLineBar(TrackerDC& dc, int top, int bottom, int yOfs)
 {
     const int v5 = cursorY;
     if (top < v5 + yOfs + lineHeight + 1 && bottom > v5 + yOfs - 1) {
-        dc.Fill(0, float(cursorY), dc.Width(), float(lineHeight), tracker::GetSysColor(tracker::SysColor::BtnFace));
-        dc.Fill(0, float(cursorY - 1), dc.Width(), 1, tracker::GetSysColor(tracker::SysColor::Light3D));
-        dc.Fill(0, float(lineHeight + cursorY), dc.Width(), 1, tracker::GetSysColor(tracker::SysColor::BtnShadow));
+        // MED drew the bar in the system's button colours, made for its black
+        // on white. On a dark background (the port's FruityLoops default)
+        // the bar is the background darkened, as Vortex Tracker 3's
+        // SelLineBackground, with a light top and dark bottom edge.
+        const uint32_t bg = bgColor;
+        const int luma = (int((bg >> 16) & 0xFF) * 299 + int((bg >> 8) & 0xFF) * 587 + int(bg & 0xFF) * 114) / 1000;
+        const bool darkBg = luma < 128;
+        const uint32_t face = darkBg ? tracker::LerpColor(bg, 0x000000, 0.21f) : tracker::GetSysColor(tracker::SysColor::BtnFace);
+        const uint32_t top3d = darkBg ? tracker::LerpColor(bg, 0xFFFFFF, 0.12f) : tracker::GetSysColor(tracker::SysColor::Light3D);
+        const uint32_t bottom3d = darkBg ? tracker::LerpColor(bg, 0x000000, 0.45f) : tracker::GetSysColor(tracker::SysColor::BtnShadow);
+        dc.Fill(0, float(cursorY), dc.Width(), float(lineHeight), face);
+        dc.Fill(0, float(cursorY - 1), dc.Width(), 1, top3d);
+        dc.Fill(0, float(lineHeight + cursorY), dc.Width(), 1, bottom3d);
     }
 }
 

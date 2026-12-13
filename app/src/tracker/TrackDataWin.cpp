@@ -150,7 +150,12 @@ void TrackDataWin::DrawExtra(TrackerDC& dc, int top, int bottom)
 {
     const int v5 = owner->cursorY;
     const int v8 = v5 + owner->lineHeight;
-    const uint32_t face = GetSysColor(SysColor::BtnFace);
+    // MED's separator is the button face, made for black on white; on a
+    // dark background (the FruityLoops default) the background lifted
+    // toward grey, as Vortex Tracker 3's Separators.
+    const uint32_t bg = owner->bgColor;
+    const int luma = (int((bg >> 16) & 0xFF) * 299 + int((bg >> 8) & 0xFF) * 587 + int(bg & 0xFF) * 114) / 1000;
+    const uint32_t face = luma < 128 ? LerpColor(bg, 0xB0B0B0, 0.25f) : GetSysColor(SysColor::BtnFace);
     if (top < v5)
         dc.Fill(float(width - 1), float(top), 1, float(v5 - top), face);
     if (bottom > v8)

@@ -118,6 +118,14 @@ def tidy(items):
     return out
 
 
+ICON_DIR = os.path.join(ROOT, "app", "ui", "icons")
+MENU_ICONS = {int(k): v for k, v in json.load(open(os.path.join(ICON_DIR, "menu_icons.json"))).items()}
+
+# Port additions to MED's menus: the window theme (System follows the
+# desktop's light / dark), in the GUI menu beside the languages.
+THEME_COMMANDS = [(41001, "System"), (41002, "Light"), (41003, "Dark")]
+
+
 def menus():
     result = {}
     for mid, m in RES["menus"].items():
@@ -131,6 +139,10 @@ def menus():
     for p in main:
         if "items" in p:
             p["items"] = [i for i in p["items"] if i.get("id") not in MOVED_TO_HELP or p is help_]
+    gui = next(p for p in main if p.get("popup") == "GUI")
+    gui["items"] += [{"separator": True},
+                     {"popup": "Window Theme",
+                      "items": [{"id": i, "text": t, "shortcut": ""} for i, t in THEME_COMMANDS]}]
     return result
 
 
@@ -212,7 +224,11 @@ def gen_main_menu(main, index):
             i = index[it["id"]]
             keys = slint_keys(it["shortcut"])
             title = it["text"] if keys or not it["shortcut"] else f'{it["text"]}    {it["shortcut"]}'
-            parts = [f'title: "{esc(title)}";',
+            parts = [f'title: "{esc(title)}";']
+            if it["id"] in MENU_ICONS:
+                n = MENU_ICONS[it["id"]]
+                parts.append(f'icon: Win.dark ? @image-url("icons/dark/menu/{n}.svg") : @image-url("icons/menu/{n}.svg");')
+            parts += [
                      f"enabled: Commands.states[{i}].enabled;",
                      f"checkable: Commands.states[{i}].checkable;",
                      f"checked: Commands.states[{i}].checked;"]
@@ -326,12 +342,32 @@ enum class MenuId { """ + ", ".join(f"{MENU_NAMES[m]} = {m}" for m in sorted(all
 // The top level of a MENU resource (for the main menu: the menus).
 std::span<const MenuNode> Menu(MenuId id);
 
+// The SVG of a command's menu icon (app/ui/icons/menu_icons.json), drawn for
+// a light or a dark menu; nullptr when the command has none.
+const char* MenuIconSvg(int id, bool dark);
+
 } // namespace generated
 """
-    L = [HEADER, '#include "generated/Commands.h"', "", "#include <algorithm>", "", "namespace generated {", "",
+    L = [HEADER, '#include "generated/Commands.h"', "", "#include <algorithm>", "#include <utility>", "", "namespace generated {", "",
          "namespace {", "", "const int kCommandIds[] = {"]
     for i in range(0, len(ids), 10):
         L.append("    " + ", ".join(str(x) for x in ids[i:i + 10]) + ",")
+    L.append("};")
+    L.append("")
+    names = sorted(set(MENU_ICONS.values()))
+
+    def svg(folder, n):
+        t = open(os.path.join(ICON_DIR, folder, n + ".svg"), encoding="utf-8").read()
+        return t[t.index("<svg"):].strip()
+    L.append("struct IconSvg { const char* light; const char* dark; };")
+    L.append("const IconSvg kIconSvgs[] = {")
+    for n in names:
+        L.append(f'    {{R"svg({svg("menu", n)})svg", R"svg({svg(os.path.join("dark", "menu"), n)})svg"}},   // {n}')
+    L.append("};")
+    L.append("const std::pair<int, int> kMenuIcons[] = {   // command id, kIconSvgs index")
+    pairs = [f"{{{i}, {names.index(n)}}}" for i, n in sorted(MENU_ICONS.items())]
+    for j in range(0, len(pairs), 8):
+        L.append("    " + ", ".join(pairs[j:j + 8]) + ",")
     L.append("};")
     L.append("")
     arrays = {}
@@ -339,6 +375,12 @@ std::span<const MenuNode> Menu(MenuId id);
         arrays[mid] = cpp_menu_items(items, MENU_NAMES[mid], L, [0])
         L.append("")
     L += ["} // namespace", "",
+          "const char* MenuIconSvg(int id, bool dark)", "{",
+          "    const auto* end = kMenuIcons + std::size(kMenuIcons);",
+          "    const auto* it = std::lower_bound(kMenuIcons, end, std::pair<int, int>{id, -1});",
+          "    if (it == end || it->first != id)",
+          "        return nullptr;",
+          "    return dark ? kIconSvgs[it->second].dark : kIconSvgs[it->second].light;", "}", "",
           "int CommandIndex(int id)", "{",
           "    const int* end = kCommandIds + std::size(kCommandIds);",
           "    const int* it = std::lower_bound(kCommandIds, end, id);",

@@ -4,6 +4,8 @@
 #include "Commands.h"
 
 #include <algorithm>
+#include <cstring>
+#include <map>
 
 namespace ui {
 
@@ -30,6 +32,24 @@ std::string Clean(const std::string& t, std::string* shortcut)
     return out;
 }
 
+// A command's menu icon (app/ui/icons/menu_icons.json), for the window
+// theme in use; decoded once per command and theme.
+slint::Image MenuIcon(int id)
+{
+    static std::map<std::pair<int, bool>, slint::Image> cache;
+    const bool dark = (*TheApp().ui)->global<Win>().get_dark();
+    auto key = std::make_pair(id, dark);
+    auto it = cache.find(key);
+    if (it != cache.end())
+        return it->second;
+    slint::Image img;
+    if (const char* svg = generated::MenuIconSvg(id, dark))
+        img = slint::Image::load_from_data(
+            std::span<const uint8_t>(reinterpret_cast<const uint8_t*>(svg), std::strlen(svg)), "svg");
+    cache[key] = img;
+    return img;
+}
+
 MenuEntry Entry(const MenuItem& m)
 {
     MenuEntry e;
@@ -41,6 +61,8 @@ MenuEntry Entry(const MenuItem& m)
     e.checked = m.checked;
     e.separator = m.separator;
     e.submenu = !m.sub.empty();
+    if (!m.separator)
+        e.icon = MenuIcon(m.id);
     return e;
 }
 

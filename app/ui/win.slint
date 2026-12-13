@@ -614,6 +614,7 @@ export struct MenuEntry {
     checked: bool,
     separator: bool,
     submenu: bool,
+    icon: image,    // beside the text (empty: none); a checked item's icon is boxed
 }
 
 export global ContextMenu {
@@ -667,12 +668,29 @@ component MenuList inherits Rectangle {
                 padding-left: 6px;
                 padding-right: 8px;
                 spacing: 12px;
-                Text {
+                Rectangle {
                     width: 16px;
-                    text: e.checked ? "✓" : "";
-                    font-size: Win.ui-font-size;
-                    color: Win.text;
-                    vertical-alignment: center;
+                    // Windows' way: a checked item with an icon has its icon boxed
+                    if e.icon.width > 0: Rectangle {
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 3px;
+                        background: e.checked ? Win.menu-hover : transparent;
+                        border-width: e.checked ? 1px : 0px;
+                        border-color: Win.menu-hover-border;
+                        Image {
+                            width: 16px;
+                            height: 16px;
+                            source: e.icon;
+                            opacity: e.enabled ? 1.0 : 0.4;
+                        }
+                    }
+                    if e.icon.width == 0: Text {
+                        text: e.checked ? "✓" : "";
+                        font-size: Win.ui-font-size;
+                        color: Win.text;
+                        vertical-alignment: center;
+                    }
                 }
                 Text {
                     text: e.text;

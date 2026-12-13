@@ -24,6 +24,7 @@
 #include "mainwin/StatusMsg.h"
 #include "platform/SdlSlintPlatform.h"
 #include "ui/Startup.h"
+#include "ui/WindowTheme.h"
 #include "WindowIcon.h"
 #include "platform/Web.h"
 
@@ -156,6 +157,8 @@ void HandleSdlEvent(const SDL_Event& event)
         g_app.platform->HandleEvent(event);
     if (event.type == SDL_EVENT_WINDOW_RESIZED || event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
         g_app.dirty = true;
+    if (event.type == SDL_EVENT_SYSTEM_THEME_CHANGED && ui::CurrentWindowTheme() == ui::WindowTheme::System)
+        ui::ApplyWindowTheme();   // System: follow the desktop
 }
 
 void Frame()

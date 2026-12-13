@@ -28,4 +28,8 @@ enum class MenuId { Main = 103, SampleEditor = 127, SynthEditor = 143, Instrumen
 // The top level of a MENU resource (for the main menu: the menus).
 std::span<const MenuNode> Menu(MenuId id);
 
+// The SVG of a command's menu icon (app/ui/icons/menu_icons.json), drawn for
+// a light or a dark menu; nullptr when the command has none.
+const char* MenuIconSvg(int id, bool dark);
+
 } // namespace generated

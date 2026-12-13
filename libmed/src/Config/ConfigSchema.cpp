@@ -66,16 +66,21 @@ ConfigEntry g_cfgTable_D51AB8[] = {
     {2504, "Misc Options: Splash Window during Start", 0x1, 1, 0, 0, nullptr, 0, nullptr},
     {2501, "Display Options: Line Numbering Starts at 1", 0x1, 0, 0, 0, nullptr, 0, nullptr}, // onChange 0x456990 (program)
     {2503, "Display Options: No Leading 0s in Line Numbers", 0x1, 0, 0, 0, nullptr, 0, nullptr}, // onChange 0x456990 (program)
+    // Port: the tracker's colours (2204..2210, COLORREFs 0x00BBGGRR) default
+    // to Vortex Tracker 3's FruityLoops theme instead of MED's black on white
+    // (background 0xFFFFFF, text 0, selection 0x808080): its Background,
+    // Note, SelLineNum, SelNoteParams, SelNoteCommands and
+    // SamOrnSelBackground roles.
     {2201, "Display Options: Gap/Instr. Num - Command", 0x2, 0, 0, 20, nullptr, 0, nullptr}, // onChange 0x4569F0 (program)
     {2202, "Display Options: Gap/Command - Level", 0x2, 0, 0, 20, nullptr, 0, nullptr}, // onChange 0x4569F0 (program)
     {2203, "Display Options: Gap/Level Bytes", 0x2, 0, 0, 20, nullptr, 0, nullptr}, // onChange 0x4569F0 (program)
-    {2204, "Display Options: Color/Background", 0x9, 16777215, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
-    {2205, "Display Options: Color/Note", 0x9, 0, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
-    {2206, "Display Options: Color/Instr. Num", 0x9, 0, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
-    {2207, "Display Options: Color/Command", 0x9, 0, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
-    {2208, "Display Options: Color/Level1", 0x9, 0, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
-    {2209, "Display Options: Color/Level2", 0x9, 0, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
-    {2210, "Display Options: Color/Selection", 0x9, 8421504, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
+    {2204, "Display Options: Color/Background", 0x9, 0x4E4434, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
+    {2205, "Display Options: Color/Note", 0x9, 0xCBC8C6, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
+    {2206, "Display Options: Color/Instr. Num", 0x9, 0xBCB498, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
+    {2207, "Display Options: Color/Command", 0x9, 0xAC97B9, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
+    {2208, "Display Options: Color/Level1", 0x9, 0xB2CBA1, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
+    {2209, "Display Options: Color/Level2", 0x9, 0xB2CBA1, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
+    {2210, "Display Options: Color/Selection", 0x9, 0x786852, 0, 0, nullptr, 0, nullptr}, // onChange 0x456A20 (program)
     {2800, "Expand/Shrink Block: Factor", 0x2, 2, 2, 32, nullptr, 0, nullptr},
     {},
 };
