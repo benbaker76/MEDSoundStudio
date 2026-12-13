@@ -1,0 +1,14 @@
+# Builds
+/build*/
+/out/
+CMakeUserPresets.json
+
+# Local tooling and outputs
+/.venv/
+/test-output/
+/golden/
+__pycache__/
+
+# Regenerable analysis intermediates (tools/analysis/): the raw slices are
+# copies of MED.c ranges; analysis/modules/ holds the renamed bundles.
+/analysis/slices/

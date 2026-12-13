@@ -1,0 +1,439 @@
+{
+ "main": [
+  {
+   "command": 40031,
+   "image": 0,
+   "checkable": false,
+   "title": "Open (Ctrl+O)",
+   "description": "Opens an existing module",
+   "icon": "open"
+  },
+  {
+   "command": 40032,
+   "image": 1,
+   "checkable": false,
+   "title": "Save (Ctrl+S)",
+   "description": "Saves the module",
+   "icon": "save"
+  },
+  {
+   "separator": true
+  },
+  {
+   "command": 40089,
+   "image": 2,
+   "checkable": false,
+   "title": "Play Song (Shift+Ctrl+Space)",
+   "description": "Plays the current song",
+   "icon": "play-from-start"
+  },
+  {
+   "command": 40028,
+   "image": 3,
+   "checkable": true,
+   "title": "Continue Song (Shift+Space)",
+   "description": "Continues playing the current song",
+   "icon": "play"
+  },
+  {
+   "command": 40030,
+   "image": 4,
+   "checkable": false,
+   "title": "Play Block (Ctrl+Alt+Space)",
+   "description": "Plays the current block",
+   "icon": "play-pattern-from-start"
+  },
+  {
+   "command": 40091,
+   "image": 5,
+   "checkable": true,
+   "title": "Continue Block (Ctrl+Space)",
+   "description": "Continues playing the current block",
+   "icon": "play-pattern"
+  },
+  {
+   "command": 40029,
+   "image": 6,
+   "checkable": false,
+   "title": "Stop (Space)",
+   "description": "Stops playing and releases wave and MIDI resources",
+   "icon": "stop"
+  },
+  {
+   "separator": true
+  },
+  {
+   "command": 40104,
+   "image": 12,
+   "checkable": false,
+   "title": "Load Instrument From Disk",
+   "description": "Loads a sample or a synthsound from disk",
+   "icon": "load-instrument"
+  },
+  {
+   "command": 40106,
+   "image": 14,
+   "checkable": false,
+   "title": "Show Instrument Pool",
+   "description": "Opens a window for maintaining your instrument collection",
+   "icon": "instrument-pool"
+  },
+  {
+   "gap": 41
+  },
+  {
+   "command": 40105,
+   "image": 13,
+   "checkable": false,
+   "title": "Instrument Properties",
+   "description": "Shows the properties of current instrument",
+   "icon": "instrument-properties"
+  },
+  {
+   "command": 40100,
+   "image": 8,
+   "checkable": false,
+   "title": "Sample Editor",
+   "description": "Opens the sample editor",
+   "icon": "sample-editor"
+  },
+  {
+   "command": 40101,
+   "image": 9,
+   "checkable": false,
+   "title": "SynthSound Editor",
+   "description": "Opens the synthsound editor for editing simple synthetic sounds",
+   "icon": "synth-editor"
+  },
+  {
+   "command": 40310,
+   "image": 43,
+   "checkable": false,
+   "title": "HighLife Editor",
+   "description": "HighLife Editor",
+   "icon": "highlife-editor"
+  },
+  {
+   "command": 40099,
+   "image": 7,
+   "checkable": true,
+   "title": "Editing On/Off (Esc)",
+   "description": "Toggles editing mode on or off",
+   "icon": "edit-mode"
+  },
+  {
+   "command": 40102,
+   "image": 10,
+   "checkable": true,
+   "title": "Spacing On/Off (`)",
+   "description": "Toggles spacing mode on or off",
+   "icon": "spacing"
+  },
+  {
+   "command": 40103,
+   "image": 11,
+   "checkable": true,
+   "title": "Chords On/Off (Shift+Esc)",
+   "description": "Toggles chord mode on or off",
+   "icon": "chords"
+  },
+  {
+   "gap": 10
+  },
+  {
+   "command": 40110,
+   "image": 18,
+   "checkable": false,
+   "title": "Section Sequence",
+   "description": "Links multiple playing sequences together",
+   "icon": "section-sequence"
+  },
+  {
+   "command": 40109,
+   "image": 17,
+   "checkable": false,
+   "title": "Playing Sequence",
+   "description": "Links blocks together to form a song",
+   "icon": "playing-sequence"
+  },
+  {
+   "command": 40107,
+   "image": 15,
+   "checkable": false,
+   "title": "Block List",
+   "description": "Lists all blocks",
+   "icon": "block-list"
+  },
+  {
+   "command": 40108,
+   "image": 16,
+   "checkable": false,
+   "title": "Block Properties",
+   "description": "Shows the properties of this block",
+   "icon": "block-properties"
+  }
+ ],
+ "sampleed": [
+  {
+   "command": 113,
+   "image": 0,
+   "checkable": false,
+   "title": "Load Sample",
+   "description": "Loads a sample from disk",
+   "icon": "open"
+  },
+  {
+   "command": 114,
+   "image": 1,
+   "checkable": false,
+   "title": "Save Sample",
+   "description": "Saves the current sample to disk",
+   "icon": "save"
+  },
+  {
+   "separator": true
+  },
+  {
+   "command": 40161,
+   "image": 19,
+   "checkable": false,
+   "title": "Cut (Ctrl+X)",
+   "description": "Cuts the selection and stores it in the clipboard",
+   "icon": "cut"
+  },
+  {
+   "command": 40162,
+   "image": 20,
+   "checkable": false,
+   "title": "Copy (Ctrl+C)",
+   "description": "Copies the selection to the clipboard",
+   "icon": "copy"
+  },
+  {
+   "command": 40163,
+   "image": 21,
+   "checkable": false,
+   "title": "Paste (Ctrl+V)",
+   "description": "Pastes the clipboard at the cursor, overwriting any existing music",
+   "icon": "paste"
+  },
+  {
+   "command": 40179,
+   "image": 34,
+   "checkable": false,
+   "title": "Copy Entire Sample",
+   "description": "Copies the entire sample to the copy buffer",
+   "icon": "copy-sample"
+  },
+  {
+   "command": 40180,
+   "image": 35,
+   "checkable": false,
+   "title": "Copy From Buffer To Sample",
+   "description": "Replaces the current sample with copy buffer contents",
+   "icon": "paste-sample"
+  },
+  {
+   "separator": true
+  },
+  {
+   "command": 40167,
+   "image": 25,
+   "checkable": false,
+   "title": "Delete (Del)",
+   "description": "Clears the selection",
+   "icon": "delete"
+  },
+  {
+   "separator": true
+  },
+  {
+   "command": 40170,
+   "image": 27,
+   "checkable": false,
+   "title": "Play Display",
+   "description": "Plays the displayed portion of the sample",
+   "icon": "play-display"
+  },
+  {
+   "command": 40171,
+   "image": 28,
+   "checkable": false,
+   "title": "Play Selection",
+   "description": "Plays the selected portion of the sample",
+   "icon": "play-selection"
+  },
+  {
+   "command": 40029,
+   "image": 6,
+   "checkable": false,
+   "title": "Stop (Space)",
+   "description": "Stops playing and releases wave and MIDI resources",
+   "icon": "stop"
+  },
+  {
+   "command": 40183,
+   "image": 36,
+   "checkable": false,
+   "title": "Record (Ctrl+R)",
+   "description": "Opens the sample recording window",
+   "icon": "record"
+  },
+  {
+   "separator": true
+  },
+  {
+   "command": 40176,
+   "image": 31,
+   "checkable": false,
+   "title": "Show Selection",
+   "description": "Displays the selected portion of the sample",
+   "icon": "show-selection"
+  },
+  {
+   "command": 40174,
+   "image": 29,
+   "checkable": false,
+   "title": "Zoom In",
+   "description": "Zooms in",
+   "icon": "zoom-in"
+  },
+  {
+   "command": 40175,
+   "image": 30,
+   "checkable": false,
+   "title": "Zoom Out",
+   "description": "Zooms out",
+   "icon": "zoom-out"
+  },
+  {
+   "command": 40177,
+   "image": 32,
+   "checkable": false,
+   "title": "Show All",
+   "description": "Displays the entire sample",
+   "icon": "show-all"
+  },
+  {
+   "command": 40178,
+   "image": 33,
+   "checkable": false,
+   "title": "Select Display",
+   "description": "Selects the displayed portion of the sample",
+   "icon": "select-display"
+  },
+  {
+   "separator": true
+  },
+  {
+   "command": 40164,
+   "image": 22,
+   "checkable": false,
+   "title": "Clear Selected Area",
+   "description": "Fills the selection with zero values",
+   "icon": "clear"
+  },
+  {
+   "command": 40165,
+   "image": 23,
+   "checkable": false,
+   "title": "Invert Phase",
+   "description": "Inverts the phase (flips vertically) of the selection",
+   "icon": "invert-phase"
+  },
+  {
+   "command": 40166,
+   "image": 24,
+   "checkable": false,
+   "title": "Reverse",
+   "description": "Reverses the selection",
+   "icon": "reverse"
+  },
+  {
+   "separator": true
+  },
+  {
+   "command": 40168,
+   "image": 26,
+   "checkable": true,
+   "title": "Freehand Drawing",
+   "description": "Toggles freehand drawing on or off",
+   "icon": "freehand"
+  }
+ ],
+ "pool": [
+  {
+   "command": 109,
+   "image": 0,
+   "checkable": false,
+   "title": "",
+   "description": "Open a new instrument pool",
+   "icon": "pool-open"
+  },
+  {
+   "command": 110,
+   "image": 1,
+   "checkable": false,
+   "title": "",
+   "description": "Save instrument pool",
+   "icon": "pool-save"
+  },
+  {
+   "separator": true
+  },
+  {
+   "command": 40233,
+   "image": 42,
+   "checkable": false,
+   "title": "",
+   "description": "Load selected instrument(s) to memory",
+   "icon": "pool-load"
+  },
+  {
+   "separator": true
+  },
+  {
+   "command": 40205,
+   "image": 37,
+   "checkable": false,
+   "title": "",
+   "description": "Save instrument to current folder",
+   "icon": "pool-save-instrument"
+  },
+  {
+   "command": 40206,
+   "image": 38,
+   "checkable": false,
+   "title": "",
+   "description": "Delete the selected instrument(s)",
+   "icon": "pool-delete"
+  },
+  {
+   "command": 40207,
+   "image": 39,
+   "checkable": false,
+   "title": "",
+   "description": "Show properties of the selected entry",
+   "icon": "pool-properties"
+  },
+  {
+   "gap": 72
+  },
+  {
+   "command": 40208,
+   "image": 40,
+   "checkable": false,
+   "title": "",
+   "description": "Create new folder",
+   "icon": "folder-new"
+  },
+  {
+   "command": 40209,
+   "image": 41,
+   "checkable": false,
+   "title": "",
+   "description": "Delete current folder",
+   "icon": "folder-delete"
+  }
+ ]
+}
