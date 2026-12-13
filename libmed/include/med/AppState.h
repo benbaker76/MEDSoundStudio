@@ -90,5 +90,8 @@ struct AppState {
 
 // g_app.
 AppState& app();
+// Stops the player and releases the player and the song: a program calls it
+// before it ends (app() itself is never destroyed).
+void shutdown();
 
 } // namespace med

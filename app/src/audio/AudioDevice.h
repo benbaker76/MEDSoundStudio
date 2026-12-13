@@ -23,7 +23,7 @@ namespace audio {
 class AudioDevice {
 public:
     // Fills `frames` frames of interleaved samples in the format opened
-    // (bits: 8 unsigned, 16 or 32 signed). Called on SDL's audio thread.
+    // (bits: 8 unsigned, 16 or 32 signed, -32 float). Called on SDL's audio thread.
     using Render = std::function<void(uint8_t* samples, int frames)>;
 
     ~AudioDevice() { Close(); }

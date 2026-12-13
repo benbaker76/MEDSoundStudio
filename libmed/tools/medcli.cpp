@@ -199,10 +199,13 @@ int main(int argc, char** argv) {
         }
     } catch (const med::OM_Error& e) {
         std::fprintf(stderr, "medcli: %s\n", e.message().c_str());
+        med::shutdown();
         return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "medcli: %s\n", e.what());
+        med::shutdown();
         return 1;
     }
+    med::shutdown();
     return 0;
 }

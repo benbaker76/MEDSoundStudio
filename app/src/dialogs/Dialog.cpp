@@ -1,0 +1,285 @@
+#include "dialogs/Dialog.h"
+
+#include "App.h"
+#include "generated/Dialogs.h"
+
+#include <algorithm>
+#include <map>
+
+namespace ui {
+
+namespace {
+
+constexpr uint32_t WS_VISIBLE = 0x10000000, WS_DISABLED = 0x08000000;
+
+std::map<int, std::unique_ptr<Dialog>> g_open;   // by resource id
+
+const MainWindow& Ui() { return **TheApp().ui; }
+
+} // namespace
+
+struct DialogLayerAccess {
+    static void command(Dialog& d, int id, int code) { d.OnCommand(id, code); }
+    static void scroll(Dialog& d, int id, int pos)
+    {
+        d.SetPos(id, pos);
+        d.OnScroll(id, pos);
+    }
+    static void text(Dialog& d, int id, const std::string& t)
+    {
+        DlgCtrl c = d.get(id);
+        c.text = slint::SharedString(t);
+        d.put(id, c);
+        d.OnText(id, t);
+    }
+    static void select(Dialog& d, int id, int i)
+    {
+        DlgCtrl c = d.get(id);
+        c.index = i;
+        d.put(id, c);
+    }
+    static void init(Dialog& d) { d.OnInit(); }
+};
+
+Dialog::Dialog(int resourceId)
+    : resId_(resourceId), tmpl_(generated::FindDialog(resourceId)),
+      model_(std::make_shared<slint::VectorModel<DlgCtrl>>())
+{
+    if (!tmpl_)
+        return;
+    // The controls as the template has them: text, enabled, visible.
+    for (size_t i = 0; i < tmpl_->count; i++) {
+        DlgCtrl c;
+        c.text = slint::SharedString(tmpl_->texts[i] ? tmpl_->texts[i] : "");
+        c.enabled = (tmpl_->styles[i] & WS_DISABLED) == 0;
+        c.visible = (tmpl_->styles[i] & WS_VISIBLE) != 0;
+        c.checked = false;
+        c.value = 0;
+        c.minimum = 0;
+        c.maximum = 100;
+        c.items = std::make_shared<slint::VectorModel<slint::SharedString>>();
+        c.index = -1;
+        model_->push_back(c);
+    }
+}
+
+Dialog::~Dialog() = default;
+
+void Dialog::Show(std::unique_ptr<Dialog> dlg)
+{
+    if (!dlg || !dlg->tmpl_)
+        return;
+    const int id = dlg->resId_;
+    Dialog* d = dlg.get();
+    g_open[id] = std::move(dlg);
+    generated::SetDialogModel(Ui(), id, d->model_);
+    generated::SetDialogTitle(Ui(), id, d->tmpl_->caption);
+    DialogLayerAccess::init(*d);
+    generated::SetDialogShown(Ui(), id, true);
+    TheApp().dirty = true;
+}
+
+void Dialog::End(int result)
+{
+    const int id = resId_;
+    generated::SetDialogShown(Ui(), id, false);
+    auto it = g_open.find(id);
+    if (it == g_open.end() || it->second.get() != this)
+        return;
+    std::unique_ptr<Dialog> self = std::move(it->second);
+    g_open.erase(it);
+    if (self->onClosed)
+        self->onClosed(result);
+    TheApp().dirty = true;
+    // `self` (this) is destroyed here, after onClosed.
+}
+
+void Dialog::SetTitle(const std::string& title)
+{
+    generated::SetDialogTitle(Ui(), resId_, title);
+}
+
+int Dialog::index(int id) const
+{
+    if (!tmpl_)
+        return -1;
+    for (size_t i = 0; i < tmpl_->count; i++)
+        if (tmpl_->controls[i] == id)
+            return int(i);
+    return -1;
+}
+
+DlgCtrl Dialog::get(int id) const
+{
+    const int i = index(id);
+    return i < 0 ? DlgCtrl{} : model_->row_data(size_t(i)).value_or(DlgCtrl{});
+}
+
+void Dialog::put(int id, const DlgCtrl& c)
+{
+    const int i = index(id);
+    if (i >= 0)
+        model_->set_row_data(size_t(i), c);
+}
+
+void Dialog::OnCommand(int id, int code)
+{
+    if (code == BN_CLICKED && (id == IDOK || id == IDCANCEL))
+        End(id);
+}
+
+void Dialog::SetText(int id, const std::string& text)
+{
+    DlgCtrl c = get(id);
+    c.text = slint::SharedString(text);
+    put(id, c);
+}
+
+std::string Dialog::Text(int id) const
+{
+    const DlgCtrl c = get(id);
+    return std::string(c.text.data(), c.text.size());
+}
+
+void Dialog::SetInt(int id, int value)
+{
+    SetText(id, std::to_string(value));
+}
+
+int Dialog::Int(int id, bool* ok) const
+{
+    const std::string t = Text(id);
+    try {
+        size_t used = 0;
+        const int v = std::stoi(t, &used);
+        if (ok)
+            *ok = used > 0;
+        return v;
+    } catch (...) {
+        if (ok)
+            *ok = false;
+        return 0;
+    }
+}
+
+void Dialog::Check(int id, bool checked)
+{
+    DlgCtrl c = get(id);
+    c.checked = checked;
+    put(id, c);
+}
+
+bool Dialog::Checked(int id) const { return get(id).checked; }
+
+void Dialog::CheckRadio(int first, int last, int id)
+{
+    for (int i = first; i <= last; i++)
+        if (Has(i))
+            Check(i, i == id);
+}
+
+void Dialog::Enable(int id, bool enabled)
+{
+    DlgCtrl c = get(id);
+    c.enabled = enabled;
+    put(id, c);
+}
+
+bool Dialog::Enabled(int id) const { return get(id).enabled; }
+
+void Dialog::ShowControl(int id, bool visible)
+{
+    DlgCtrl c = get(id);
+    c.visible = visible;
+    put(id, c);
+}
+
+void Dialog::SetRange(int id, int minimum, int maximum)
+{
+    DlgCtrl c = get(id);
+    c.minimum = minimum;
+    c.maximum = maximum;
+    c.value = std::clamp(c.value, std::min(minimum, maximum), std::max(minimum, maximum));
+    put(id, c);
+}
+
+void Dialog::SetPos(int id, int pos)
+{
+    DlgCtrl c = get(id);
+    c.value = pos;
+    put(id, c);
+}
+
+int Dialog::Pos(int id) const { return get(id).value; }
+
+void Dialog::ResetContent(int id)
+{
+    DlgCtrl c = get(id);
+    c.items = std::make_shared<slint::VectorModel<slint::SharedString>>();
+    c.index = -1;
+    put(id, c);
+}
+
+int Dialog::AddString(int id, const std::string& text)
+{
+    DlgCtrl c = get(id);
+    std::vector<slint::SharedString> items;
+    for (size_t i = 0; c.items && i < c.items->row_count(); i++)
+        items.push_back(c.items->row_data(i).value_or(slint::SharedString()));
+    items.emplace_back(text);
+    c.items = std::make_shared<slint::VectorModel<slint::SharedString>>(items);
+    put(id, c);
+    return int(items.size()) - 1;
+}
+
+void Dialog::SetItems(int id, const std::vector<std::string>& items)
+{
+    DlgCtrl c = get(id);
+    std::vector<slint::SharedString> v(items.begin(), items.end());
+    c.items = std::make_shared<slint::VectorModel<slint::SharedString>>(v);
+    put(id, c);
+}
+
+void Dialog::SetCurSel(int id, int index)
+{
+    DlgCtrl c = get(id);
+    c.index = index;
+    put(id, c);
+}
+
+int Dialog::CurSel(int id) const { return get(id).index; }
+
+int Dialog::Count(int id) const
+{
+    const DlgCtrl c = get(id);
+    return c.items ? int(c.items->row_count()) : 0;
+}
+
+void InitDialogs()
+{
+    const auto& ev = Ui().global<DialogEvents>();
+    ev.on_command([](int dlg, int id, int code) {
+        if (Dialog* d = OpenDialog(dlg))
+            DialogLayerAccess::command(*d, id, code);
+    });
+    ev.on_scroll([](int dlg, int id, int pos) {
+        if (Dialog* d = OpenDialog(dlg))
+            DialogLayerAccess::scroll(*d, id, pos);
+    });
+    ev.on_text([](int dlg, int id, slint::SharedString t) {
+        if (Dialog* d = OpenDialog(dlg))
+            DialogLayerAccess::text(*d, id, std::string(t.data(), t.size()));
+    });
+    ev.on_select([](int dlg, int id, int i) {
+        if (Dialog* d = OpenDialog(dlg))
+            DialogLayerAccess::select(*d, id, i);
+    });
+}
+
+Dialog* OpenDialog(int resourceId)
+{
+    auto it = g_open.find(resourceId);
+    return it == g_open.end() ? nullptr : it->second.get();
+}
+
+} // namespace ui

@@ -1,0 +1,405 @@
+// MED SoundStudio's main window (OctaMEDWin, 0x4B9640): the menu bar (MENU
+// 103) and the toolbar (tools/gen_ui.py, from MED.exe), the tracker in the
+// middle, MED's other windows as panels docked round it (docs/PLAN.md: one
+// window, docked panels), and the status bar.
+//
+// Menu items and toolbar buttons run MED's command ids through
+// Commands.run (app/src/Commands.cpp, the port of OctaMEDWin's WM_COMMAND
+// switch 0x44B760). GL views (the tracker, the sample editor's waveform ...)
+// are holes in the key colour whose geometry and input go to C++ (GlInput).
+
+import { Palette } from "std-widgets.slint";
+import { Win, ToolTip, ToolTipLayer, ContextMenu, ContextMenuLayer, MenuEntry, WinComboBox, WinLabel } from "win.slint";
+import { Commands, CommandState } from "generated/commands.slint";
+import { MainToolBarSeg0, MainToolBarSeg1, MainToolBarSeg2 } from "generated/toolbars.slint";
+
+export { Win, ToolTip, ContextMenu, MenuEntry, Commands, CommandState }
+
+// <generated dialog exports: tools/gen_dialogs.py>
+import { DlgCtrl, DialogEvents, DialogLayer, D113, D114, D115, D116, D117, D118, D119, D120, D122, D123, D124, D128, D129, D130, D131, D132, D133, D134, D135, D136, D137, D138, D139, D140, D141, D142, D144, D145, D146, D147, D148, D151, D152, D153, D154, D155, D156, D157, D160, D161, D162, D163, D168, D169, D170, D171, D173, D177, D178, D183, D192, D197, D198, D205, D3117 } from "generated/dialogs.slint";
+export { DlgCtrl, DialogEvents, D113, D114, D115, D116, D117, D118, D119, D120, D122, D123, D124, D128, D129, D130, D131, D132, D133, D134, D135, D136, D137, D138, D139, D140, D141, D142, D144, D145, D146, D147, D148, D151, D152, D153, D154, D155, D156, D157, D160, D161, D162, D163, D168, D169, D170, D171, D173, D177, D178, D183, D192, D197, D198, D205, D3117 }
+// </generated dialog exports>
+
+// The GL views, as app/src/editor/EditorHost.h numbers them.
+export enum GlView { tracker, sample-wave, synth-wave, synth-tables, midi-hex }
+
+// The key colour (one step of blue off the tracker's ground) and the
+// geometry / input of the holes.
+export global GlInput {
+    in property <color> key: #010102;
+    callback geometry(GlView, length, length, length, length);
+    callback key-pressed(GlView, KeyEvent) -> bool;
+    callback key-released(GlView, KeyEvent) -> bool;
+    callback pointer(GlView, PointerEvent, length, length);
+    callback scroll(GlView, PointerScrollEvent, length, length) -> bool;
+    callback focused(GlView);
+}
+
+export component GlArea inherits Rectangle {
+    in property <GlView> view;
+    in property <bool> take-focus;
+    background: GlInput.key;
+    changed absolute-position => { GlInput.geometry(root.view, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
+    changed width => { GlInput.geometry(root.view, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
+    changed height => { GlInput.geometry(root.view, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
+    init => {
+        GlInput.geometry(root.view, self.absolute-position.x, self.absolute-position.y, self.width, self.height);
+        if root.take-focus { focus.focus(); }
+    }
+    focus := FocusScope {
+        key-pressed(event) => { GlInput.key-pressed(root.view, event) ? EventResult.accept : EventResult.reject }
+        key-released(event) => { GlInput.key-released(root.view, event) ? EventResult.accept : EventResult.reject }
+        focus-changed-event => { if self.has-focus { GlInput.focused(root.view); } }
+        TouchArea {
+            mouse-cursor: default;
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down { focus.focus(); }
+                GlInput.pointer(root.view, event, self.mouse-x, self.mouse-y);
+            }
+            moved => { GlInput.pointer(root.view, { button: PointerEventButton.other, kind: PointerEventKind.move, modifiers: { alt: false, control: false, shift: false, meta: false } }, self.mouse-x, self.mouse-y); }
+            scroll-event(event) => { GlInput.scroll(root.view, event, self.mouse-x, self.mouse-y) ? EventResult.accept : EventResult.reject }
+        }
+    }
+}
+
+// One of MED's windows as a docked panel: a caption with a close box over
+// its contents.
+export component Panel inherits Rectangle {
+    in property <string> title;
+    callback close();
+    background: Win.face;
+    border-width: 1px;
+    border-color: Win.line;
+    VerticalLayout {
+        padding: 1px;
+        spacing: 0px;
+        Rectangle {
+            height: 22px;
+            background: Win.header;
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 2px;
+                Text {
+                    text: root.title;
+                    color: Win.text;
+                    font-size: Win.ui-font-size;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                Rectangle {
+                    width: 18px;
+                    close-ta := TouchArea { clicked => { root.close(); } }
+                    background: close-ta.has-hover ? Win.item-hover : transparent;
+                    Text { text: "×"; color: Win.text; horizontal-alignment: center; vertical-alignment: center; }
+                }
+            }
+        }
+        @children
+    }
+}
+
+// Which of MED's windows are shown (their commands toggle them).
+export global Panels {
+    in-out property <bool> instrument-list;    // Instrument List (InstrListWin, 40045)
+    in-out property <bool> instrument-pool;    // Instrument Pool (IPoolWin, 40058)
+    in-out property <bool> sample-editor;      // Sample Editor (SampleEdWin, 40043)
+    in-out property <bool> track-properties;   // Track Properties (TrackPropsWin, 40112)
+    in-out property <bool> midi-messages;      // MIDI Message Editor (MIDIMsgEdDlg, 40046)
+    callback closed(string);
+}
+
+export component MainWindow inherits Window {
+    title: root.window-title;
+    preferred-width: 1100px;
+    preferred-height: 760px;
+    min-width: 640px;
+    min-height: 400px;
+    background: Win.face;
+    default-font-size: Win.ui-font-size;
+
+    in property <string> window-title: "MED SoundStudio";
+    // The status bar's parts (OctaMEDWin::updateStatusBar 0x4B7xxx).
+    in property <string> status-text;
+    in property <string> status-position;    // block / line / playing sequence
+    in property <string> status-time;        // the play time
+    // The toolbar's own controls (MED's toolbar combo boxes).
+    in property <[string]> instrument-names;
+    in-out property <int> current-instrument;
+    callback instrument-selected(int);
+    in property <[string]> octaves: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    in-out property <int> octave;
+    callback octave-selected(int);
+
+    // <generated main menu: tools/gen_ui.py, MENU 103>
+    MenuBar {
+        Menu {
+            title: "File";
+            MenuItem { title: "New"; enabled: Commands.states[11].enabled; checkable: Commands.states[11].checkable; checked: Commands.states[11].checked; shortcut: @keys(Control + N); activated => { Commands.run(40033); } }
+            MenuItem { title: "Open..."; enabled: Commands.states[9].enabled; checkable: Commands.states[9].checkable; checked: Commands.states[9].checked; shortcut: @keys(Control + O); activated => { Commands.run(40031); } }
+            MenuItem { title: "Open Song..."; enabled: Commands.states[195].enabled; checkable: Commands.states[195].checkable; checked: Commands.states[195].checked; activated => { Commands.run(40238); } }
+            MenuSeparator {}
+            MenuItem { title: "Save"; enabled: Commands.states[10].enabled; checkable: Commands.states[10].checkable; checked: Commands.states[10].checked; shortcut: @keys(Control + S); activated => { Commands.run(40032); } }
+            MenuItem { title: "Save As..."; enabled: Commands.states[4].enabled; checkable: Commands.states[4].checkable; checked: Commands.states[4].checked; activated => { Commands.run(40004); } }
+            MenuItem { title: "Record as Sample..."; enabled: Commands.states[160].enabled; checkable: Commands.states[160].checkable; checked: Commands.states[160].checked; activated => { Commands.run(40202); } }
+            MenuItem { title: "Record via Plugin..."; enabled: Commands.states[223].enabled; checkable: Commands.states[223].checkable; checked: Commands.states[223].checked; activated => { Commands.run(40283); } }
+            MenuSeparator {}
+            MenuItem { title: "Exit"; enabled: Commands.states[5].enabled; checkable: Commands.states[5].checkable; checked: Commands.states[5].checked; activated => { Commands.run(40005); } }
+        }
+        Menu {
+            title: "Edit";
+            MenuItem { title: "Cut"; enabled: Commands.states[61].enabled; checkable: Commands.states[61].checkable; checked: Commands.states[61].checked; shortcut: @keys(Control + X); activated => { Commands.run(40096); } }
+            MenuItem { title: "Copy"; enabled: Commands.states[62].enabled; checkable: Commands.states[62].checkable; checked: Commands.states[62].checked; shortcut: @keys(Control + C); activated => { Commands.run(40097); } }
+            MenuItem { title: "Paste"; enabled: Commands.states[63].enabled; checkable: Commands.states[63].checkable; checked: Commands.states[63].checked; shortcut: @keys(Control + V); activated => { Commands.run(40098); } }
+            MenuItem { title: "Delete"; enabled: Commands.states[12].enabled; checkable: Commands.states[12].checkable; checked: Commands.states[12].checked; shortcut: @keys(Delete); activated => { Commands.run(40036); } }
+            MenuSeparator {}
+            MenuItem { title: "Cut Track"; enabled: Commands.states[13].enabled; checkable: Commands.states[13].checkable; checked: Commands.states[13].checked; activated => { Commands.run(40037); } }
+            MenuItem { title: "Copy Track"; enabled: Commands.states[14].enabled; checkable: Commands.states[14].checkable; checked: Commands.states[14].checked; activated => { Commands.run(40038); } }
+            MenuItem { title: "Paste Track"; enabled: Commands.states[15].enabled; checkable: Commands.states[15].checkable; checked: Commands.states[15].checked; activated => { Commands.run(40039); } }
+            MenuSeparator {}
+            MenuItem { title: "Cut Block"; enabled: Commands.states[16].enabled; checkable: Commands.states[16].checkable; checked: Commands.states[16].checked; shortcut: @keys(Control + Shift + X); activated => { Commands.run(40040); } }
+            MenuItem { title: "Copy Block"; enabled: Commands.states[17].enabled; checkable: Commands.states[17].checkable; checked: Commands.states[17].checked; shortcut: @keys(Control + Shift + C); activated => { Commands.run(40041); } }
+            MenuItem { title: "Paste Block"; enabled: Commands.states[18].enabled; checkable: Commands.states[18].checkable; checked: Commands.states[18].checked; shortcut: @keys(Control + Shift + V); activated => { Commands.run(40042); } }
+            MenuSeparator {}
+            MenuItem { title: "Affect All Command Pages"; enabled: Commands.states[196].enabled; checkable: Commands.states[196].checkable; checked: Commands.states[196].checked; activated => { Commands.run(40240); } }
+            MenuSeparator {}
+            MenuItem { title: "Find and Replace..."; enabled: Commands.states[48].enabled; checkable: Commands.states[48].checkable; checked: Commands.states[48].checked; shortcut: @keys(Control + F); activated => { Commands.run(40079); } }
+            MenuSeparator {}
+            MenuItem { title: "Split Block"; enabled: Commands.states[51].enabled; checkable: Commands.states[51].checkable; checked: Commands.states[51].checked; activated => { Commands.run(40082); } }
+            MenuItem { title: "Join Blocks"; enabled: Commands.states[52].enabled; checkable: Commands.states[52].checkable; checked: Commands.states[52].checked; activated => { Commands.run(40083); } }
+        }
+        Menu {
+            title: "View";
+            MenuItem { title: "Sample Editor...    Alt+2"; enabled: Commands.states[19].enabled; checkable: Commands.states[19].checkable; checked: Commands.states[19].checked; activated => { Commands.run(40043); } }
+            MenuItem { title: "Synthsound Editor...    Alt+3"; enabled: Commands.states[22].enabled; checkable: Commands.states[22].checkable; checked: Commands.states[22].checked; activated => { Commands.run(40047); } }
+            MenuItem { title: "MIDI Message Editor...    Alt+4"; enabled: Commands.states[21].enabled; checkable: Commands.states[21].checkable; checked: Commands.states[21].checked; activated => { Commands.run(40046); } }
+            MenuItem { title: "HighLife Instrument Editor..."; enabled: Commands.states[234].enabled; checkable: Commands.states[234].checkable; checked: Commands.states[234].checked; activated => { Commands.run(40310); } }
+            MenuItem { title: "Module Annotation..."; enabled: Commands.states[24].enabled; checkable: Commands.states[24].checkable; checked: Commands.states[24].checked; activated => { Commands.run(40051); } }
+            MenuSeparator {}
+            MenuItem { title: "Instrument Pool...    Alt+5"; enabled: Commands.states[29].enabled; checkable: Commands.states[29].checkable; checked: Commands.states[29].checked; activated => { Commands.run(40058); } }
+        }
+        Menu {
+            title: "Insert";
+            MenuItem { title: "New Block"; enabled: Commands.states[30].enabled; checkable: Commands.states[30].checkable; checked: Commands.states[30].checked; shortcut: @keys(Control + I); activated => { Commands.run(40059); } }
+            MenuItem { title: "New Block after Last"; enabled: Commands.states[53].enabled; checkable: Commands.states[53].checkable; checked: Commands.states[53].checked; shortcut: @keys(Control + Shift + I); activated => { Commands.run(40084); } }
+            MenuSeparator {}
+            MenuItem { title: "Instrument from Disk...    Alt+6"; enabled: Commands.states[38].enabled; checkable: Commands.states[38].checkable; checked: Commands.states[38].checked; activated => { Commands.run(40068); } }
+            MenuSeparator {}
+            MenuItem { title: "Track into Block"; enabled: Commands.states[31].enabled; checkable: Commands.states[31].checkable; checked: Commands.states[31].checked; shortcut: @keys(Control + Shift + Backspace); activated => { Commands.run(40061); } }
+            MenuItem { title: "Track into All Blocks"; enabled: Commands.states[32].enabled; checkable: Commands.states[32].checkable; checked: Commands.states[32].checked; activated => { Commands.run(40062); } }
+            MenuSeparator {}
+            MenuItem { title: "Line into Block"; enabled: Commands.states[39].enabled; checkable: Commands.states[39].checkable; checked: Commands.states[39].checked; activated => { Commands.run(40070); } }
+            MenuSeparator {}
+            MenuItem { title: "Block into Sequence"; enabled: Commands.states[33].enabled; checkable: Commands.states[33].checkable; checked: Commands.states[33].checked; activated => { Commands.run(40063); } }
+            MenuSeparator {}
+            Menu {
+                title: "Delete";
+                MenuItem { title: "Current Block"; enabled: Commands.states[34].enabled; checkable: Commands.states[34].checkable; checked: Commands.states[34].checked; shortcut: @keys(Control + D); activated => { Commands.run(40064); } }
+                MenuItem { title: "Last Block"; enabled: Commands.states[205].enabled; checkable: Commands.states[205].checkable; checked: Commands.states[205].checked; shortcut: @keys(Control + Shift + D); activated => { Commands.run(40249); } }
+                MenuSeparator {}
+                MenuItem { title: "Instrument"; enabled: Commands.states[40].enabled; checkable: Commands.states[40].checkable; checked: Commands.states[40].checked; shortcut: @keys(Control + G); activated => { Commands.run(40071); } }
+                MenuItem { title: "Unused Instruments"; enabled: Commands.states[42].enabled; checkable: Commands.states[42].checkable; checked: Commands.states[42].checked; shortcut: @keys(Control + Shift + G); activated => { Commands.run(40073); } }
+                MenuSeparator {}
+                MenuItem { title: "Track from Block"; enabled: Commands.states[35].enabled; checkable: Commands.states[35].checkable; checked: Commands.states[35].checked; shortcut: @keys(Control + Backspace); activated => { Commands.run(40065); } }
+                MenuItem { title: "Track from All Blocks"; enabled: Commands.states[36].enabled; checkable: Commands.states[36].checkable; checked: Commands.states[36].checked; activated => { Commands.run(40066); } }
+                MenuSeparator {}
+                MenuItem { title: "Line from Block"; enabled: Commands.states[41].enabled; checkable: Commands.states[41].checkable; checked: Commands.states[41].checked; activated => { Commands.run(40072); } }
+                MenuSeparator {}
+                MenuItem { title: "Block from Sequence"; enabled: Commands.states[37].enabled; checkable: Commands.states[37].checkable; checked: Commands.states[37].checked; activated => { Commands.run(40067); } }
+            }
+        }
+        Menu {
+            title: "Song";
+            MenuItem { title: "Select..."; enabled: Commands.states[50].enabled; checkable: Commands.states[50].checkable; checked: Commands.states[50].checked; activated => { Commands.run(40081); } }
+            MenuSeparator {}
+            MenuItem { title: "Section Sequence...    Alt+7"; enabled: Commands.states[76].enabled; checkable: Commands.states[76].checkable; checked: Commands.states[76].checked; activated => { Commands.run(40111); } }
+            MenuItem { title: "Playing Sequence...    Alt+8"; enabled: Commands.states[47].enabled; checkable: Commands.states[47].checkable; checked: Commands.states[47].checked; activated => { Commands.run(40078); } }
+            MenuSeparator {}
+            MenuItem { title: "Block List..."; enabled: Commands.states[46].enabled; checkable: Commands.states[46].checkable; checked: Commands.states[46].checked; activated => { Commands.run(40077); } }
+            MenuItem { title: "Block Properties...    Alt+9"; enabled: Commands.states[54].enabled; checkable: Commands.states[54].checkable; checked: Commands.states[54].checked; activated => { Commands.run(40086); } }
+            MenuItem { title: "Track Properties..."; enabled: Commands.states[77].enabled; checkable: Commands.states[77].checkable; checked: Commands.states[77].checked; activated => { Commands.run(40112); } }
+            MenuSeparator {}
+            MenuItem { title: "Instrument List..."; enabled: Commands.states[20].enabled; checkable: Commands.states[20].checkable; checked: Commands.states[20].checked; activated => { Commands.run(40045); } }
+            MenuItem { title: "Instrument Properties...    Alt+0"; enabled: Commands.states[49].enabled; checkable: Commands.states[49].checkable; checked: Commands.states[49].checked; activated => { Commands.run(40080); } }
+            MenuSeparator {}
+            MenuItem { title: "Song Tempo..."; enabled: Commands.states[144].enabled; checkable: Commands.states[144].checkable; checked: Commands.states[144].checked; activated => { Commands.run(40185); } }
+            MenuItem { title: "Effects..."; enabled: Commands.states[162].enabled; checkable: Commands.states[162].checkable; checked: Commands.states[162].checked; activated => { Commands.run(40204); } }
+            MenuItem { title: "Controller Commands..."; enabled: Commands.states[161].enabled; checkable: Commands.states[161].checkable; checked: Commands.states[161].checked; activated => { Commands.run(40203); } }
+            MenuSeparator {}
+            MenuItem { title: "Song Properties..."; enabled: Commands.states[23].enabled; checkable: Commands.states[23].checkable; checked: Commands.states[23].checked; activated => { Commands.run(40050); } }
+        }
+        Menu {
+            title: "MIDI";
+            MenuItem { title: "MIDI Active"; enabled: Commands.states[207].enabled; checkable: Commands.states[207].checkable; checked: Commands.states[207].checked; activated => { Commands.run(40251); } }
+            MenuItem { title: "Input Active"; enabled: Commands.states[208].enabled; checkable: Commands.states[208].checkable; checked: Commands.states[208].checked; activated => { Commands.run(40252); } }
+            MenuItem { title: "Read Volume"; enabled: Commands.states[228].enabled; checkable: Commands.states[228].checkable; checked: Commands.states[228].checked; activated => { Commands.run(40299); } }
+            MenuSeparator {}
+            MenuItem { title: "Reset Presets and Pitchbenders"; enabled: Commands.states[210].enabled; checkable: Commands.states[210].checkable; checked: Commands.states[210].checked; activated => { Commands.run(40256); } }
+            MenuSeparator {}
+            MenuItem { title: "MIDI Patch Names..."; enabled: Commands.states[78].enabled; checkable: Commands.states[78].checkable; checked: Commands.states[78].checked; activated => { Commands.run(40115); } }
+            MenuItem { title: "MIDI settings..."; enabled: Commands.states[209].enabled; checkable: Commands.states[209].checkable; checked: Commands.states[209].checked; activated => { Commands.run(40254); } }
+            MenuItem { title: "MIDI File Load settings..."; enabled: Commands.states[214].enabled; checkable: Commands.states[214].checkable; checked: Commands.states[214].checked; activated => { Commands.run(40260); } }
+            MenuItem { title: "MIDI Port Map..."; enabled: Commands.states[216].enabled; checkable: Commands.states[216].checkable; checked: Commands.states[216].checked; activated => { Commands.run(40267); } }
+            MenuSeparator {}
+            Menu {
+                title: "Send MIDI Message";
+                MenuItem { title: "GM System On"; enabled: Commands.states[211].enabled; checkable: Commands.states[211].checkable; checked: Commands.states[211].checked; activated => { Commands.run(40257); } }
+                MenuItem { title: "GM System Off"; enabled: Commands.states[212].enabled; checkable: Commands.states[212].checkable; checked: Commands.states[212].checked; activated => { Commands.run(40258); } }
+            }
+        }
+        Menu {
+            title: "Tools";
+            MenuItem { title: "Transpose..."; enabled: Commands.states[27].enabled; checkable: Commands.states[27].checkable; checked: Commands.states[27].checked; activated => { Commands.run(40056); } }
+            MenuSeparator {}
+            MenuItem { title: "Generate Slides..."; enabled: Commands.states[28].enabled; checkable: Commands.states[28].checkable; checked: Commands.states[28].checked; activated => { Commands.run(40057); } }
+            Menu {
+                title: "Generate Pitch Slide";
+                MenuItem { title: "Using Command 03"; enabled: Commands.states[198].enabled; checkable: Commands.states[198].checkable; checked: Commands.states[198].checked; activated => { Commands.run(40242); } }
+                MenuItem { title: "Using Commands 01/02"; enabled: Commands.states[199].enabled; checkable: Commands.states[199].checkable; checked: Commands.states[199].checked; activated => { Commands.run(40243); } }
+            }
+            MenuItem { title: "Generate Volume Echo..."; enabled: Commands.states[55].enabled; checkable: Commands.states[55].checkable; checked: Commands.states[55].checked; activated => { Commands.run(40087); } }
+            MenuItem { title: "Spread Selection"; enabled: Commands.states[56].enabled; checkable: Commands.states[56].checkable; checked: Commands.states[56].checked; activated => { Commands.run(40088); } }
+            MenuItem { title: "Expand/Shrink Block..."; enabled: Commands.states[213].enabled; checkable: Commands.states[213].checkable; checked: Commands.states[213].checked; activated => { Commands.run(40259); } }
+        }
+        Menu {
+            title: "Settings";
+            MenuItem { title: "Playback..."; enabled: Commands.states[26].enabled; checkable: Commands.states[26].checkable; checked: Commands.states[26].checked; activated => { Commands.run(40054); } }
+            MenuItem { title: "Playback: Responsive"; enabled: Commands.states[59].enabled; checkable: Commands.states[59].checkable; checked: Commands.states[59].checked; activated => { Commands.run(40092); } }
+            MenuItem { title: "Playback: Solid"; enabled: Commands.states[60].enabled; checkable: Commands.states[60].checkable; checked: Commands.states[60].checked; activated => { Commands.run(40093); } }
+            MenuSeparator {}
+            MenuItem { title: "Display..."; enabled: Commands.states[45].enabled; checkable: Commands.states[45].checkable; checked: Commands.states[45].checked; activated => { Commands.run(40076); } }
+            MenuItem { title: "Keyboard..."; enabled: Commands.states[44].enabled; checkable: Commands.states[44].checkable; checked: Commands.states[44].checked; activated => { Commands.run(40075); } }
+            MenuItem { title: "Programmable Keys..."; enabled: Commands.states[200].enabled; checkable: Commands.states[200].checkable; checked: Commands.states[200].checked; activated => { Commands.run(40244); } }
+            MenuSeparator {}
+            MenuItem { title: "Miscellaneous..."; enabled: Commands.states[43].enabled; checkable: Commands.states[43].checkable; checked: Commands.states[43].checked; activated => { Commands.run(40074); } }
+            MenuItem { title: "Others..."; enabled: Commands.states[226].enabled; checkable: Commands.states[226].checkable; checked: Commands.states[226].checked; activated => { Commands.run(40291); } }
+            MenuSeparator {}
+            MenuItem { title: "Load settings..."; enabled: Commands.states[201].enabled; checkable: Commands.states[201].checkable; checked: Commands.states[201].checked; activated => { Commands.run(40245); } }
+            MenuItem { title: "Save settings"; enabled: Commands.states[202].enabled; checkable: Commands.states[202].checkable; checked: Commands.states[202].checked; activated => { Commands.run(40246); } }
+            MenuItem { title: "Save settings As..."; enabled: Commands.states[203].enabled; checkable: Commands.states[203].checkable; checked: Commands.states[203].checked; activated => { Commands.run(40247); } }
+            MenuSeparator {}
+            MenuItem { title: "VST System..."; enabled: Commands.states[233].enabled; checkable: Commands.states[233].checkable; checked: Commands.states[233].checked; activated => { Commands.run(40309); } }
+        }
+        Menu {
+            title: "Help";
+            MenuItem { title: "Using MED - Main Topics"; enabled: Commands.states[25].enabled; checkable: Commands.states[25].checkable; checked: Commands.states[25].checked; activated => { Commands.run(40052); } }
+            MenuItem { title: "Shortcut Keys"; enabled: Commands.states[229].enabled; checkable: Commands.states[229].checkable; checked: Commands.states[229].checked; activated => { Commands.run(40302); } }
+            MenuItem { title: "Using Highlife Sampler"; enabled: Commands.states[235].enabled; checkable: Commands.states[235].checkable; checked: Commands.states[235].checked; activated => { Commands.run(40311); } }
+            MenuItem { title: "Using VSTi Host"; enabled: Commands.states[237].enabled; checkable: Commands.states[237].checkable; checked: Commands.states[237].checked; activated => { Commands.run(40313); } }
+            MenuItem { title: "Using VST EFX"; enabled: Commands.states[238].enabled; checkable: Commands.states[238].checkable; checked: Commands.states[238].checked; activated => { Commands.run(40314); } }
+            MenuSeparator {}
+            MenuItem { title: "FAQ's & General Info"; enabled: Commands.states[224].enabled; checkable: Commands.states[224].checkable; checked: Commands.states[224].checked; activated => { Commands.run(40284); } }
+            MenuItem { title: "About discoDSP Highlife"; enabled: Commands.states[236].enabled; checkable: Commands.states[236].checkable; checked: Commands.states[236].checked; activated => { Commands.run(40312); } }
+            MenuSeparator {}
+            MenuItem { title: "Visit the MED Users Forum"; enabled: Commands.states[229].enabled; checkable: Commands.states[229].checkable; checked: Commands.states[229].checked; activated => { Commands.run(40302); } }
+            MenuSeparator {}
+            MenuItem { title: "YouTube Tutorials by Vidal"; enabled: Commands.states[231].enabled; checkable: Commands.states[231].checkable; checked: Commands.states[231].checked; activated => { Commands.run(40306); } }
+            MenuItem { title: "ASIO  VST Information"; enabled: Commands.states[232].enabled; checkable: Commands.states[232].checkable; checked: Commands.states[232].checked; activated => { Commands.run(40307); } }
+            MenuItem { title: "VST Plugins by Victor (DSK)"; enabled: Commands.states[230].enabled; checkable: Commands.states[230].checkable; checked: Commands.states[230].checked; activated => { Commands.run(40305); } }
+            MenuSeparator {}
+            MenuItem { title: "Credits & Thanks"; enabled: Commands.states[227].enabled; checkable: Commands.states[227].checkable; checked: Commands.states[227].checked; activated => { Commands.run(40298); } }
+        }
+        Menu {
+            title: "GUI";
+            MenuItem { title: "About"; enabled: Commands.states[220].enabled; checkable: Commands.states[220].checkable; checked: Commands.states[220].checked; activated => { Commands.run(40278); } }
+            MenuSeparator {}
+            MenuItem { title: "German"; enabled: Commands.states[217].enabled; checkable: Commands.states[217].checkable; checked: Commands.states[217].checked; activated => { Commands.run(40274); } }
+            MenuSeparator {}
+            MenuItem { title: "French"; enabled: Commands.states[218].enabled; checkable: Commands.states[218].checkable; checked: Commands.states[218].checked; activated => { Commands.run(40275); } }
+            MenuSeparator {}
+            MenuItem { title: "English"; enabled: Commands.states[219].enabled; checkable: Commands.states[219].checkable; checked: Commands.states[219].checked; activated => { Commands.run(40276); } }
+        }
+    }
+    // </generated main menu>
+
+    VerticalLayout {
+        spacing: 0px;
+        // ---- the toolbar -------------------------------------------------
+        Rectangle {
+            height: 30px;
+            background: Win.face;
+            HorizontalLayout {
+                padding: 4px;
+                spacing: 2px;
+                alignment: start;
+                MainToolBarSeg0 {}
+                // MED's instrument combo box (0x9CAA)
+                WinComboBox {
+                    width: 220px;
+                    model: root.instrument-names;
+                    current-index <=> root.current-instrument;
+                    selected(i) => { root.instrument-selected(i); }
+                }
+                MainToolBarSeg1 {}
+                // the keyboard octave (cfg 1700, toolbar combo 0x9CA8)
+                WinComboBox {
+                    width: 44px;
+                    model: root.octaves;
+                    current-index <=> root.octave;
+                    selected(i) => { root.octave-selected(i); }
+                }
+                MainToolBarSeg2 {}
+            }
+        }
+        Rectangle { height: 1px; background: Win.line; }
+
+        // ---- the tracker and the panels round it ----------------------------
+        HorizontalLayout {
+            spacing: 0px;
+            vertical-stretch: 1;
+            if Panels.instrument-list: Panel {
+                width: 230px;
+                title: "Instrument List";
+                close => { Panels.closed("instrument-list"); }
+                Rectangle { background: Win.window; }
+            }
+            VerticalLayout {
+                spacing: 0px;
+                horizontal-stretch: 1;
+                GlArea { view: GlView.tracker; take-focus: true; vertical-stretch: 1; }
+                if Panels.track-properties: Panel {
+                    height: 150px;
+                    title: "Track Properties";
+                    close => { Panels.closed("track-properties"); }
+                    Rectangle { background: Win.window; }
+                }
+                if Panels.sample-editor: Panel {
+                    height: 260px;
+                    title: "Sample Editor";
+                    close => { Panels.closed("sample-editor"); }
+                    GlArea { view: GlView.sample-wave; }
+                }
+                if Panels.midi-messages: Panel {
+                    height: 200px;
+                    title: "MIDI Message Editor";
+                    close => { Panels.closed("midi-messages"); }
+                    GlArea { view: GlView.midi-hex; }
+                }
+            }
+            if Panels.instrument-pool: Panel {
+                width: 260px;
+                title: "Instrument Pool";
+                close => { Panels.closed("instrument-pool"); }
+                Rectangle { background: Win.window; }
+            }
+        }
+
+        // ---- the status bar ------------------------------------------------
+        Rectangle { height: 1px; background: Win.line; }
+        Rectangle {
+            height: 22px;
+            background: Win.face;
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 6px;
+                spacing: 12px;
+                WinLabel { text: ToolTip.hint != "" ? ToolTip.hint : root.status-text; horizontal-stretch: 1; vertical-alignment: center; }
+                WinLabel { text: root.status-position; vertical-alignment: center; }
+                WinLabel { text: root.status-time; vertical-alignment: center; min-width: 48px; }
+            }
+        }
+    }
+
+    DialogLayer { x: 0; y: 0; width: root.width; height: root.height; }
+    ToolTipLayer {}
+    ContextMenuLayer {}
+}

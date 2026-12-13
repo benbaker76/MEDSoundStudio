@@ -80,7 +80,7 @@ The mapping:
 | Win32 in MED | Here |
 |---|---|
 | Main frame `OctaMEDWin` (menu 103, toolbar 241, status bar) | `MainWindow` in `ui/main.slint`; menus generated from the MENU resources, items dispatch the original command ids (40xxx) to `App::OnCommand(id)`, the port of the WM_COMMAND switch |
-| MDI-style child windows (tracker, sample editor, instrument list, pool, synth editor …) | panels in the one window (VT3: one window, dialogs inside it) |
+| MED's six top-level windows (WindowPosition table 0xD59DA0: Main, Track Properties, Sample Editor, MIDI Message Editor, Instrument Pool, Instrument List) and the synth / HighLife editors | **one window with docked panels** (decided): the tracker in the centre; the others are panels shown / hidden by MED's commands and docked (or floating inside the window); dialogs are overlays inside the window, as VT3. Look: VT3's (fluent style, light / dark themes, MSDF tracker colour themes) |
 | GDI-drawn custom windows: `TrackerWin`/`TrackDispWin`/`TrackHdrWin`/`TrackDataWin`/`LineNumberWin`, `SampleWin`/`SampleEdWin`, synth waveform and table editors, `HexEditClass` | GL views with MSDF text in holes of the Slint layout (VT3's PatternView/SampleView model: a view class that draws, an editor class with the state and input that builds without GL so it can be tested) |
 | 57 DIALOG resources + `MDialog` subclasses (`…Dlg`) | `ui/dialogs/<name>.slint` generated from `analysis/resources/en/resources.json` (dialog units → px with the dialog font's base units), then edited by hand; the DlgProc / MDialog handler logic → `app/src/dialogs/<Name>.cpp`, as VT3's Dialogs.cpp: a Slint global per dialog with its fields, `shown`, accepted/cancelled |
 | Common controls (list views, combo boxes, spin buttons, track bars, tooltips/balloons) | Slint std-widgets; MED's balloon help → tooltips |
@@ -97,29 +97,121 @@ The mapping:
 MED embeds discoDSP HighLife instruments and saves them as raw structs.
 The public source (`third_party/highlife`, the same as discoDSP's own 2023
 upload `reales/HighLife`, GPL-2.0) is the 2009 Andreas Sumerauer
-revision; MED.exe was built from the earlier release:
+revision; MED.exe was built from the earlier release. The BSD copy is used,
+not the GPL-2.0 one: GPL-2.0-only would not combine with Slint's GPLv3
+option.
 
-* `hlf_Program`: MED's record is 116 bytes, upstream's 124: the same fields
-  without `zoneArraySize` and `pBank` (numZones +40, efx_dft_frq +52 in MED).
-* `hlf_Zone`: MED's is 3008 bytes with the wave properties inline
-  (channels +520, samples +524, channel data +2696: numSamples + 512 floats,
-  256 of padding each side); upstream moved them into `hlf_Wave`.
+**MED's records** (`libmed/src/HighLife/HighLifeCompat.h`, with the evidence
+per field). Established from MED's save / load (0x415EB0 / 0x415F50), zone
+defaults (0x41AD40), program defaults (0x41B8B0), loaders (0x41B330 mp3 /
+wav / raw dispatch, 0x41E750 wav), trigger (0x416490) and voice render
+(0x41BD50), matched against upstream's code for the names:
 
-So libmed reads and writes MED's records itself (the layouts recovered from
-MED.exe's save/load, 0x415EB0 / 0x415F50) and converts to and from
-upstream's objects; the DSP (voices, filters, envelopes, LFOs, FX) is
-upstream's. MED also patched CHighLife to mix through its own channels
-(CHighLife+372..+392): to be found in 0x40D280..0x41EDE0 before the
-adapter is finished. The BSD copy is used, not the GPL-2.0 one: GPL-2.0-only
-would not combine with Slint's GPLv3 option.
+* `hlf_Program`, 116 bytes (upstream 124): version +0, name[32] +4,
+  pZones +36, numZones +40, ply_mode +44, efx_dft +48 / frq +52, chorus
+  +56..+72, delay +76..+92, reverb +96..+108, efx_rck +112: upstream's fields
+  without `zoneArraySize` and `pBank`.
+* `hlf_Zone`, 3008 bytes with `hlf_Wave` inline: name[260] +0, path[260]
+  +260, num_channels +520, num_samples +524, sample_rate +528,
+  sample_reserved +532, mp_num_ticks +536, mp_synchro +540, mp_gain +544,
+  mp_pan +548, loop start / end / mode / reserved +552..+564, lo / hi input
+  ranges +568 / +1100 (532 bytes each), root / fine / coarse / trigger /
+  keycents +1632..+1648, cue_pos[256] +1652, num_cues +2676, res_* +2680..
+  +2692, channel pointers +2696, then upstream's parameter block from
+  sys_pit_rng (+2700) to efx_rev_lev (+2996) unchanged.
+* Each channel: numSamples + 512 floats, samples at +256; the pads are
+  **zero** (0x41B750 with mode 0), not anti-denormal noise.
+
+libmed converts MED's records to and from upstream's objects (every MED zone
+gets its own `hlf_Wave`); the pointer fields read are written back, so load
+-> save of a chunk is byte-identical.
+
+**MED's mix patch** (CHighLife+372..+396, stored by Mixer::mixChannels
+0x481A90, read by the block render 0x416850): +372 the mix channel table,
++376 / +384 the channel count, +380 a copy of every channel's outBuffer
+pointer, +388 the stereo flag, +392 Mixer+75620 (as HighLife's tempo),
++396 editor open. MED's noteOn (0x416EA0) carries a tag (the track) into
+the voice (CHighLifeVoice+72); after rendering each voice into a scratch
+buffer, the block render adds it (int32, master volume * 32767, the
+channel's pan) straight into the output of the mix channel of that track,
+so HighLife instruments go through MED's per-track mixing and effects.
+Voices with no channel go to HighLife's own mix, which MED renders through
+the program effects but never outputs; processInternal (0x417440) then
+clears its float outputs (they only carried a VSTi hosted by HighLife).
+MED's voice render also stores (not adds) its output and writes no effect
+sends, so the program effects get nothing. noteOff(tag) (0x4171D0) releases
+that track's voices. MED bugs kept: +392 becomes 1 (the bpmMode byte) after
+any BPM setTempo; a voice that ends inside a block mixes the previous
+voice's leftover samples for the rest of it; a mono MP3 loads as a
+two-channel sample of half the length.
+
+**Build**: `cmake/HighLifePatch.cmake` stages the engine sources into the
+build tree (include paths fixed to forward slashes / real case, the VST DLL
+entry points cut, two declarations corrected) and libmed compiles them as
+an object library with warnings off. The submodule lacks files its project
+lists; libmed reconstructs them in `libmed/src/HighLife`: HighLifeDefines.h
+(constants read off MED.exe), sbSoundBuf.h, sbFileName, the hlf_Wave /
+Zone / Program / Bank methods (MED's defaults and arithmetic), the wav /
+mp3 loaders (ports of MED's; mp3 through `med::Mp3Decoder`), a no-op
+windows.h for non-Windows, and stubs for the editor / VST-host members the
+engine references. The adapter (`libmed/src/Core/HighLifeInstrument.cpp`)
+ports MED's patched noteOn / noteOff / allNotesOff / trigger / render over
+upstream's CHighLife members.
+
+Built: voices, filters, envelopes, LFOs, effects, parameters, programs /
+zones, raw / wav / mp3 loading, the sfz parser. Not built: the Win32 editor
+(HighLifeGui*.cpp; `openEditor` returns false until the UI stage), the VST
+host (HighLifeVstHost.cpp), MME audio, Akai import, wav export
+(HighLifeWav.cpp), mpglib, .ogg (MED had no ogg loader either). Test:
+`libmed/tests/highlife_test.cpp`.
 
 HighLife derives from the VST 2.4 SDK's AudioEffectX. Steinberg's SDK is
 not redistributable (and no longer licensed), so it is not in the tree,
-not even from a GitHub mirror: a small shim of our own supplies the
-AudioEffect / AudioEffectX / AEffEditor subset HighLife uses (about 45
-identifiers), on top of the same AEffect / opcode declarations MED's VST
-host uses (`libmed/src/Vst/aeffect.h`). HighLife's own VST-hosting feature
-(HighLifeVstHost.cpp) is not built.
+not even from a GitHub mirror: a small shim of our own
+(`libmed/src/HighLife/compat/common/public.sdk/source/vst2.x/`) supplies the
+AudioEffect / AudioEffectX / AEffEditor subset HighLife uses, on top of the
+same AEffect / opcode declarations MED's VST host uses
+(`libmed/src/Vst/aeffect.h`).
+
+## The UI as built (first slice, 2026-12-13)
+
+* `tools/gen_ui.py`: MED's MENU resources and toolbars become the main menu
+  bar (spliced into `app/ui/main.slint`), `app/ui/generated/toolbars.slint`
+  (MED's three toolbars, split where MED embedded a control), the
+  `Commands` global (enabled / checkable / checked per MED command id) and
+  `app/src/generated/Commands.*` (id <-> state index, every MENU as data
+  for panel menu bars and context menus) and `LangStrings.cpp` (MED's
+  STRINGTABLE, English / German / French).
+* `tools/gen_dialogs.py`: the 55 DIALOG resources (licensing dialogs 182 and
+  195 dropped) become `app/ui/generated/dialogs.slint`, laid out where MED
+  put each control (dialog units on 7 x 15 base units for the wider UI
+  font), with VT3's `Win*` widgets. Each dialog has a global `D<id>`
+  holding one `DlgCtrl` per control in template order; events come back
+  through `DialogEvents` as Win32 notifications (BN_CLICKED, EN_CHANGE,
+  EN_KILLFOCUS for MED's 0x810A commit, CBN_ / LBN_SELCHANGE, LBN_DBLCLK,
+  scroll positions). MED's own control classes are `DlgCustom`
+  placeholders until their ports replace them.
+* `app/src/dialogs/Dialog.h`: `ui::Dialog`, the port of MDialog: OnInit /
+  OnCommand / OnScroll / OnText, and the Win32 control calls by MED's control
+  id (SetText, SetInt, Check, CheckRadio, Enable, ShowControl, SetRange,
+  SetPos, AddString, SetItems, SetCurSel ...). MED's modal run() becomes
+  Show() plus an onClosed callback.
+* `app/src/Commands.cpp`: the WM_COMMAND switch (OctaMEDWin 0x44B760):
+  handlers registered by command id; unported ids say so in the status bar.
+  File new / open / save / save as / exit and the transport are in.
+* `app/src/MedHost.cpp`: med::Host, every call queued to the UI thread.
+* `app/src/editor/`: EditorHost and a first TrackerView (MED's note names
+  from g_noteNames 0xD59B10, its cell format "%s %2X%02X%04X", the edit /
+  play line centred as MED does, following the audible position).
+* Audio: SDL3 float stereo pulled from `Mixer::render`; the sub-song's
+  position follows what is heard (EventScheduler).
+* `MED [song] [--cfg MED.cfg] [--play] [--dialog id] [--screenshot f.png
+  [--frames N | --screenshot-ms T]]`: the last two for checks like VT3's.
+
+Next: the ports of MED's windows and dialogs onto this (ui.* bundles in
+analysis/modules), each dialog a `ui::Dialog` subclass, the tracker /
+sample editor / synth editor / hex editor as GL views, the panels'
+contents, RtMidi behind libmed's MIDI port interfaces.
 
 ## MIDI and audio
 

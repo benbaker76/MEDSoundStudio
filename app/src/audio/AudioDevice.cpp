@@ -42,12 +42,12 @@ bool AudioDevice::Open(const std::string& deviceName, int sampleRate, int channe
         }
         SDL_free(ids);
     }
-    const SDL_AudioFormat format = bits == 8 ? SDL_AUDIO_U8 : bits == 32 ? SDL_AUDIO_S32 : SDL_AUDIO_S16;
+    const SDL_AudioFormat format = bits == 8 ? SDL_AUDIO_U8 : bits == 32 ? SDL_AUDIO_S32 : bits == -32 ? SDL_AUDIO_F32 : SDL_AUDIO_S16;
     SDL_AudioSpec spec{format, channels, sampleRate};
     render_ = std::move(render);
     sampleRate_ = sampleRate;
     channels_ = channels;
-    bytesPerSample_ = bits == 8 ? 1 : bits == 32 ? 4 : 2;
+    bytesPerSample_ = bits == 8 ? 1 : (bits == 32 || bits == -32) ? 4 : 2;
     framesRendered_ = 0;
     stream_ = SDL_OpenAudioDeviceStream(device, &spec, &AudioDevice::callback, this);
     if (!stream_) {

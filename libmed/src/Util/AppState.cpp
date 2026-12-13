@@ -25,11 +25,24 @@ AppState::AppState()
 // Members go in reverse order: the player before the song it plays.
 AppState::~AppState() = default;
 
-// g_app (dword_DC8BC0).
+// g_app (dword_DC8BC0). Never destroyed, as g_app lived until the process
+// ended: destroying it at exit would run the Player's and the song's
+// destructors after the statics they use (Config's tables, the settings
+// store) are gone. Programs end the engine themselves first (shutdown()).
 AppState& app()
 {
-    static AppState s;
-    return s;
+    static AppState* s = new AppState;
+    return *s;
+}
+
+void shutdown()
+{
+    AppState& a = app();
+    if (a.player)
+        a.player->stop();
+    a.player.reset();
+    std::lock_guard<std::recursive_mutex> g(a.songLock);
+    a.curSong.reset();
 }
 
 } // namespace med
