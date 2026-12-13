@@ -8,11 +8,22 @@
 // MED ran its dialogs modally (DialogBoxParam: run() returned IDOK /
 // IDCANCEL). Here a dialog is shown over the window and the event loop goes
 // on: what MED did after run() returned goes in the onClosed callback.
+// MED's modeless dialogs (CreateDialog: the synth editor, the sequence
+// lists) call SetModal(false) before Show. A dialog MED showed as a window
+// of its own that is a docked panel here (the MIDI message editor) is
+// Embed-ded: its panel shows D<id>Body.
+//
+// MED's custom window classes in a dialog are CustomControls
+// (dialogs/CustomControls.h), created with the dialog; Custom<T>(id) is the
+// port's GetDlgItem for them.
 #pragma once
+
+#include "dialogs/CustomControls.h"
 
 #include "main.h"   // generated from ui/main.slint (DlgCtrl)
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -42,11 +53,29 @@ public:
     // Shows the dialog (MDialog::run): OnInit, then the controls go live.
     // Ownership goes to the dialog layer until it closes.
     static void Show(std::unique_ptr<Dialog> dlg);
+    // The same for a dialog docked in a panel (its D<id>Body): no frame,
+    // never shown by the dialog layer; End takes it out again.
+    static void Embed(std::unique_ptr<Dialog> dlg);
+    // Before Show: false for a modeless dialog (the window stays usable).
+    void SetModal(bool modal);
+    bool Modal() const { return modal_; }
     // EndDialog: closes with this result; onClosed(result) follows.
     void End(int result);
     std::function<void(int result)> onClosed;
 
     int ResourceId() const { return resId_; }
+    // SendMessage(hDlg, WM_COMMAND, MAKEWPARAM(id, code), ...).
+    void SendCommand(int id, int code) { OnCommand(id, code); }
+
+    // GetDlgItem for a custom control: the port of its class, or nullptr
+    // (no such id, or another class).
+    template <typename T>
+    T* Custom(int id) const
+    {
+        auto it = customs_.find(id);
+        return it == customs_.end() ? nullptr : dynamic_cast<T*>(it->second.get());
+    }
+    CustomControl* CustomAt(int id) const { return Custom<CustomControl>(id); }
     void SetTitle(const std::string& title);
 
     // ---- controls by MED's control id (SetDlgItemText ... ) -----------------
@@ -89,14 +118,28 @@ private:
     DlgCtrl get(int id) const;
     void put(int id, const DlgCtrl& c);
 
+    void attachCustoms();
+    void detachCustoms();
+
     int resId_;
     const generated::DialogTemplate* tmpl_;
     std::shared_ptr<slint::VectorModel<DlgCtrl>> model_;
+    bool modal_ = true;
+    bool embedded_ = false;
+    std::map<int, std::unique_ptr<CustomControl>> customs_;   // by control id
+    std::map<int, int> customIndex_;                          // id -> model index
 };
 
 // Routes the generated dialogs' events (DialogEvents) to the open dialogs.
 void InitDialogs();
+// Closes every open dialog without its onClosed (at exit, before the window goes).
+void CloseAllDialogs();
 // The open dialog with this resource id, nullptr if none.
 Dialog* OpenDialog(int resourceId);
+template <typename T>
+T* OpenDialogAs(int resourceId)
+{
+    return dynamic_cast<T*>(OpenDialog(resourceId));
+}
 
 } // namespace ui

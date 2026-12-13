@@ -1,0 +1,58 @@
+// The GL views' holes in the Slint layout. A GlArea is filled with the key
+// colour, which the compositor turns transparent, so what C++ drew with
+// OpenGL underneath (app/src/editor/GlWidget.h) shows through; its
+// geometry and its input go to C++ through GlInput, addressed by `slot`.
+//
+// Slots (app/src/editor/Slots.h): the main views and the panels' views
+// have fixed numbers below 0x10000; a GL-drawn control in one of MED's
+// dialogs (its custom window classes: SynthWaveClass, NoteButtonClass ...)
+// is dialog id * 0x10000 + the control's index in the dialog's model.
+
+export global GlInput {
+    in property <color> key: #010102;
+    // Where the slot is, in window coordinates (logical px); 0 x 0 when hidden.
+    callback geometry(int /* slot */, length, length, length, length);
+    callback key-pressed(int, KeyEvent) -> bool;
+    callback key-released(int, KeyEvent) -> bool;
+    // x, y relative to the area.
+    callback pointer(int, PointerEvent, length, length);
+    callback moved(int, length, length);
+    callback scroll(int, PointerScrollEvent, length, length) -> bool;
+    callback focused(int, bool);
+}
+
+export component GlArea inherits Rectangle {
+    in property <int> slot;
+    in property <bool> take-focus;
+    // false: the area takes no keyboard focus (a display only)
+    in property <bool> focusable: true;
+    background: GlInput.key;
+    function report() {
+        GlInput.geometry(root.slot, self.absolute-position.x, self.absolute-position.y,
+                         root.visible ? self.width : 0px, root.visible ? self.height : 0px);
+    }
+    changed absolute-position => { root.report(); }
+    changed width => { root.report(); }
+    changed height => { root.report(); }
+    changed visible => { root.report(); }
+    init => {
+        root.report();
+        if root.take-focus { focus.focus(); }
+    }
+    // Gives the area the keyboard focus (SetFocus).
+    public function take-keyboard-focus() { focus.focus(); }
+    focus := FocusScope {
+        enabled: root.focusable;
+        key-pressed(event) => { GlInput.key-pressed(root.slot, event) ? EventResult.accept : EventResult.reject }
+        key-released(event) => { GlInput.key-released(root.slot, event) ? EventResult.accept : EventResult.reject }
+        focus-changed-event => { GlInput.focused(root.slot, self.has-focus); }
+        TouchArea {
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down && root.focusable { focus.focus(); }
+                GlInput.pointer(root.slot, event, self.mouse-x, self.mouse-y);
+            }
+            moved => { GlInput.moved(root.slot, self.mouse-x, self.mouse-y); }
+            scroll-event(event) => { GlInput.scroll(root.slot, event, self.mouse-x, self.mouse-y) ? EventResult.accept : EventResult.reject }
+        }
+    }
+}

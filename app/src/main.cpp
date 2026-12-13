@@ -3,15 +3,20 @@
 // and dialogs over the GL views (platform/SdlSlintPlatform); audio through
 // SDL3, pulled from MED's mixer.
 //
-//     MED [song] [--cfg MED.cfg] [--play] [--dialog id] [--screenshot file.png [--frames N | --screenshot-ms T]]
+//     MED [song] [--cfg MED.cfg] [--play] [--dialog id] [--command id]... [--msgbox text]
+//         [--screenshot file.png [--frames N | --screenshot-ms T]]
+//     --command runs a command id once the window is up (menu items, panels:
+//     40043 the sample editor ...), for checks by screenshot.
 //     MED_PROBE=1: log the player / render / position state twice a second.
 #include "App.h"
 #include "Commands.h"
 #include "MedHost.h"
 #include "dialogs/Dialog.h"
+#include "dialogs/MessageBox.h"
 #include "LangStrings.h"
 #include "gfx/Gl.h"
 #include "platform/SdlSlintPlatform.h"
+#include "ui/Startup.h"
 
 #include <med/AppState.h>
 #include <med/Config.h>
@@ -73,18 +78,6 @@ void UpdateInstruments()
     (*g_app.ui)->set_current_instrument(song ? song->curInstrument : 0);
 }
 
-editor::View ToView(GlView v)
-{
-    switch (v) {
-    case GlView::Tracker: return editor::View::Tracker;
-    case GlView::SampleWave: return editor::View::SampleWave;
-    case GlView::SynthWave: return editor::View::SynthWave;
-    case GlView::SynthTables: return editor::View::SynthTables;
-    case GlView::MidiHex: return editor::View::MidiHex;
-    }
-    return editor::View::Tracker;
-}
-
 editor::Key ToKey(const slint::private_api::KeyEvent& e)
 {
     editor::Key k;
@@ -96,58 +89,63 @@ editor::Key ToKey(const slint::private_api::KeyEvent& e)
     return k;
 }
 
-// A panel's show / hide command (MED opened its window; here it toggles).
-void PanelCommand(int id, const char* name, void (MainWindow::*)(bool) const = nullptr)
+editor::Mouse ToMouse(const slint::private_api::PointerEvent& e, float x, float y)
 {
-    commands::Register(id, {[name] {
-        const auto& p = (*g_app.ui)->global<Panels>();
-        const std::string n = name;
-        if (n == "instrument-list") p.set_instrument_list(!p.get_instrument_list());
-        else if (n == "instrument-pool") p.set_instrument_pool(!p.get_instrument_pool());
-        else if (n == "sample-editor") p.set_sample_editor(!p.get_sample_editor());
-        else if (n == "track-properties") p.set_track_properties(!p.get_track_properties());
-        else if (n == "midi-messages") p.set_midi_messages(!p.get_midi_messages());
-        g_app.dirty = true;
-    }});
+    using slint::private_api::PointerEventButton;
+    using slint::private_api::PointerEventKind;
+    editor::Mouse m;
+    m.kind = e.kind == PointerEventKind::Down ? editor::Mouse::Kind::Down
+           : e.kind == PointerEventKind::Up   ? editor::Mouse::Kind::Up
+                                              : editor::Mouse::Kind::Move;
+    m.button = e.button == PointerEventButton::Left     ? editor::Mouse::Button::Left
+             : e.button == PointerEventButton::Right    ? editor::Mouse::Button::Right
+             : e.button == PointerEventButton::Middle   ? editor::Mouse::Button::Middle
+                                                        : editor::Mouse::Button::None;
+    m.x = x;
+    m.y = y;
+    m.shift = e.modifiers.shift;
+    m.control = e.modifiers.control;
+    m.alt = e.modifiers.alt;
+    return m;
 }
 
 void WireUi()
 {
     MainWindow& ui = **g_app.ui;
     const auto& gl = ui.global<GlInput>();
-    gl.on_geometry([](GlView v, float x, float y, float w, float h) {
-        g_app.editors.SetArea(ToView(v), {x, y, w, h});
+    gl.on_geometry([](int slot, float x, float y, float w, float h) {
+        g_app.editors.SetArea(slot, {x, y, w, h});
         g_app.dirty = true;
     });
-    gl.on_key_pressed([](GlView v, const slint::private_api::KeyEvent& e) {
-        const bool used = g_app.editors.KeyPressed(ToView(v), ToKey(e));
+    gl.on_key_pressed([](int slot, const slint::private_api::KeyEvent& e) {
+        const bool used = g_app.editors.KeyPressed(slot, ToKey(e));
         if (used)
             g_app.dirty = true;
         return used;
     });
-    gl.on_key_released([](GlView v, const slint::private_api::KeyEvent& e) {
-        return g_app.editors.KeyReleased(ToView(v), ToKey(e));
+    gl.on_key_released([](int slot, const slint::private_api::KeyEvent& e) {
+        return g_app.editors.KeyReleased(slot, ToKey(e));
     });
-    gl.on_pointer([](GlView, const slint::private_api::PointerEvent&, float, float) {});
-    gl.on_scroll([](GlView v, const slint::private_api::PointerScrollEvent& e, float, float) {
-        if (ToView(v) != editor::View::Tracker)
-            return false;
-        g_app.editors.Tracker().MoveLines(e.delta_y > 0 ? -1 : 1);
-        g_app.dirty = true;
-        return true;
+    gl.on_pointer([](int slot, const slint::private_api::PointerEvent& e, float x, float y) {
+        g_app.editors.Pointer(slot, ToMouse(e, x, y));
     });
-    gl.on_focused([](GlView v) { g_app.editors.Focused(ToView(v)); });
+    gl.on_moved([](int slot, float x, float y) { g_app.editors.Moved(slot, x, y); });
+    gl.on_scroll([](int slot, const slint::private_api::PointerScrollEvent& e, float x, float y) {
+        editor::Mouse at;
+        at.x = x;
+        at.y = y;
+        at.shift = e.modifiers.shift;
+        at.control = e.modifiers.control;
+        at.alt = e.modifiers.alt;
+        // Slint's delta is positive when the content should move down (the
+        // wheel turned away); GlWidget::Wheel's dy is positive towards the user.
+        const bool used = g_app.editors.Scroll(slot, -e.delta_x, -e.delta_y, at);
+        if (used)
+            g_app.dirty = true;
+        return used;
+    });
+    gl.on_focused([](int slot, bool focus) { g_app.editors.Focused(slot, focus); });
 
-    ui.global<Panels>().on_closed([](slint::SharedString name) {
-        const auto& p = (*g_app.ui)->global<Panels>();
-        const std::string n(name.data(), name.size());
-        if (n == "instrument-list") p.set_instrument_list(false);
-        else if (n == "instrument-pool") p.set_instrument_pool(false);
-        else if (n == "sample-editor") p.set_sample_editor(false);
-        else if (n == "track-properties") p.set_track_properties(false);
-        else if (n == "midi-messages") p.set_midi_messages(false);
-        g_app.dirty = true;
-    });
     ui.on_instrument_selected([](int i) {
         if (med::Song* s = med::app().curSong.get())
             s->curInstrument = i;
@@ -156,11 +154,7 @@ void WireUi()
 
     commands::Init();
     ui::InitDialogs();
-    PanelCommand(40043, "sample-editor");
-    PanelCommand(40058, "instrument-pool");
-    PanelCommand(40045, "instrument-list");
-    PanelCommand(40112, "track-properties");
-    PanelCommand(40046, "midi-messages");
+    ui::RunStartups();
 }
 
 void HandleSdlEvent(const SDL_Event& event)
@@ -286,6 +280,8 @@ int main(int argc, char** argv)
     std::string songArg;
     bool playAtStart = false;
     int dialogAtStart = 0;   // --dialog <resource id>: show one of MED's dialogs (layout checks)
+    std::vector<int> commandsAtStart;
+    std::string msgboxAtStart;
     for (int i = 1; i < argc; i++) {
         const std::string a = argv[i];
         if (a == "--screenshot" && i + 1 < argc)
@@ -300,6 +296,10 @@ int main(int argc, char** argv)
             playAtStart = true;
         else if (a == "--dialog" && i + 1 < argc)
             dialogAtStart = std::atoi(argv[++i]);
+        else if (a == "--command" && i + 1 < argc)
+            commandsAtStart.push_back(std::atoi(argv[++i]));
+        else if (a == "--msgbox" && i + 1 < argc)
+            msgboxAtStart = argv[++i];
         else if (!a.empty() && a[0] != '-')
             songArg = a;
     }
@@ -397,13 +397,18 @@ int main(int argc, char** argv)
         SetStatus("No audio device");
     if (playAtStart)
         g_app.afterFirstFrame = [] { commands::Run(40089); };
+    for (int id : commandsAtStart)
+        commands::Run(id);
     if (dialogAtStart)
         ui::Dialog::Show(std::make_unique<ui::Dialog>(dialogAtStart));
+    if (!msgboxAtStart.empty())
+        ui::MessageBox(msgboxAtStart, "MED SoundStudio", ui::MB_YESNOCANCEL | ui::MB_ICONQUESTION);
 
     while (g_app.running)
         Frame();
 
     g_app.audio.Close();
+    ui::CloseAllDialogs();
     med::shutdown();
     (*g_app.ui)->hide();
     g_app.ui.reset();

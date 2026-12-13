@@ -12,101 +12,25 @@ import { Palette } from "std-widgets.slint";
 import { Win, ToolTip, ToolTipLayer, ContextMenu, ContextMenuLayer, MenuEntry, WinComboBox, WinLabel } from "win.slint";
 import { Commands, CommandState } from "generated/commands.slint";
 import { MainToolBarSeg0, MainToolBarSeg1, MainToolBarSeg2 } from "generated/toolbars.slint";
+import { GlInput, GlArea } from "glarea.slint";
+import { MsgBox, MsgBoxButton, MsgBoxLayer } from "msgbox.slint";
+import { Panel, Panels } from "panels/panel.slint";
+import { TrackerUi, TrackerArea } from "panels/tracker.slint";
+import { TrackPropsUi, TrackPropertiesPanel } from "panels/track-properties.slint";
+import { SampleEdUi, SampleEditorPanel } from "panels/sample-editor.slint";
+import { InstrListUi, InstrumentListPanel } from "panels/instrument-list.slint";
+import { InstrPoolUi, InstrumentPoolPanel } from "panels/instrument-pool.slint";
+import { MidiMsgUi, MidiMessagesPanel } from "panels/midi-messages.slint";
+import { VstUi, VstLayer } from "panels/vst.slint";
+import { SynthEdUi, SynthEditorLayer } from "panels/synth-editor.slint";
 
-export { Win, ToolTip, ContextMenu, MenuEntry, Commands, CommandState }
+export { Win, ToolTip, ContextMenu, MenuEntry, Commands, CommandState, GlInput, MsgBox, MsgBoxButton, Panels,
+         TrackerUi, TrackPropsUi, SampleEdUi, InstrListUi, InstrPoolUi, MidiMsgUi, VstUi, SynthEdUi }
 
 // <generated dialog exports: tools/gen_dialogs.py>
-import { DlgCtrl, DialogEvents, DialogLayer, D113, D114, D115, D116, D117, D118, D119, D120, D122, D123, D124, D128, D129, D130, D131, D132, D133, D134, D135, D136, D137, D138, D139, D140, D141, D142, D144, D145, D146, D147, D148, D151, D152, D153, D154, D155, D156, D157, D160, D161, D162, D163, D168, D169, D170, D171, D173, D177, D178, D183, D192, D197, D198, D205, D3117 } from "generated/dialogs.slint";
+import { DlgCtrl, DialogEvents, DialogLayer, D113, D114, D115, D116, D117, D118, D119, D120, D122, D123, D124, D128, D129, D130, D131, D132, D133, D134, D135, D136, D137, D138, D139, D140, D141, D142, D144, D145, D146, D147, D148, D151, D152, D153, D154, D155, D156, D157, D160, D161, D162, D163, D168, D169, D170, D171, D173, D177, D178, D183, D192, D197, D198, D205, D3117, D113Body, D114Body, D115Body, D116Body, D117Body, D118Body, D119Body, D120Body, D122Body, D123Body, D124Body, D128Body, D129Body, D130Body, D131Body, D132Body, D133Body, D134Body, D135Body, D136Body, D137Body, D138Body, D139Body, D140Body, D141Body, D142Body, D144Body, D145Body, D146Body, D147Body, D148Body, D151Body, D152Body, D153Body, D154Body, D155Body, D156Body, D157Body, D160Body, D161Body, D162Body, D163Body, D168Body, D169Body, D170Body, D171Body, D173Body, D177Body, D178Body, D183Body, D192Body, D197Body, D198Body, D205Body, D3117Body } from "generated/dialogs.slint";
 export { DlgCtrl, DialogEvents, D113, D114, D115, D116, D117, D118, D119, D120, D122, D123, D124, D128, D129, D130, D131, D132, D133, D134, D135, D136, D137, D138, D139, D140, D141, D142, D144, D145, D146, D147, D148, D151, D152, D153, D154, D155, D156, D157, D160, D161, D162, D163, D168, D169, D170, D171, D173, D177, D178, D183, D192, D197, D198, D205, D3117 }
 // </generated dialog exports>
-
-// The GL views, as app/src/editor/EditorHost.h numbers them.
-export enum GlView { tracker, sample-wave, synth-wave, synth-tables, midi-hex }
-
-// The key colour (one step of blue off the tracker's ground) and the
-// geometry / input of the holes.
-export global GlInput {
-    in property <color> key: #010102;
-    callback geometry(GlView, length, length, length, length);
-    callback key-pressed(GlView, KeyEvent) -> bool;
-    callback key-released(GlView, KeyEvent) -> bool;
-    callback pointer(GlView, PointerEvent, length, length);
-    callback scroll(GlView, PointerScrollEvent, length, length) -> bool;
-    callback focused(GlView);
-}
-
-export component GlArea inherits Rectangle {
-    in property <GlView> view;
-    in property <bool> take-focus;
-    background: GlInput.key;
-    changed absolute-position => { GlInput.geometry(root.view, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
-    changed width => { GlInput.geometry(root.view, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
-    changed height => { GlInput.geometry(root.view, self.absolute-position.x, self.absolute-position.y, self.width, self.height); }
-    init => {
-        GlInput.geometry(root.view, self.absolute-position.x, self.absolute-position.y, self.width, self.height);
-        if root.take-focus { focus.focus(); }
-    }
-    focus := FocusScope {
-        key-pressed(event) => { GlInput.key-pressed(root.view, event) ? EventResult.accept : EventResult.reject }
-        key-released(event) => { GlInput.key-released(root.view, event) ? EventResult.accept : EventResult.reject }
-        focus-changed-event => { if self.has-focus { GlInput.focused(root.view); } }
-        TouchArea {
-            mouse-cursor: default;
-            pointer-event(event) => {
-                if event.kind == PointerEventKind.down { focus.focus(); }
-                GlInput.pointer(root.view, event, self.mouse-x, self.mouse-y);
-            }
-            moved => { GlInput.pointer(root.view, { button: PointerEventButton.other, kind: PointerEventKind.move, modifiers: { alt: false, control: false, shift: false, meta: false } }, self.mouse-x, self.mouse-y); }
-            scroll-event(event) => { GlInput.scroll(root.view, event, self.mouse-x, self.mouse-y) ? EventResult.accept : EventResult.reject }
-        }
-    }
-}
-
-// One of MED's windows as a docked panel: a caption with a close box over
-// its contents.
-export component Panel inherits Rectangle {
-    in property <string> title;
-    callback close();
-    background: Win.face;
-    border-width: 1px;
-    border-color: Win.line;
-    VerticalLayout {
-        padding: 1px;
-        spacing: 0px;
-        Rectangle {
-            height: 22px;
-            background: Win.header;
-            HorizontalLayout {
-                padding-left: 6px;
-                padding-right: 2px;
-                Text {
-                    text: root.title;
-                    color: Win.text;
-                    font-size: Win.ui-font-size;
-                    vertical-alignment: center;
-                    horizontal-stretch: 1;
-                }
-                Rectangle {
-                    width: 18px;
-                    close-ta := TouchArea { clicked => { root.close(); } }
-                    background: close-ta.has-hover ? Win.item-hover : transparent;
-                    Text { text: "×"; color: Win.text; horizontal-alignment: center; vertical-alignment: center; }
-                }
-            }
-        }
-        @children
-    }
-}
-
-// Which of MED's windows are shown (their commands toggle them).
-export global Panels {
-    in-out property <bool> instrument-list;    // Instrument List (InstrListWin, 40045)
-    in-out property <bool> instrument-pool;    // Instrument Pool (IPoolWin, 40058)
-    in-out property <bool> sample-editor;      // Sample Editor (SampleEdWin, 40043)
-    in-out property <bool> track-properties;   // Track Properties (TrackPropsWin, 40112)
-    in-out property <bool> midi-messages;      // MIDI Message Editor (MIDIMsgEdDlg, 40046)
-    callback closed(string);
-}
 
 export component MainWindow inherits Window {
     title: root.window-title;
@@ -346,41 +270,16 @@ export component MainWindow inherits Window {
         HorizontalLayout {
             spacing: 0px;
             vertical-stretch: 1;
-            if Panels.instrument-list: Panel {
-                width: 230px;
-                title: "Instrument List";
-                close => { Panels.closed("instrument-list"); }
-                Rectangle { background: Win.window; }
-            }
+            if Panels.instrument-list: InstrumentListPanel { width: 230px; }
             VerticalLayout {
                 spacing: 0px;
                 horizontal-stretch: 1;
-                GlArea { view: GlView.tracker; take-focus: true; vertical-stretch: 1; }
-                if Panels.track-properties: Panel {
-                    height: 150px;
-                    title: "Track Properties";
-                    close => { Panels.closed("track-properties"); }
-                    Rectangle { background: Win.window; }
-                }
-                if Panels.sample-editor: Panel {
-                    height: 260px;
-                    title: "Sample Editor";
-                    close => { Panels.closed("sample-editor"); }
-                    GlArea { view: GlView.sample-wave; }
-                }
-                if Panels.midi-messages: Panel {
-                    height: 200px;
-                    title: "MIDI Message Editor";
-                    close => { Panels.closed("midi-messages"); }
-                    GlArea { view: GlView.midi-hex; }
-                }
+                TrackerArea { vertical-stretch: 1; }
+                if Panels.track-properties: TrackPropertiesPanel { height: 150px; }
+                if Panels.sample-editor: SampleEditorPanel { height: 260px; }
+                if Panels.midi-messages: MidiMessagesPanel { height: 220px; }
             }
-            if Panels.instrument-pool: Panel {
-                width: 260px;
-                title: "Instrument Pool";
-                close => { Panels.closed("instrument-pool"); }
-                Rectangle { background: Win.window; }
-            }
+            if Panels.instrument-pool: InstrumentPoolPanel { width: 260px; }
         }
 
         // ---- the status bar ------------------------------------------------
@@ -400,6 +299,9 @@ export component MainWindow inherits Window {
     }
 
     DialogLayer { x: 0; y: 0; width: root.width; height: root.height; }
+    SynthEditorLayer { x: 0; y: 0; width: root.width; height: root.height; }
+    VstLayer { x: 0; y: 0; width: root.width; height: root.height; }
+    MsgBoxLayer { x: 0; y: 0; width: root.width; height: root.height; }
     ToolTipLayer {}
     ContextMenuLayer {}
 }

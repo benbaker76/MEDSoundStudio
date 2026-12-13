@@ -1,0 +1,57 @@
+// The docked panels: MED's other top-level windows (docs/PLAN.md "one
+// window, docked panels"). Panel is the frame (caption, close box); each
+// panel's contents live in its own file beside this one, with one global
+// <Name>Ui holding everything C++ sets and gets (main.slint re-exports it).
+
+import { Win } from "../win.slint";
+
+// Which of MED's windows are shown (their commands toggle them).
+export global Panels {
+    in-out property <bool> instrument-list;    // Instrument List (InstrListWin, 40045)
+    in-out property <bool> instrument-pool;    // Instrument Pool (IPoolWin, 40058)
+    in-out property <bool> sample-editor;      // Sample Editor (SampleEdWin, 40043)
+    in-out property <bool> track-properties;   // Track Properties (TrackPropsWin, 40112)
+    in-out property <bool> midi-messages;      // MIDI Message Editor (MIDIMsgEdDlg, 40046)
+    callback closed(string);
+}
+
+// One of MED's windows as a docked panel: a caption with a close box over
+// its contents.
+export component Panel inherits Rectangle {
+    in property <string> title;
+    // its name in Panels (the close box reports it)
+    in property <string> name;
+    callback close();
+    close => { Panels.closed(root.name); }
+    background: Win.face;
+    border-width: 1px;
+    border-color: Win.line;
+    VerticalLayout {
+        padding: 1px;
+        spacing: 0px;
+        Rectangle {
+            height: 22px;
+            background: Win.header;
+            HorizontalLayout {
+                padding-left: 6px;
+                padding-right: 2px;
+                Text {
+                    text: root.title;
+                    color: Win.text;
+                    font-size: Win.ui-font-size;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                Rectangle {
+                    width: 18px;
+                    close-ta := TouchArea { clicked => { root.close(); } }
+                    background: close-ta.has-hover ? Win.item-hover : transparent;
+                    Text { text: "×"; color: Win.text; horizontal-alignment: center; vertical-alignment: center; }
+                }
+            }
+        }
+        @children
+    }
+}
+
+

@@ -1,0 +1,12 @@
+// The port of ui.tracker (TrackerWin, TrackDispWin, TrackHdrWin, LineNumberWin).
+// Its state for C++ is in TrackerUi; main.slint re-exports it.
+
+import { Win } from "../win.slint";
+import { GlArea } from "../glarea.slint";
+
+export global TrackerUi {
+}
+
+export component TrackerArea inherits Rectangle {
+    GlArea { slot: 1; take-focus: true; }
+}
