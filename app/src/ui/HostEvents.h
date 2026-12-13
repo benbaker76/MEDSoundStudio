@@ -33,6 +33,22 @@ struct TrackerHooks {
     std::function<void(int track)> setCurrentTrack;                        // 0x4AA350
     std::function<void(int page)> setCmdPage;                              // 0x4ADDB0
     std::function<void(int line, int track, uint8_t instr)> advanceAfterNoteEntry;   // 0x4AE3B0
+    // added by ui-tracker: the TrackerWin calls of OctaMEDWin (onKeyDown
+    // 0x470C00, onKeyUp 0x46F870, onMidiInput 0x4705B0, onUserMessage 0x4B7960)
+    // forwardToCurrentTrack: the current TrackDataWin's enterNoteOrDigit
+    // (0 not used, 1 entered, 2 entered, preview it); 0x8109's handler.
+    std::function<int(uint8_t note, int key, int instr, int volume)> forwardToCurrentTrack;  // 0x4AA3B0
+    std::function<void()> beginChordEntry;                                 // 0x4AB810
+    std::function<bool(bool done)> chordAdvanceTrack;                      // 0x4AB850
+    std::function<void()> finishChordEntry;                                // 0x4AE550
+    std::function<void(int track, bool on)> setTrackOn;                    // 0x4AC810
+    std::function<void(bool on)> setAllTracksOn;                           // 0x4AC880
+    std::function<void(int track)> soloTrack;                              // 0x4AC920
+    std::function<void()> toggleSelectTrack;                               // 0x4AD560
+    std::function<void()> toggleSelectAll;                                 // 0x4AD5D0
+    std::function<void(bool force)> syncToSubSong;                         // 0x4ADEA0 (0x8100 / 0x8101)
+    std::function<void()> reapplySettings;                                 // 0x4ADD60 (0x8111)
+    std::function<void(int track)> refreshTrackHeader;                     // 0x4B3400 (0x810D)
 };
 TrackerHooks& Tracker();
 
