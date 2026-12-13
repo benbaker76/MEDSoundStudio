@@ -38,6 +38,7 @@ export component MainToolBarSeg0 inherits HorizontalLayout {
         hint: "Continues playing the current song";
         enabled: Commands.states[6].enabled;
         toggle: true;
+        controlled: true;   // the command's state decides (a flip would unbind it)
         checked: Commands.states[6].checked;
         clicked => { Commands.run(40028); }
     }
@@ -54,6 +55,7 @@ export component MainToolBarSeg0 inherits HorizontalLayout {
         hint: "Continues playing the current block";
         enabled: Commands.states[58].enabled;
         toggle: true;
+        controlled: true;   // the command's state decides (a flip would unbind it)
         checked: Commands.states[58].checked;
         clicked => { Commands.run(40091); }
     }
@@ -117,6 +119,7 @@ export component MainToolBarSeg1 inherits HorizontalLayout {
         hint: "Toggles editing mode on or off";
         enabled: Commands.states[64].enabled;
         toggle: true;
+        controlled: true;   // the command's state decides (a flip would unbind it)
         checked: Commands.states[64].checked;
         clicked => { Commands.run(40099); }
     }
@@ -126,6 +129,7 @@ export component MainToolBarSeg1 inherits HorizontalLayout {
         hint: "Toggles spacing mode on or off";
         enabled: Commands.states[67].enabled;
         toggle: true;
+        controlled: true;   // the command's state decides (a flip would unbind it)
         checked: Commands.states[67].checked;
         clicked => { Commands.run(40102); }
     }
@@ -135,6 +139,7 @@ export component MainToolBarSeg1 inherits HorizontalLayout {
         hint: "Toggles chord mode on or off";
         enabled: Commands.states[68].enabled;
         toggle: true;
+        controlled: true;   // the command's state decides (a flip would unbind it)
         checked: Commands.states[68].checked;
         clicked => { Commands.run(40103); }
     }
@@ -326,6 +331,7 @@ export component SampleEdToolBarSeg0 inherits HorizontalLayout {
         hint: "Toggles freehand drawing on or off";
         enabled: Commands.states[130].enabled;
         toggle: true;
+        controlled: true;   // the command's state decides (a flip would unbind it)
         checked: Commands.states[130].checked;
         clicked => { Commands.run(40168); }
     }

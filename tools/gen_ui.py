@@ -288,6 +288,7 @@ def gen_toolbars(index):
                 L.append(f"        enabled: Commands.states[{i}].enabled;")
                 if r["checkable"]:
                     L.append("        toggle: true;")
+                    L.append("        controlled: true;   // the command's state decides (a flip would unbind it)")
                     L.append(f"        checked: Commands.states[{i}].checked;")
                 L.append(f"        clicked => {{ Commands.run({cid}); }}")
                 L.append("    }")

@@ -203,6 +203,9 @@ export component WinButton inherits Rectangle {
 
 // A toolbar button: a 16x16 icon in a 23x22 button, flat until hovered.
 export component ToolButton inherits Rectangle {
+    // controlled: a click doesn't flip `checked` (which would drop its
+    // binding to a command's state); the command answers (as WinButton)
+    in property <bool> controlled;
     in property <image> icon;
     in property <string> text;
     in property <string> tooltip;   // the short hint, as a tooltip
@@ -236,7 +239,7 @@ export component ToolButton inherits Rectangle {
     ta := TouchArea {
         enabled: root.enabled;
         clicked => {
-            if root.toggle {
+            if root.toggle && !root.controlled {
                 root.checked = !root.checked;
             }
             ToolTip.visible = false;
