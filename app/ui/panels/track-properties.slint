@@ -1,15 +1,88 @@
 // The port of ui.tracker (TrackPropsWin, TrackPropWin, SingleTrackPropsWin).
 // Its state for C++ is in TrackPropsUi; main.slint re-exports it.
+//
+// TrackPropsWin ('OctaTrackPropsWClass', window id 1) scrolled 64
+// TrackPropWin rows ('OctaTrackPropWClass'), 3 * dialog units high: the
+// track number, "Vol:" / "Pan:" (strings 372 / 373), the values and a
+// horizontal scroll bar each (0..64, -16..16). The scroll bars are track
+// bars here; the title shows the total balance (string 371).
 
-import { Win } from "../win.slint";
-import { GlArea } from "../glarea.slint";
+import { Win, WinLabel, WinTrackBar } from "../win.slint";
 import { Panel, Panels } from "panel.slint";
+import { ScrollView } from "std-widgets.slint";
+
+export struct TrackPropRow {
+    number: string,
+    vol: int,
+    pan: int,
+    vol-text: string,
+    pan-text: string,
+    enabled: bool,
+}
 
 export global TrackPropsUi {
+    in-out property <string> title: "Track Properties";
+    in-out property <string> vol-label: "Vol:";
+    in-out property <string> pan-label: "Pan:";
+    in-out property <[TrackPropRow]> rows;
+    // TrackPropsWin's vertical scroll position (+4128) and page (+4120)
+    in-out property <length> scroll-y;
+    in-out property <length> page-height;
+    // TrackPropWin::onHScroll: the bar's new position (SB_THUMBPOSITION)
+    callback volume-scrolled(int /* track */, int);
+    callback pan-scrolled(int, int);
+    // TrackPropsWin::onKeyDown (VK_ code)
+    callback key(int) -> bool;
+}
+
+component TrackPropRowView inherits Rectangle {
+    in property <TrackPropRow> data;
+    in property <int> track;
+    height: 48px;   // 6 * dialog base units y / 2
+    background: Win.face;
+    // TrackPropWin::onPaint: the top and bottom lines
+    Rectangle { y: 0; height: 1px; background: Win.etch-light; }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Win.line; }
+    WinLabel { x: 0; y: 4px; width: 16px; height: 16px; text: root.data.number; horizontal-alignment: center; }
+    WinLabel { x: 20px; y: 4px; width: 28px; height: 16px; text: TrackPropsUi.vol-label; }
+    WinLabel { x: 20px; y: 24px; width: 28px; height: 16px; text: TrackPropsUi.pan-label; }
+    WinLabel { x: 48px; y: 4px; width: 24px; height: 16px; text: root.data.vol-text; horizontal-alignment: center; }
+    WinLabel { x: 48px; y: 24px; width: 24px; height: 16px; text: root.data.pan-text; horizontal-alignment: center; }
+    WinTrackBar {
+        x: 72px; y: 3px; width: root.width - 72px - 4px; height: 17px;
+        minimum: 0; maximum: 64; tick-frequency: 0;
+        enabled: root.data.enabled;
+        value: root.data.vol;
+        changed-value(v) => { TrackPropsUi.volume-scrolled(root.track, v); }
+    }
+    WinTrackBar {
+        x: 72px; y: 23px; width: root.width - 72px - 4px; height: 17px;
+        minimum: -16; maximum: 16; tick-frequency: 0;
+        enabled: root.data.enabled;
+        value: root.data.pan;
+        changed-value(v) => { TrackPropsUi.pan-scrolled(root.track, v); }
+    }
 }
 
 export component TrackPropertiesPanel inherits Panel {
     name: "track-properties";
-    title: "Track Properties";
-    Rectangle { background: Win.window; }
+    title: TrackPropsUi.title;
+    FocusScope {
+        key-pressed(e) => {
+            if e.text == Key.PageUp { return TrackPropsUi.key(33) ? accept : reject; }
+            if e.text == Key.PageDown { return TrackPropsUi.key(34) ? accept : reject; }
+            if e.text == Key.End { return TrackPropsUi.key(35) ? accept : reject; }
+            if e.text == Key.Home { return TrackPropsUi.key(36) ? accept : reject; }
+            reject
+        }
+        sv := ScrollView {
+            viewport-y <=> TrackPropsUi.scroll-y;
+            init => { TrackPropsUi.page-height = self.visible-height; }
+            changed visible-height => { TrackPropsUi.page-height = self.visible-height; }
+            VerticalLayout {
+                spacing: 0px;
+                for row[i] in TrackPropsUi.rows: TrackPropRowView { data: row; track: i; }
+            }
+        }
+    }
 }

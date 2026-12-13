@@ -1,12 +1,56 @@
 // The port of ui.tracker (TrackerWin, TrackDispWin, TrackHdrWin, LineNumberWin).
 // Its state for C++ is in TrackerUi; main.slint re-exports it.
+//
+// The tracker is GL-drawn in slot 1 (app/src/editor/TrackerView.cpp); the
+// only Slint part is a track header's name edit (MED's edit control in
+// TrackHdrWin with EditSubclass: Enter / Tab / focus lost commit as
+// 0x810A, Esc cancels as 0x810B), placed over the header being edited.
 
-import { Win } from "../win.slint";
+import { Win, WinTextBox } from "../win.slint";
 import { GlArea } from "../glarea.slint";
 
 export global TrackerUi {
+    // the name edit (area coordinates, logical px)
+    in-out property <bool> name-edit-visible;
+    in-out property <length> name-edit-x;
+    in-out property <length> name-edit-y;
+    in-out property <length> name-edit-width;
+    in-out property <length> name-edit-height;
+    in-out property <string> name-edit-text;
+    // commit: 0x810A, else 0x810B
+    callback name-edit-done(bool /* commit */, string);
+    // SetFocus(main window): C++ increments it to give the tracker the focus.
+    in-out property <int> focus-request;
 }
 
 export component TrackerArea inherits Rectangle {
-    GlArea { slot: 1; take-focus: true; }
+    property <int> focus-request: TrackerUi.focus-request;
+    changed focus-request => { gl.take-keyboard-focus(); }
+    gl := GlArea { slot: 1; take-focus: true; }
+    if TrackerUi.name-edit-visible: FocusScope {
+        x: TrackerUi.name-edit-x;
+        y: TrackerUi.name-edit-y;
+        width: TrackerUi.name-edit-width;
+        height: TrackerUi.name-edit-height;
+        key-pressed(e) => {
+            if e.text == Key.Escape {
+                TrackerUi.name-edit-done(false, edit.text);
+                return accept;
+            }
+            if e.text == Key.Tab {
+                TrackerUi.name-edit-done(true, edit.text);
+                return accept;
+            }
+            reject
+        }
+        edit := WinTextBox {
+            width: parent.width;
+            height: parent.height;
+            font-size: 11px;
+            text: TrackerUi.name-edit-text;
+            edited(t) => { TrackerUi.name-edit-text = t; }
+            accepted(t) => { TrackerUi.name-edit-done(true, t); }
+            init => { self.grab-focus(); }
+        }
+    }
 }
