@@ -172,8 +172,12 @@ void TrackHdrWin::PaintScope(TrackerDC& dc)
     const float mid = y + h / 2;
     dc.Fill(x, mid, w, 1, LerpColor(owner->bgColor, owner->noteColor, 0.18f));
     med::Player* p = med::app().player.get();
-    if (!p || track < 0 || track >= 64)
+    // stopped: a flat line (the mixer no longer writes the rings, which
+    // keep what was last played)
+    if (!p || !p->playing || track < 0 || track >= 64) {
+        dc.Fill(x, mid, w, 1, owner->noteColor);
         return;
+    }
     // the latest points, oldest on the left; at most one per pixel
     constexpr int N = med::Mixer::ScopePoints / 2;
     const uint32_t end = p->scopeWrite[size_t(track)].load(std::memory_order_acquire);
