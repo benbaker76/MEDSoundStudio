@@ -155,6 +155,7 @@ export component MainWindow inherits Window {
     in-out property <string> instrument-name-text;   // the combo box's edit field
     in property <string> instrument-number;          // 0x9CA9 "%02lX"
     in property <string> instrument-info;            // 0x9CAC
+    in property <bool> instrument-info-empty;        // the slot is empty: "Empty", greyed
     in property <string> instrument-number-tip;
     in property <string> instrument-name-tip;
     callback instrument-selected(int);
@@ -393,7 +394,7 @@ export component MainWindow inherits Window {
                     edited(t, esc) => { root.instrument-name-edited(t, esc); }
                 }
                 // the instrument's description (0x9CAC)
-                WinLabel { text: root.instrument-info; width: 150px; overflow: elide; }
+                WinLabel { text: root.instrument-info; width: 150px; overflow: elide; color: root.instrument-info-empty ? Win.disabled-text : Win.text; }
                 MainToolBarSeg1 {}
                 // the keyboard octave (cfg 1700, toolbar combo 0x9CA8)
                 Rectangle {

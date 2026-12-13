@@ -453,7 +453,9 @@ void UpdateInstrumentLabels()
             }
         }
     }
-    Ui().set_instrument_info(slint::SharedString(info));
+    // MED left the field blank for an empty slot; the port says so
+    Ui().set_instrument_info_empty(info.empty());
+    Ui().set_instrument_info(slint::SharedString(info.empty() ? std::string("Empty") : info));
     Ui().set_current_instrument(cur);   // CB_SETCURSEL
     Ui().set_instrument_name_text(slint::SharedString(InstrumentText(cur)));
 }
