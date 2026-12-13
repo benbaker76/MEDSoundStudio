@@ -84,7 +84,7 @@ export global D114 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D114Body inherits Rectangle {
+component D114Part0 inherits Rectangle {
     width: 522px;
     height: 518px;
     WinLabel { x: 12px; y: 13px; width: 35px; height: 22px; visible: D114.c[0].visible; text: D114.c[0].text; color: D114.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -111,6 +111,11 @@ export component D114Body inherits Rectangle {
     DlgTip { x: 228px; y: 77px; width: 70px; height: 19px; visible: D114.c[12].visible; tip: D114.c[12].tip; }
     WinRadioButton { x: 310px; y: 77px; width: 70px; height: 19px; visible: D114.c[13].visible; text: D114.c[13].text; enabled: D114.c[13].enabled; checked: D114.c[13].checked; clicked => { DialogEvents.command(114, 1541, 0); } }
     DlgTip { x: 310px; y: 77px; width: 70px; height: 19px; visible: D114.c[13].visible; tip: D114.c[13].tip; }
+}
+
+component D114Part1 inherits Rectangle {
+    width: 522px;
+    height: 518px;
     WinLabel { x: 23px; y: 204px; width: 77px; height: 15px; visible: D114.c[14].visible; text: D114.c[14].text; color: D114.c[14].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     GlArea { x: 103px; y: 201px; width: 105px; height: 24px; visible: D114.c[15].visible; slot: 7471119; }   // NoteAndFreqClass
     DlgTip { x: 103px; y: 201px; width: 105px; height: 24px; visible: D114.c[15].visible; tip: D114.c[15].tip; }
@@ -135,6 +140,11 @@ export component D114Body inherits Rectangle {
     WinCheckBox { x: 23px; y: 229px; width: 65px; height: 22px; visible: D114.c[33].visible; text: D114.c[33].text; enabled: D114.c[33].enabled; checked: D114.c[33].checked; toggled => { DialogEvents.command(114, 1011, 0); } }
     DlgTip { x: 23px; y: 229px; width: 65px; height: 22px; visible: D114.c[33].visible; tip: D114.c[33].tip; }
     WinCheckBox { x: 23px; y: 253px; width: 60px; height: 22px; visible: D114.c[34].visible; text: D114.c[34].text; enabled: D114.c[34].enabled; checked: D114.c[34].checked; toggled => { DialogEvents.command(114, 1012, 0); } }
+}
+
+component D114Part2 inherits Rectangle {
+    width: 522px;
+    height: 518px;
     DlgTip { x: 23px; y: 253px; width: 60px; height: 22px; visible: D114.c[34].visible; tip: D114.c[34].tip; }
     WinCheckBox { x: 98px; y: 229px; width: 75px; height: 22px; visible: D114.c[35].visible; text: D114.c[35].text; enabled: D114.c[35].enabled; checked: D114.c[35].checked; toggled => { DialogEvents.command(114, 1015, 0); } }
     DlgTip { x: 98px; y: 229px; width: 75px; height: 22px; visible: D114.c[35].visible; tip: D114.c[35].tip; }
@@ -159,6 +169,11 @@ export component D114Body inherits Rectangle {
     WinCheckBox { x: 19px; y: 362px; width: 152px; height: 19px; visible: D114.c[51].visible; text: D114.c[51].text; enabled: D114.c[51].enabled; checked: D114.c[51].checked; toggled => { DialogEvents.command(114, 1018, 0); } }
     DlgTip { x: 19px; y: 362px; width: 152px; height: 19px; visible: D114.c[51].visible; tip: D114.c[51].tip; }
     WinLabel { x: 186px; y: 306px; width: 46px; height: 22px; visible: D114.c[52].visible; text: D114.c[52].text; color: D114.c[52].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
+}
+
+component D114Part3 inherits Rectangle {
+    width: 522px;
+    height: 518px;
     WinComboBox { x: 236px; y: 306px; width: 261px; height: 21px; visible: D114.c[53].visible; model: D114.c[53].items; current-index: D114.c[53].index; selected(i) => { DialogEvents.select(114, 1135, i); DialogEvents.command(114, 1135, 1); } }
     DlgTip { x: 236px; y: 306px; width: 261px; height: 21px; visible: D114.c[53].visible; tip: D114.c[53].tip; }
     WinLabel { x: 164px; y: 332px; width: 66px; height: 22px; visible: D114.c[54].visible; text: D114.c[54].text; color: D114.c[54].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
@@ -182,6 +197,15 @@ export component D114Body inherits Rectangle {
     DlgTip { x: 219px; y: 437px; width: 49px; height: 22px; visible: D114.c[67].visible; tip: D114.c[67].tip; }
     WinButton { x: 276px; y: 437px; width: 220px; height: 22px; visible: D114.c[68].visible; text: D114.c[68].text; enabled: D114.c[68].enabled; clicked => { DialogEvents.command(114, 1544, 0); } }
     DlgTip { x: 276px; y: 437px; width: 220px; height: 22px; visible: D114.c[68].visible; tip: D114.c[68].tip; }
+}
+
+export component D114Body inherits Rectangle {
+    width: 522px;
+    height: 518px;
+    D114Part0 { x: 0; y: 0; }
+    D114Part1 { x: 0; y: 0; }
+    D114Part2 { x: 0; y: 0; }
+    D114Part3 { x: 0; y: 0; }
 }
 
 export component D114Window inherits WinDialog {
@@ -236,7 +260,7 @@ export global D116 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D116Body inherits Rectangle {
+component D116Part0 inherits Rectangle {
     width: 462px;
     height: 324px;
     WinGroupFrame { x: 12px; y: 13px; width: 438px; height: 122px; visible: D116.c[0].visible; caption: D116.c[0].text; }
@@ -263,6 +287,11 @@ export component D116Body inherits Rectangle {
     WinCheckBox { x: 154px; y: 111px; width: 86px; height: 19px; visible: D116.c[14].visible; text: D116.c[14].text; enabled: D116.c[14].enabled; checked: D116.c[14].checked; toggled => { DialogEvents.command(116, 1054, 0); } }
     DlgTip { x: 154px; y: 111px; width: 86px; height: 19px; visible: D116.c[14].visible; tip: D116.c[14].tip; }
     WinCheckBox { x: 252px; y: 111px; width: 170px; height: 19px; visible: D116.c[15].visible; text: D116.c[15].text; enabled: D116.c[15].enabled; checked: D116.c[15].checked; toggled => { DialogEvents.command(116, 1299, 0); } }
+}
+
+component D116Part1 inherits Rectangle {
+    width: 462px;
+    height: 324px;
     DlgTip { x: 252px; y: 111px; width: 170px; height: 19px; visible: D116.c[15].visible; tip: D116.c[15].tip; }
     WinGroupFrame { x: 12px; y: 142px; width: 438px; height: 146px; visible: D116.c[16].visible; caption: D116.c[16].text; }
     WinLabel { x: 28px; y: 161px; width: 154px; height: 22px; visible: D116.c[17].visible; text: D116.c[17].text; color: D116.c[17].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -287,9 +316,22 @@ export component D116Body inherits Rectangle {
     DlgTip { x: 28px; y: 240px; width: 226px; height: 19px; visible: D116.c[30].visible; tip: D116.c[30].tip; }
     WinCheckBox { x: 261px; y: 240px; width: 178px; height: 19px; visible: D116.c[31].visible; text: D116.c[31].text; enabled: D116.c[31].enabled; checked: D116.c[31].checked; toggled => { DialogEvents.command(116, 1411, 0); } }
     WinComboBox { x: 187px; y: 261px; width: 119px; height: 21px; visible: D116.c[32].visible; model: D116.c[32].items; current-index: D116.c[32].index; selected(i) => { DialogEvents.select(116, 1434, i); DialogEvents.command(116, 1434, 1); } }
+}
+
+component D116Part2 inherits Rectangle {
+    width: 462px;
+    height: 324px;
     DlgTip { x: 187px; y: 261px; width: 119px; height: 21px; visible: D116.c[32].visible; tip: D116.c[32].tip; }
     WinLabel { x: 74px; y: 261px; width: 108px; height: 22px; visible: D116.c[33].visible; text: D116.c[33].text; color: D116.c[33].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinButton { x: 186px; y: 294px; width: 88px; height: 26px; visible: D116.c[34].visible; text: D116.c[34].text; enabled: D116.c[34].enabled; clicked => { DialogEvents.command(116, 1, 0); } }
+}
+
+export component D116Body inherits Rectangle {
+    width: 462px;
+    height: 324px;
+    D116Part0 { x: 0; y: 0; }
+    D116Part1 { x: 0; y: 0; }
+    D116Part2 { x: 0; y: 0; }
 }
 
 export component D116Window inherits WinDialog {
@@ -313,7 +355,7 @@ export global D117 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D117Body inherits Rectangle {
+component D117Part0 inherits Rectangle {
     width: 450px;
     height: 251px;
     WinLabel { x: 12px; y: 13px; width: 70px; height: 22px; visible: D117.c[0].visible; text: D117.c[0].text; color: D117.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -340,10 +382,22 @@ export component D117Body inherits Rectangle {
     WinLabel { x: 26px; y: 176px; width: 130px; height: 19px; visible: D117.c[16].visible; text: D117.c[16].text; color: D117.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinTrackBar { x: 161px; y: 176px; width: 229px; height: 19px; visible: D117.c[17].visible; enabled: D117.c[17].enabled; minimum: D117.c[17].minimum; maximum: D117.c[17].maximum; value: D117.c[17].value; changed-value(v) => { DialogEvents.scroll(117, 1124, v); } }
     DlgTip { x: 161px; y: 176px; width: 229px; height: 19px; visible: D117.c[17].visible; tip: D117.c[17].tip; }
+}
+
+component D117Part1 inherits Rectangle {
+    width: 450px;
+    height: 251px;
     WinLabel { x: 396px; y: 176px; width: 32px; height: 15px; visible: D117.c[18].visible; text: D117.c[18].text; color: D117.c[18].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     WinButton { x: 180px; y: 212px; width: 88px; height: 26px; visible: D117.c[19].visible; text: D117.c[19].text; enabled: D117.c[19].enabled; clicked => { DialogEvents.command(117, 1, 0); } }
     WinCheckBox { x: 126px; y: 98px; width: 215px; height: 19px; visible: D117.c[20].visible; text: D117.c[20].text; enabled: D117.c[20].enabled; checked: D117.c[20].checked; toggled => { DialogEvents.command(117, 1317, 0); } }
     DlgTip { x: 126px; y: 98px; width: 215px; height: 19px; visible: D117.c[20].visible; tip: D117.c[20].tip; }
+}
+
+export component D117Body inherits Rectangle {
+    width: 450px;
+    height: 251px;
+    D117Part0 { x: 0; y: 0; }
+    D117Part1 { x: 0; y: 0; }
 }
 
 export component D117Window inherits WinDialog {
@@ -455,7 +509,7 @@ export global D120 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D120Body inherits Rectangle {
+component D120Part0 inherits Rectangle {
     width: 326px;
     height: 274px;
     WinGroupFrame { x: 12px; y: 2px; width: 301px; height: 75px; visible: D120.c[0].visible; caption: D120.c[0].text; }
@@ -482,6 +536,11 @@ export component D120Body inherits Rectangle {
     WinLabel { x: 12px; y: 111px; width: 26px; height: 22px; visible: D120.c[12].visible; text: D120.c[12].text; color: D120.c[12].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 40px; y: 111px; width: 35px; height: 22px; visible: D120.c[13].visible; text: D120.c[13].text; color: D120.c[13].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     DlgTip { x: 40px; y: 111px; width: 35px; height: 22px; visible: D120.c[13].visible; tip: D120.c[13].tip; }
+}
+
+component D120Part1 inherits Rectangle {
+    width: 326px;
+    height: 274px;
     WinLabel { x: 82px; y: 111px; width: 23px; height: 22px; visible: D120.c[14].visible; text: D120.c[14].text; color: D120.c[14].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 107px; y: 111px; width: 54px; height: 22px; visible: D120.c[15].visible; enabled: D120.c[15].enabled; controlled: true; minimum: D120.c[16].minimum; maximum: D120.c[16].maximum; value: D120.c[16].value; edited(v) => { DialogEvents.scroll(120, 1097, v); } }
     DlgTip { x: 107px; y: 111px; width: 54px; height: 22px; visible: D120.c[15].visible; tip: D120.c[15].tip; }
@@ -498,6 +557,13 @@ export component D120Body inherits Rectangle {
     DlgTip { x: 163px; y: 137px; width: 75px; height: 22px; visible: D120.c[22].visible; tip: D120.c[22].tip; }
     WinButton { x: 240px; y: 137px; width: 74px; height: 22px; visible: D120.c[23].visible; text: D120.c[23].text; enabled: D120.c[23].enabled; clicked => { DialogEvents.command(120, 1103, 0); } }
     DlgTip { x: 240px; y: 137px; width: 74px; height: 22px; visible: D120.c[23].visible; tip: D120.c[23].tip; }
+}
+
+export component D120Body inherits Rectangle {
+    width: 326px;
+    height: 274px;
+    D120Part0 { x: 0; y: 0; }
+    D120Part1 { x: 0; y: 0; }
 }
 
 export component D120Window inherits WinDialog {
@@ -611,7 +677,7 @@ export global D124 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D124Body inherits Rectangle {
+component D124Part0 inherits Rectangle {
     width: 388px;
     height: 332px;
     WinLabel { x: 12px; y: 6px; width: 96px; height: 19px; visible: D124.c[0].visible; text: D124.c[0].text; color: D124.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
@@ -638,6 +704,11 @@ export component D124Body inherits Rectangle {
     DlgTip { x: 289px; y: 139px; width: 49px; height: 22px; visible: D124.c[13].visible; tip: D124.c[13].tip; }
     WinLabel { x: 341px; y: 139px; width: 35px; height: 22px; visible: D124.c[15].visible; text: D124.c[15].text; color: D124.c[15].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 12px; y: 167px; width: 44px; height: 22px; visible: D124.c[16].visible; text: D124.c[16].text; color: D124.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
+}
+
+component D124Part1 inherits Rectangle {
+    width: 388px;
+    height: 332px;
     WinNumUpDown { x: 58px; y: 167px; width: 60px; height: 22px; visible: D124.c[17].visible; enabled: D124.c[17].enabled; controlled: true; minimum: D124.c[18].minimum; maximum: D124.c[18].maximum; value: D124.c[18].value; edited(v) => { DialogEvents.scroll(124, 1451, v); } }
     DlgTip { x: 58px; y: 167px; width: 60px; height: 22px; visible: D124.c[17].visible; tip: D124.c[17].tip; }
     WinLabel { x: 121px; y: 167px; width: 35px; height: 22px; visible: D124.c[19].visible; text: D124.c[19].text; color: D124.c[19].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -656,6 +727,13 @@ export component D124Body inherits Rectangle {
     DlgTip { x: 247px; y: 30px; width: 63px; height: 24px; visible: D124.c[26].visible; tip: D124.c[26].tip; }
     WinButton { x: 313px; y: 30px; width: 63px; height: 24px; visible: D124.c[27].visible; text: D124.c[27].text; enabled: D124.c[27].enabled; clicked => { DialogEvents.command(124, 1137, 0); } }
     DlgTip { x: 313px; y: 30px; width: 63px; height: 24px; visible: D124.c[27].visible; tip: D124.c[27].tip; }
+}
+
+export component D124Body inherits Rectangle {
+    width: 388px;
+    height: 332px;
+    D124Part0 { x: 0; y: 0; }
+    D124Part1 { x: 0; y: 0; }
 }
 
 export component D124Window inherits WinDialog {
@@ -711,7 +789,7 @@ export global D129 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D129Body inherits Rectangle {
+component D129Part0 inherits Rectangle {
     width: 326px;
     height: 278px;
     WinLabel { x: 12px; y: 13px; width: 75px; height: 15px; visible: D129.c[0].visible; text: D129.c[0].text; color: D129.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -738,9 +816,21 @@ export component D129Body inherits Rectangle {
     WinButton { x: 121px; y: 191px; width: 84px; height: 26px; visible: D129.c[15].visible; text: D129.c[15].text; enabled: D129.c[15].enabled; clicked => { DialogEvents.command(129, 1153, 0); } }
     DlgTip { x: 121px; y: 191px; width: 84px; height: 26px; visible: D129.c[15].visible; tip: D129.c[15].tip; }
     WinButton { x: 217px; y: 159px; width: 84px; height: 26px; visible: D129.c[16].visible; text: D129.c[16].text; enabled: D129.c[16].enabled; clicked => { DialogEvents.command(129, 1155, 0); } }
+}
+
+component D129Part1 inherits Rectangle {
+    width: 326px;
+    height: 278px;
     DlgTip { x: 217px; y: 159px; width: 84px; height: 26px; visible: D129.c[16].visible; tip: D129.c[16].tip; }
     WinButton { x: 12px; y: 238px; width: 119px; height: 26px; visible: D129.c[17].visible; text: D129.c[17].text; enabled: D129.c[17].enabled; clicked => { DialogEvents.command(129, 1, 0); } }
     WinButton { x: 226px; y: 238px; width: 88px; height: 26px; visible: D129.c[18].visible; text: D129.c[18].text; enabled: D129.c[18].enabled; clicked => { DialogEvents.command(129, 2, 0); } }
+}
+
+export component D129Body inherits Rectangle {
+    width: 326px;
+    height: 278px;
+    D129Part0 { x: 0; y: 0; }
+    D129Part1 { x: 0; y: 0; }
 }
 
 export component D129Window inherits WinDialog {
@@ -1038,7 +1128,7 @@ export global D137 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D137Body inherits Rectangle {
+component D137Part0 inherits Rectangle {
     width: 558px;
     height: 262px;
     WinGroupFrame { x: 12px; y: 13px; width: 100px; height: 146px; visible: D137.c[0].visible; caption: D137.c[0].text; }
@@ -1065,6 +1155,11 @@ export component D137Body inherits Rectangle {
     DlgTip { x: 226px; y: 64px; width: 77px; height: 22px; visible: D137.c[11].visible; tip: D137.c[11].tip; }
     WinButton { x: 226px; y: 94px; width: 77px; height: 22px; visible: D137.c[12].visible; text: D137.c[12].text; enabled: D137.c[12].enabled; clicked => { DialogEvents.command(137, 1199, 0); } }
     DlgTip { x: 226px; y: 94px; width: 77px; height: 22px; visible: D137.c[12].visible; tip: D137.c[12].tip; }
+}
+
+component D137Part1 inherits Rectangle {
+    width: 558px;
+    height: 262px;
     WinButton { x: 226px; y: 124px; width: 77px; height: 22px; visible: D137.c[13].visible; text: D137.c[13].text; enabled: D137.c[13].enabled; clicked => { DialogEvents.command(137, 1201, 0); } }
     DlgTip { x: 226px; y: 124px; width: 77px; height: 22px; visible: D137.c[13].visible; tip: D137.c[13].tip; }
     WinGroupFrame { x: 334px; y: 13px; width: 212px; height: 146px; visible: D137.c[14].visible; caption: D137.c[14].text; }
@@ -1089,7 +1184,20 @@ export component D137Body inherits Rectangle {
     DlgTip { x: 373px; y: 184px; width: 79px; height: 22px; visible: D137.c[26].visible; tip: D137.c[26].tip; }
     WinButton { x: 453px; y: 184px; width: 79px; height: 22px; visible: D137.c[27].visible; text: D137.c[27].text; enabled: D137.c[27].enabled; clicked => { DialogEvents.command(137, 1209, 0); } }
     DlgTip { x: 453px; y: 184px; width: 79px; height: 22px; visible: D137.c[27].visible; tip: D137.c[27].tip; }
+}
+
+component D137Part2 inherits Rectangle {
+    width: 558px;
+    height: 262px;
     WinButton { x: 234px; y: 223px; width: 88px; height: 26px; visible: D137.c[28].visible; text: D137.c[28].text; enabled: D137.c[28].enabled; clicked => { DialogEvents.command(137, 1, 0); } }
+}
+
+export component D137Body inherits Rectangle {
+    width: 558px;
+    height: 262px;
+    D137Part0 { x: 0; y: 0; }
+    D137Part1 { x: 0; y: 0; }
+    D137Part2 { x: 0; y: 0; }
 }
 
 export component D137Window inherits WinDialog {
@@ -1193,7 +1301,7 @@ export global D140 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D140Body inherits Rectangle {
+component D140Part0 inherits Rectangle {
     width: 326px;
     height: 272px;
     WinLabel { x: 12px; y: 13px; width: 77px; height: 15px; visible: D140.c[0].visible; text: D140.c[0].text; color: D140.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -1220,6 +1328,11 @@ export component D140Body inherits Rectangle {
     WinRadioButton { x: 138px; y: 141px; width: 65px; height: 19px; visible: D140.c[12].visible; text: D140.c[12].text; enabled: D140.c[12].enabled; checked: D140.c[12].checked; clicked => { DialogEvents.command(140, 1232, 0); } }
     DlgTip { x: 138px; y: 141px; width: 65px; height: 19px; visible: D140.c[12].visible; tip: D140.c[12].tip; }
     WinLabel { x: 12px; y: 171px; width: 52px; height: 22px; visible: D140.c[13].visible; text: D140.c[13].text; color: D140.c[13].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
+}
+
+component D140Part1 inherits Rectangle {
+    width: 326px;
+    height: 272px;
     DlgEdit { x: 79px; y: 171px; width: 84px; height: 22px; visible: D140.c[14].visible; text: D140.c[14].text; read-only: false; enabled: D140.c[14].enabled; plain: D140.c[14].plain-edit; edited(t) => { DialogEvents.text(140, 1233, t); DialogEvents.command(140, 1233, 768); } commit(t) => { DialogEvents.text(140, 1233, t); DialogEvents.command(140, 1233, 512); } revert => { DialogEvents.command(140, 1233, 33035); } default-button => { DialogEvents.command(140, 1, 0); } }
     DlgTip { x: 79px; y: 171px; width: 84px; height: 22px; visible: D140.c[14].visible; tip: D140.c[14].tip; }
     WinLabel { x: 170px; y: 171px; width: 56px; height: 22px; visible: D140.c[15].visible; text: D140.c[15].text; color: D140.c[15].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -1228,6 +1341,13 @@ export component D140Body inherits Rectangle {
     WinLabel { x: 170px; y: 199px; width: 49px; height: 22px; visible: D140.c[17].visible; text: D140.c[17].text; color: D140.c[17].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinButton { x: 12px; y: 232px; width: 126px; height: 26px; visible: D140.c[18].visible; text: D140.c[18].text; enabled: D140.c[18].enabled; clicked => { DialogEvents.command(140, 1, 0); } }
     WinButton { x: 226px; y: 232px; width: 88px; height: 26px; visible: D140.c[19].visible; text: D140.c[19].text; enabled: D140.c[19].enabled; clicked => { DialogEvents.command(140, 2, 0); } }
+}
+
+export component D140Body inherits Rectangle {
+    width: 326px;
+    height: 272px;
+    D140Part0 { x: 0; y: 0; }
+    D140Part1 { x: 0; y: 0; }
 }
 
 export component D140Window inherits WinDialog {
@@ -1293,7 +1413,7 @@ export global D142 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D142Body inherits Rectangle {
+component D142Part0 inherits Rectangle {
     width: 616px;
     height: 362px;
     GlArea { x: 12px; y: 13px; width: 228px; height: 158px; visible: D142.c[0].visible; slot: 9306112; }   // SynthWaveClass
@@ -1320,6 +1440,11 @@ export component D142Body inherits Rectangle {
     DlgTip { x: 313px; y: 139px; width: 51px; height: 19px; visible: D142.c[10].visible; tip: D142.c[10].tip; }
     WinRadioButton { x: 247px; y: 161px; width: 79px; height: 19px; visible: D142.c[11].visible; text: D142.c[11].text; enabled: D142.c[11].enabled; checked: D142.c[11].checked; clicked => { DialogEvents.command(142, 1272, 0); } }
     DlgTip { x: 247px; y: 161px; width: 79px; height: 19px; visible: D142.c[11].visible; tip: D142.c[11].tip; }
+}
+
+component D142Part1 inherits Rectangle {
+    width: 616px;
+    height: 362px;
     WinLabel { x: 12px; y: 180px; width: 38px; height: 15px; visible: D142.c[12].visible; text: D142.c[12].text; color: D142.c[12].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 51px; y: 176px; width: 51px; height: 24px; visible: D142.c[13].visible; enabled: D142.c[13].enabled; controlled: true; minimum: D142.c[14].minimum; maximum: D142.c[14].maximum; value: D142.c[14].value; edited(v) => { DialogEvents.scroll(142, 1249, v); } }
     DlgTip { x: 51px; y: 176px; width: 51px; height: 24px; visible: D142.c[13].visible; tip: D142.c[13].tip; }
@@ -1344,6 +1469,11 @@ export component D142Body inherits Rectangle {
     WinButton { x: 133px; y: 257px; width: 44px; height: 24px; visible: D142.c[26].visible; text: D142.c[26].text; enabled: D142.c[26].enabled; clicked => { DialogEvents.command(142, 1256, 0); } }
     DlgTip { x: 133px; y: 257px; width: 44px; height: 24px; visible: D142.c[26].visible; tip: D142.c[26].tip; }
     WinButton { x: 178px; y: 257px; width: 51px; height: 24px; visible: D142.c[27].visible; text: D142.c[27].text; enabled: D142.c[27].enabled; clicked => { DialogEvents.command(142, 1257, 0); } }
+}
+
+component D142Part2 inherits Rectangle {
+    width: 616px;
+    height: 362px;
     DlgTip { x: 178px; y: 257px; width: 51px; height: 24px; visible: D142.c[27].visible; tip: D142.c[27].tip; }
     WinButton { x: 24px; y: 287px; width: 52px; height: 24px; visible: D142.c[28].visible; text: D142.c[28].text; enabled: D142.c[28].enabled; clicked => { DialogEvents.command(142, 1258, 0); } }
     DlgTip { x: 24px; y: 287px; width: 52px; height: 24px; visible: D142.c[28].visible; tip: D142.c[28].tip; }
@@ -1368,6 +1498,11 @@ export component D142Body inherits Rectangle {
     WinButton { x: 551px; y: 193px; width: 42px; height: 24px; visible: D142.c[42].visible; text: D142.c[42].text; enabled: D142.c[42].enabled; clicked => { DialogEvents.command(142, 1277, 0); } }
     DlgTip { x: 551px; y: 193px; width: 42px; height: 24px; visible: D142.c[42].visible; tip: D142.c[42].tip; }
     WinButton { x: 551px; y: 218px; width: 42px; height: 24px; visible: D142.c[43].visible; text: D142.c[43].text; enabled: D142.c[43].enabled; clicked => { DialogEvents.command(142, 1278, 0); } }
+}
+
+component D142Part3 inherits Rectangle {
+    width: 616px;
+    height: 362px;
     DlgTip { x: 551px; y: 218px; width: 42px; height: 24px; visible: D142.c[43].visible; tip: D142.c[43].tip; }
     WinButton { x: 551px; y: 242px; width: 42px; height: 24px; visible: D142.c[44].visible; text: D142.c[44].text; enabled: D142.c[44].enabled; clicked => { DialogEvents.command(142, 1279, 0); } }
     DlgTip { x: 551px; y: 242px; width: 42px; height: 24px; visible: D142.c[44].visible; tip: D142.c[44].tip; }
@@ -1378,6 +1513,15 @@ export component D142Body inherits Rectangle {
     WinNumUpDown { x: 555px; y: 291px; width: 46px; height: 24px; visible: D142.c[49].visible; enabled: D142.c[49].enabled; controlled: true; minimum: D142.c[50].minimum; maximum: D142.c[50].maximum; value: D142.c[50].value; edited(v) => { DialogEvents.scroll(142, 1276, v); } }
     DlgTip { x: 555px; y: 291px; width: 46px; height: 24px; visible: D142.c[49].visible; tip: D142.c[49].tip; }
     WinButton { x: 262px; y: 322px; width: 88px; height: 26px; visible: D142.c[51].visible; text: D142.c[51].text; enabled: D142.c[51].enabled; clicked => { DialogEvents.command(142, 1, 0); } }
+}
+
+export component D142Body inherits Rectangle {
+    width: 616px;
+    height: 362px;
+    D142Part0 { x: 0; y: 0; }
+    D142Part1 { x: 0; y: 0; }
+    D142Part2 { x: 0; y: 0; }
+    D142Part3 { x: 0; y: 0; }
 }
 
 export component D142Window inherits WinDialog {
@@ -1463,7 +1607,7 @@ export global D146 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D146Body inherits Rectangle {
+component D146Part0 inherits Rectangle {
     width: 592px;
     height: 242px;
     WinGroupFrame { x: 12px; y: 13px; width: 331px; height: 182px; visible: D146.c[0].visible; caption: D146.c[0].text; }
@@ -1490,6 +1634,11 @@ export component D146Body inherits Rectangle {
     DlgTip { x: 434px; y: 62px; width: 74px; height: 22px; visible: D146.c[13].visible; tip: D146.c[13].tip; }
     WinLabel { x: 513px; y: 66px; width: 24px; height: 15px; visible: D146.c[15].visible; text: D146.c[15].text; color: D146.c[15].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 360px; y: 90px; width: 72px; height: 22px; visible: D146.c[16].visible; text: D146.c[16].text; color: D146.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
+}
+
+component D146Part1 inherits Rectangle {
+    width: 592px;
+    height: 242px;
     WinComboBox { x: 434px; y: 90px; width: 80px; height: 21px; visible: D146.c[17].visible; model: D146.c[17].items; current-index: D146.c[17].index; selected(i) => { DialogEvents.select(146, 1295, i); DialogEvents.command(146, 1295, 1); } }
     DlgTip { x: 434px; y: 90px; width: 80px; height: 21px; visible: D146.c[17].visible; tip: D146.c[17].tip; }
     WinListBox { x: 362px; y: 60px; width: 189px; height: 66px; visible: D146.c[18].visible; enabled: D146.c[18].enabled; items: D146.c[18].items; current: D146.c[18].index; selected(i) => { DialogEvents.select(146, 1535, i); DialogEvents.command(146, 1535, 1); } double-clicked(i) => { DialogEvents.command(146, 1535, 2); } }
@@ -1509,6 +1658,13 @@ export component D146Body inherits Rectangle {
     WinButton { x: 523px; y: 163px; width: 49px; height: 22px; visible: D146.c[27].visible; text: D146.c[27].text; enabled: D146.c[27].enabled; clicked => { DialogEvents.command(146, 1313, 0); } }
     DlgTip { x: 523px; y: 163px; width: 49px; height: 22px; visible: D146.c[27].visible; tip: D146.c[27].tip; }
     WinButton { x: 250px; y: 202px; width: 88px; height: 26px; visible: D146.c[28].visible; text: D146.c[28].text; enabled: D146.c[28].enabled; clicked => { DialogEvents.command(146, 1, 0); } }
+}
+
+export component D146Body inherits Rectangle {
+    width: 592px;
+    height: 242px;
+    D146Part0 { x: 0; y: 0; }
+    D146Part1 { x: 0; y: 0; }
 }
 
 export component D146Window inherits WinDialog {
@@ -1532,7 +1688,7 @@ export global D147 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D147Body inherits Rectangle {
+component D147Part0 inherits Rectangle {
     width: 354px;
     height: 309px;
     WinGroupFrame { x: 12px; y: 13px; width: 329px; height: 81px; visible: D147.c[0].visible; caption: D147.c[0].text; }
@@ -1559,6 +1715,11 @@ export component D147Body inherits Rectangle {
     WinLabel { x: 194px; y: 144px; width: 110px; height: 15px; visible: D147.c[12].visible; text: D147.c[12].text; color: D147.c[12].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 156px; y: 161px; width: 186px; height: 22px; visible: D147.c[13].visible; text: D147.c[13].text; color: D147.c[13].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     DlgTip { x: 156px; y: 161px; width: 186px; height: 22px; visible: D147.c[13].visible; tip: D147.c[13].tip; }
+}
+
+component D147Part1 inherits Rectangle {
+    width: 354px;
+    height: 309px;
     WinLabel { x: 191px; y: 188px; width: 116px; height: 15px; visible: D147.c[14].visible; text: D147.c[14].text; color: D147.c[14].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 156px; y: 204px; width: 186px; height: 22px; visible: D147.c[15].visible; text: D147.c[15].text; color: D147.c[15].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     DlgTip { x: 156px; y: 204px; width: 186px; height: 22px; visible: D147.c[15].visible; tip: D147.c[15].tip; }
@@ -1566,6 +1727,13 @@ export component D147Body inherits Rectangle {
     WinNumUpDown { x: 236px; y: 240px; width: 63px; height: 22px; visible: D147.c[17].visible; enabled: D147.c[17].enabled; controlled: true; minimum: D147.c[18].minimum; maximum: D147.c[18].maximum; value: D147.c[18].value; edited(v) => { DialogEvents.scroll(147, 1312, v); } }
     DlgTip { x: 236px; y: 240px; width: 63px; height: 22px; visible: D147.c[17].visible; tip: D147.c[17].tip; }
     WinButton { x: 133px; y: 270px; width: 88px; height: 26px; visible: D147.c[19].visible; text: D147.c[19].text; enabled: D147.c[19].enabled; clicked => { DialogEvents.command(147, 1, 0); } }
+}
+
+export component D147Body inherits Rectangle {
+    width: 354px;
+    height: 309px;
+    D147Part0 { x: 0; y: 0; }
+    D147Part1 { x: 0; y: 0; }
 }
 
 export component D147Window inherits WinDialog {
@@ -1783,7 +1951,7 @@ export global D155 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D155Body inherits Rectangle {
+component D155Part0 inherits Rectangle {
     width: 331px;
     height: 191px;
     WinLabel { x: 33px; y: 17px; width: 46px; height: 15px; visible: D155.c[0].visible; text: D155.c[0].text; color: D155.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -1810,7 +1978,19 @@ export component D155Body inherits Rectangle {
     WinButton { x: 131px; y: 152px; width: 66px; height: 26px; visible: D155.c[12].visible; text: D155.c[12].text; enabled: D155.c[12].enabled; clicked => { DialogEvents.command(155, 1524, 0); } }
     DlgTip { x: 131px; y: 152px; width: 66px; height: 26px; visible: D155.c[12].visible; tip: D155.c[12].tip; }
     WinButton { x: 252px; y: 152px; width: 66px; height: 26px; visible: D155.c[13].visible; text: D155.c[13].text; enabled: D155.c[13].enabled; clicked => { DialogEvents.command(155, 1528, 0); } }
+}
+
+component D155Part1 inherits Rectangle {
+    width: 331px;
+    height: 191px;
     DlgTip { x: 252px; y: 152px; width: 66px; height: 26px; visible: D155.c[13].visible; tip: D155.c[13].tip; }
+}
+
+export component D155Body inherits Rectangle {
+    width: 331px;
+    height: 191px;
+    D155Part0 { x: 0; y: 0; }
+    D155Part1 { x: 0; y: 0; }
 }
 
 export component D155Window inherits WinDialog {
@@ -1879,7 +2059,7 @@ export global D157 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D157Body inherits Rectangle {
+component D157Part0 inherits Rectangle {
     width: 429px;
     height: 424px;
     WinGroupFrame { x: 12px; y: 13px; width: 404px; height: 54px; visible: D157.c[0].visible; caption: D157.c[0].text; }
@@ -1906,6 +2086,11 @@ export component D157Body inherits Rectangle {
     DlgTip { x: 100px; y: 219px; width: 122px; height: 24px; visible: D157.c[13].visible; tip: D157.c[13].tip; }
     WinLabel { x: 16px; y: 251px; width: 77px; height: 15px; visible: D157.c[14].visible; text: D157.c[14].text; color: D157.c[14].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     GlArea { x: 100px; y: 248px; width: 122px; height: 24px; visible: D157.c[15].visible; slot: 10289167; }   // OctaColorSelectClass
+}
+
+component D157Part1 inherits Rectangle {
+    width: 429px;
+    height: 424px;
     DlgTip { x: 100px; y: 248px; width: 122px; height: 24px; visible: D157.c[15].visible; tip: D157.c[15].tip; }
     WinLabel { x: 224px; y: 167px; width: 60px; height: 15px; visible: D157.c[16].visible; text: D157.c[16].text; color: D157.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     GlArea { x: 289px; y: 163px; width: 122px; height: 24px; visible: D157.c[17].visible; slot: 10289169; }   // OctaColorSelectClass
@@ -1927,6 +2112,13 @@ export component D157Body inherits Rectangle {
     WinNumUpDown { x: 346px; y: 311px; width: 60px; height: 24px; visible: D157.c[30].visible; enabled: D157.c[30].enabled; controlled: true; minimum: D157.c[31].minimum; maximum: D157.c[31].maximum; value: D157.c[31].value; edited(v) => { DialogEvents.scroll(157, 1374, v); } }
     DlgTip { x: 346px; y: 311px; width: 60px; height: 24px; visible: D157.c[30].visible; tip: D157.c[30].tip; }
     WinButton { x: 170px; y: 384px; width: 88px; height: 26px; visible: D157.c[32].visible; text: D157.c[32].text; enabled: D157.c[32].enabled; clicked => { DialogEvents.command(157, 1, 0); } }
+}
+
+export component D157Body inherits Rectangle {
+    width: 429px;
+    height: 424px;
+    D157Part0 { x: 0; y: 0; }
+    D157Part1 { x: 0; y: 0; }
 }
 
 export component D157Window inherits WinDialog {
@@ -2200,7 +2392,7 @@ export global D171 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D171Body inherits Rectangle {
+component D171Part0 inherits Rectangle {
     width: 597px;
     height: 223px;
     WinGroupFrame { x: 12px; y: 13px; width: 334px; height: 139px; visible: D171.c[0].visible; caption: D171.c[0].text; }
@@ -2227,12 +2419,24 @@ export component D171Body inherits Rectangle {
     DlgTip { x: 368px; y: 49px; width: 142px; height: 21px; visible: D171.c[13].visible; tip: D171.c[13].tip; }
     WinCheckBox { x: 368px; y: 69px; width: 205px; height: 21px; visible: D171.c[14].visible; text: D171.c[14].text; enabled: D171.c[14].enabled; checked: D171.c[14].checked; toggled => { DialogEvents.command(171, 1454, 0); } }
     DlgTip { x: 368px; y: 69px; width: 205px; height: 21px; visible: D171.c[14].visible; tip: D171.c[14].tip; }
+}
+
+component D171Part1 inherits Rectangle {
+    width: 597px;
+    height: 223px;
     WinCheckBox { x: 368px; y: 90px; width: 205px; height: 21px; visible: D171.c[15].visible; text: D171.c[15].text; enabled: D171.c[15].enabled; checked: D171.c[15].checked; toggled => { DialogEvents.command(171, 1458, 0); } }
     DlgTip { x: 368px; y: 90px; width: 205px; height: 21px; visible: D171.c[15].visible; tip: D171.c[15].tip; }
     WinLabel { x: 368px; y: 111px; width: 65px; height: 22px; visible: D171.c[16].visible; text: D171.c[16].text; color: D171.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinComboBox { x: 436px; y: 111px; width: 138px; height: 21px; visible: D171.c[17].visible; model: D171.c[17].items; current-index: D171.c[17].index; selected(i) => { DialogEvents.select(171, 1456, i); DialogEvents.command(171, 1456, 1); } }
     DlgTip { x: 436px; y: 111px; width: 138px; height: 21px; visible: D171.c[17].visible; tip: D171.c[17].tip; }
     WinButton { x: 254px; y: 184px; width: 88px; height: 26px; visible: D171.c[18].visible; text: D171.c[18].text; enabled: D171.c[18].enabled; clicked => { DialogEvents.command(171, 1, 0); } }
+}
+
+export component D171Body inherits Rectangle {
+    width: 597px;
+    height: 223px;
+    D171Part0 { x: 0; y: 0; }
+    D171Part1 { x: 0; y: 0; }
 }
 
 export component D171Window inherits WinDialog {
@@ -2256,7 +2460,7 @@ export global D173 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D173Body inherits Rectangle {
+component D173Part0 inherits Rectangle {
     width: 502px;
     height: 221px;
     WinLabel { x: 12px; y: 15px; width: 40px; height: 15px; visible: D173.c[0].visible; text: D173.c[0].text; color: D173.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
@@ -2283,6 +2487,11 @@ export component D173Body inherits Rectangle {
     WinButton { x: 413px; y: 39px; width: 77px; height: 24px; visible: D173.c[13].visible; text: D173.c[13].text; enabled: D173.c[13].enabled; clicked => { DialogEvents.command(173, 1467, 0); } }
     DlgTip { x: 413px; y: 39px; width: 77px; height: 24px; visible: D173.c[13].visible; tip: D173.c[13].tip; }
     WinButton { x: 12px; y: 68px; width: 60px; height: 24px; visible: D173.c[14].visible; text: D173.c[14].text; enabled: D173.c[14].enabled; clicked => { DialogEvents.command(173, 1469, 0); } }
+}
+
+component D173Part1 inherits Rectangle {
+    width: 502px;
+    height: 221px;
     DlgTip { x: 12px; y: 68px; width: 60px; height: 24px; visible: D173.c[14].visible; tip: D173.c[14].tip; }
     WinButton { x: 74px; y: 68px; width: 63px; height: 24px; visible: D173.c[15].visible; text: D173.c[15].text; enabled: D173.c[15].enabled; clicked => { DialogEvents.command(173, 1470, 0); } }
     DlgTip { x: 74px; y: 68px; width: 63px; height: 24px; visible: D173.c[15].visible; tip: D173.c[15].tip; }
@@ -2293,6 +2502,13 @@ export component D173Body inherits Rectangle {
     DlgTip { x: 336px; y: 68px; width: 154px; height: 24px; visible: D173.c[18].visible; tip: D173.c[18].tip; }
     GlArea { x: 12px; y: 96px; width: 478px; height: 111px; visible: D173.c[19].visible; slot: 11337747; }   // HexEditClass
     DlgTip { x: 12px; y: 96px; width: 478px; height: 111px; visible: D173.c[19].visible; tip: D173.c[19].tip; }
+}
+
+export component D173Body inherits Rectangle {
+    width: 502px;
+    height: 221px;
+    D173Part0 { x: 0; y: 0; }
+    D173Part1 { x: 0; y: 0; }
 }
 
 export component D173Window inherits WinDialog {
@@ -2345,7 +2561,7 @@ export global D178 {
     in-out property <[DlgCtrl]> c;
 }
 
-export component D178Body inherits Rectangle {
+component D178Part0 inherits Rectangle {
     width: 534px;
     height: 221px;
     WinGroupFrame { x: 12px; y: 13px; width: 178px; height: 139px; visible: D178.c[0].visible; caption: D178.c[0].text; }
@@ -2372,6 +2588,11 @@ export component D178Body inherits Rectangle {
     DlgTip { x: 287px; y: 60px; width: 68px; height: 22px; visible: D178.c[19].visible; tip: D178.c[19].tip; }
     WinLabel { x: 205px; y: 88px; width: 77px; height: 22px; visible: D178.c[21].visible; text: D178.c[21].text; color: D178.c[21].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 285px; y: 88px; width: 68px; height: 22px; visible: D178.c[22].visible; enabled: D178.c[22].enabled; controlled: true; minimum: D178.c[23].minimum; maximum: D178.c[23].maximum; value: D178.c[23].value; edited(v) => { DialogEvents.scroll(178, 1488, v); } }
+}
+
+component D178Part1 inherits Rectangle {
+    width: 534px;
+    height: 221px;
     DlgTip { x: 285px; y: 88px; width: 68px; height: 22px; visible: D178.c[22].visible; tip: D178.c[22].tip; }
     WinLabel { x: 205px; y: 116px; width: 77px; height: 22px; visible: D178.c[24].visible; text: D178.c[24].text; color: D178.c[24].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinNumUpDown { x: 285px; y: 116px; width: 68px; height: 22px; visible: D178.c[25].visible; enabled: D178.c[25].enabled; controlled: true; minimum: D178.c[26].minimum; maximum: D178.c[26].maximum; value: D178.c[26].value; edited(v) => { DialogEvents.scroll(178, 1499, v); } }
@@ -2392,6 +2613,13 @@ export component D178Body inherits Rectangle {
     WinNumUpDown { x: 446px; y: 116px; width: 68px; height: 22px; visible: D178.c[40].visible; enabled: D178.c[40].enabled; controlled: true; minimum: D178.c[41].minimum; maximum: D178.c[41].maximum; value: D178.c[41].value; edited(v) => { DialogEvents.scroll(178, 1501, v); } }
     DlgTip { x: 446px; y: 116px; width: 68px; height: 22px; visible: D178.c[40].visible; tip: D178.c[40].tip; }
     WinButton { x: 222px; y: 182px; width: 88px; height: 26px; visible: D178.c[42].visible; text: D178.c[42].text; enabled: D178.c[42].enabled; clicked => { DialogEvents.command(178, 1, 0); } }
+}
+
+export component D178Body inherits Rectangle {
+    width: 534px;
+    height: 221px;
+    D178Part0 { x: 0; y: 0; }
+    D178Part1 { x: 0; y: 0; }
 }
 
 export component D178Window inherits WinDialog {

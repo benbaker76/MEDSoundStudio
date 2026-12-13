@@ -55,11 +55,31 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ui/main.slint)
     slint_target_sources(MED ui/main.slint)
 endif()
 
+# The executable's icon, as each system wants it (tools/make_app_icon.py
+# makes them from art/med-icon.svg). The window icon at run time is
+# app/resources/WindowIcon.h, set with SDL_SetWindowIcon.
+if(WIN32)
+    set(MED_ICO "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/MED.ico")
+    configure_file(platform/windows/MED.rc.in "${CMAKE_CURRENT_BINARY_DIR}/MED.rc" @ONLY)
+    target_sources(MED PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/MED.rc")
+    # CMake doesn't scan .rc files: the icon in the build graph, or it's never rebuilt
+    set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/MED.rc" PROPERTIES OBJECT_DEPENDS "${MED_ICO}")
+elseif(APPLE AND NOT EMSCRIPTEN)
+    set(MED_ICNS "${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/MED.icns")
+    target_sources(MED PRIVATE "${MED_ICNS}")
+    set_source_files_properties("${MED_ICNS}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    set_target_properties(MED PROPERTIES MACOSX_BUNDLE_ICON_FILE MED.icns)
+endif()
+
 target_link_libraries(MED PRIVATE med::med SDL3::SDL3-static rtmidi Slint::Slint)
 
 if(MSVC)
     target_compile_options(MED PRIVATE /W4 /permissive- /utf-8)
-    target_compile_definitions(MED PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)
+    # NOUSER: winuser.h (which SDL's GL header pulls in) defines IDOK,
+    # MB_OK, BN_CLICKED, MessageBox ... as macros, the names the dialog ports
+    # use for MED's own constants. The one file that needs the user API
+    # (vst/NativeWindow.cpp) undefines it.
+    target_compile_definitions(MED PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN NOUSER)
 else()
     target_compile_options(MED PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()

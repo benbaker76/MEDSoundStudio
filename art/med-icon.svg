@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- MED SoundStudio's icon: the original's CD (H:\CD.ICO, 16x16) drawn flat,
+       in the app's palette. The tile, the disc, its tracks, the reflection the
+       original had in pink, the hub. -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#1E2128"/>
+  <circle cx="128" cy="128" r="96" fill="#4C8DD6"/>
+  <path d="M128 128 L128 32 A96 96 0 0 1 211.1 80 Z" fill="#7FB3EA"/>
+  <path d="M128 128 L44.9 176 A96 96 0 0 1 32 128 Z" fill="#7FB3EA"/>
+  <path d="M128 128 L211.1 80 A96 96 0 0 1 222.5 112 Z" fill="#E58FA6"/>
+  <circle cx="128" cy="128" r="78" fill="none" stroke="#1E2128" stroke-opacity="0.18" stroke-width="3"/>
+  <circle cx="128" cy="128" r="62" fill="none" stroke="#1E2128" stroke-opacity="0.18" stroke-width="3"/>
+  <circle cx="128" cy="128" r="34" fill="#C9DDF4"/>
+  <circle cx="128" cy="128" r="14" fill="#1E2128"/>
+</svg>

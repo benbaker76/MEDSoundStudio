@@ -1,3 +1,14 @@
+// The Win32 user API (SetParent, GetClientRect ...), which the rest of the
+// app keeps out with NOUSER (app/CMakeLists.txt), before anything includes
+// windows.h.
+#if defined(_WIN32)
+#undef NOUSER
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
+
 #include "vst/NativeWindow.h"
 
 #include <slint.h>

@@ -75,6 +75,9 @@ SBS_VERT = 0x1
 # 7 x 15 base units to keep MED's texts from being cut.
 BASE_X, BASE_Y = 7, 15
 
+# Elements per generated part component (see gen_slint).
+PART_LINES = 24
+
 
 def px_x(d):
     return round(d * BASE_X / 4)
@@ -190,10 +193,8 @@ def gen_slint():
               "    in-out property <bool> modal: true;",
               f"    in-out property <string> title: \"{esc(d['caption'])}\";",
               "    in-out property <[DlgCtrl]> c;",
-              "}", "",
-              f"export component {g}Body inherits Rectangle {{",
-              f"    width: {px_x(d['cx'])}px;",
-              f"    height: {px_y(d['cy'])}px;"]
+              "}", ""]
+        body_at = len(L)
         for i, c in enumerate(ctrls):
             if c.get("merged"):
                 continue
@@ -281,6 +282,20 @@ def gen_slint():
                     tw = w + px_x(c["buddy"]["cx"])
                 th = 21 if k == "combo" else h
                 L.append(f"    DlgTip {{ x: {x}px; y: {y}px; width: {tw}px; height: {th}px; {vis} tip: {m}.tip; }}")
+        # The controls, in parts of at most PART_LINES elements: MSVC stops at
+        # 128 nested blocks, and Slint's generated item_geometry is one
+        # else-if per element of a component.
+        controls = L[body_at:]
+        del L[body_at:]
+        size = f"    width: {px_x(d['cx'])}px;\n    height: {px_y(d['cy'])}px;"
+        parts = [controls[j:j + PART_LINES] for j in range(0, len(controls), PART_LINES)]
+        if len(parts) > 1:
+            for n, part in enumerate(parts):
+                L += [f"component {g}Part{n} inherits Rectangle {{", size] + part + ["}", ""]
+            L += [f"export component {g}Body inherits Rectangle {{", size]
+            L += [f"    {g}Part{n} {{ x: 0; y: 0; }}" for n in range(len(parts))]
+        else:
+            L += [f"export component {g}Body inherits Rectangle {{", size] + controls
         L += ["}", "",
               f"export component {g}Window inherits WinDialog {{",
               f"    title: {g}.title;",

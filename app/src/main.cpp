@@ -9,6 +9,9 @@
 //     40043 the sample editor ...), for checks by screenshot.
 //     MED_PROBE=1: log the player / render / position state twice a second.
 #include "App.h"
+
+// WinMain on Windows (the executable is a GUI one), main elsewhere.
+#include <SDL3/SDL_main.h>
 #include "Commands.h"
 #include "MedHost.h"
 #include "dialogs/Dialog.h"
@@ -21,6 +24,7 @@
 #include "mainwin/StatusMsg.h"
 #include "platform/SdlSlintPlatform.h"
 #include "ui/Startup.h"
+#include "WindowIcon.h"
 
 #include <med/AppState.h>
 #include <med/Config.h>
@@ -298,6 +302,17 @@ int main(int argc, char** argv)
         SDL_Log("SDL_CreateWindow: %s", SDL_GetError());
         return 1;
     }
+#if !defined(__EMSCRIPTEN__) && !defined(__APPLE__)
+    // the title bar's and taskbar's icon (Windows takes the exe's for its
+    // shell; X11 and Wayland only know this one). macOS uses the bundle's.
+    if (SDL_IOStream* io = SDL_IOFromConstMem(kWindowIconPng, sizeof kWindowIconPng)) {
+        if (SDL_Surface* icon = SDL_LoadPNG_IO(io, true)) {
+            if (!SDL_SetWindowIcon(g_app.window, icon))
+                SDL_Log("window icon: %s", SDL_GetError());
+            SDL_DestroySurface(icon);
+        }
+    }
+#endif
     g_app.context = SDL_GL_CreateContext(g_app.window);
     if (!g_app.context) {
         SDL_Log("SDL_GL_CreateContext: %s", SDL_GetError());
@@ -343,7 +358,7 @@ int main(int argc, char** argv)
         // The key colour: one step of blue off the views' ground.
         const uint32_t ground = g_app.editors.Ground();
         const uint32_t key = (ground & 0xFFFF00) | ((ground & 0xFF) ^ 1);
-        (*g_app.ui)->global<GlInput>().set_key(slint::Color::from_rgb_uint8(key >> 16, (key >> 8) & 0xFF, key & 0xFF));
+        (*g_app.ui)->global<GlInput>().set_key(slint::Color::from_rgb_uint8(uint8_t(key >> 16), uint8_t(key >> 8), uint8_t(key)));
         if (auto* a = g_app.platform->Adapter())
             a->SetKeyColor(key);
     }
