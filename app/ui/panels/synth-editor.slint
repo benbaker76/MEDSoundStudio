@@ -2,13 +2,117 @@
 // modeless synth sound editor, a dialog with a menu bar. Its window is
 // drawn here (a WinDialog with the menu row over D142Body) and shown as a
 // layer over the main window; its state for C++ is in SynthEdUi, which
-// main.slint re-exports.
+// main.slint re-exports. The Change Volume (144) and Stretch (145) dialogs
+// it opens are drawn here too, over it.
 
-import { Win } from "../win.slint";
-import { GlArea } from "../glarea.slint";
+import { Win, WinDialog } from "../win.slint";
+import { D142, D142Body, D144, D144Body, D145, D145Body } from "../generated/dialogs.slint";
 
 export global SynthEdUi {
+    // the editor is open (app/src/synthed/SynthEdDlg.cpp)
+    in-out property <bool> shown;
+    // MENU 143's popups (File, Presets, Tools)
+    in property <[string]> menu-titles: ["File", "Presets", "Tools"];
+    // 144 / 145 while one of the Tools dialogs is open, else 0
+    in-out property <int> sub-dialog;
+    // a menu title clicked: its popup at (x, y), window coordinates
+    callback menu(int, length, length);
+    // the close box / Esc (IDCANCEL), Enter (IDOK)
+    callback close();
+    callback accept();
+    // the same for the Tools dialog over it: IDOK 1 / IDCANCEL 2
+    callback sub-command(int);
+}
+
+component MenuTitle inherits Rectangle {
+    in property <string> text;
+    callback clicked(length, length);
+    width: label.preferred-width + 14px;
+    background: ta.pressed ? Win.menu-hover : ta.has-hover ? Win.item-hover : transparent;
+    label := Text {
+        text: root.text;
+        font-size: Win.ui-font-size;
+        color: Win.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    ta := TouchArea {
+        clicked => { root.clicked(root.absolute-position.x, root.absolute-position.y + root.height); }
+    }
 }
 
 export component SynthEditorLayer inherits Rectangle {
+    property <length> menu-h: 21px;
+
+    if SynthEdUi.shown: WinDialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: D142.title;
+        modal: false;
+        client-width: 616px;
+        client-height: 362px + root.menu-h + 1px;
+        close => { SynthEdUi.close(); }
+        cancelled => { SynthEdUi.close(); }
+        accepted => { SynthEdUi.accept(); }
+
+        // MENU 143 as the window's menu bar
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: 616px;
+            height: root.menu-h;
+            background: Win.window;
+            HorizontalLayout {
+                padding-left: 2px;
+                for t[i] in SynthEdUi.menu-titles: MenuTitle {
+                    text: t;
+                    clicked(x, y) => { SynthEdUi.menu(i, x, y); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+            }
+        }
+        Rectangle {
+            x: 0;
+            y: root.menu-h;
+            width: 616px;
+            height: 1px;
+            background: Win.line;
+        }
+        D142Body {
+            x: 0;
+            y: root.menu-h + 1px;
+        }
+    }
+
+    if SynthEdUi.shown && SynthEdUi.sub-dialog == 144: WinDialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: D144.title;
+        modal: true;
+        client-width: 210px;
+        client-height: 84px;
+        close => { SynthEdUi.sub-command(2); }
+        cancelled => { SynthEdUi.sub-command(2); }
+        accepted => { SynthEdUi.sub-command(1); }
+        D144Body { x: 0; y: 0; }
+    }
+
+    if SynthEdUi.shown && SynthEdUi.sub-dialog == 145: WinDialog {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        title: D145.title;
+        modal: true;
+        client-width: 210px;
+        client-height: 84px;
+        close => { SynthEdUi.sub-command(2); }
+        cancelled => { SynthEdUi.sub-command(2); }
+        accepted => { SynthEdUi.sub-command(1); }
+        D145Body { x: 0; y: 0; }
+    }
 }
