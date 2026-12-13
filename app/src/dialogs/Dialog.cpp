@@ -123,6 +123,7 @@ Dialog::~Dialog()
 void Dialog::attachCustoms()
 {
     const std::string group = "dialog:" + std::to_string(resId_);
+    TheApp().editors.ShowGroup(group);
     for (auto& [id, ctl] : customs_)
         TheApp().editors.Attach(generated::CustomSlot(resId_, customIndex_[id]), ctl.get(), group);
     for (auto& [id, ctl] : customs_)

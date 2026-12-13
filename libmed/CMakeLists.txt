@@ -15,6 +15,27 @@ if(NOT EXISTS ${MED_THIRD_PARTY}/minimp3/minimp3.h)
 endif()
 target_include_directories(med SYSTEM PRIVATE ${MED_THIRD_PARTY}/minimp3)
 
+# ancient (third_party/ancient, BSD-2-Clause, Teemu Suutari): unpacks the
+# Amiga-packed songs MED refused (XPK, PowerPacker, SFHD/SFCD) in
+# SongLoader. Its own warnings off.
+if(NOT EXISTS ${MED_THIRD_PARTY}/ancient/api/ancient/ancient.hpp)
+    message(FATAL_ERROR "third_party/ancient is empty -- run: git submodule update --init")
+endif()
+file(GLOB MED_ANCIENT_SOURCES CONFIGURE_DEPENDS
+    ${MED_THIRD_PARTY}/ancient/src/*.cpp ${MED_THIRD_PARTY}/ancient/src/common/*.cpp)
+add_library(ancient OBJECT ${MED_ANCIENT_SOURCES})
+target_include_directories(ancient PRIVATE ${MED_THIRD_PARTY}/ancient/api ${MED_THIRD_PARTY}/ancient/api/ancient ${MED_THIRD_PARTY}/ancient/src)
+target_compile_definitions(ancient PRIVATE ANCIENT_API=)
+set_target_properties(ancient PROPERTIES CXX_STANDARD 17)
+if(MSVC)
+    target_compile_options(ancient PRIVATE /W0 /utf-8)
+else()
+    target_compile_options(ancient PRIVATE -w)
+endif()
+target_sources(med PRIVATE $<TARGET_OBJECTS:ancient>)
+target_include_directories(med SYSTEM PRIVATE ${MED_THIRD_PARTY}/ancient/api)
+target_compile_definitions(med PRIVATE ANCIENT_API=)
+
 # discoDSP HighLife (third_party/highlife, BSD): the sampler engine behind
 # med/HighLife.h. Its sources are staged into the build tree with mechanical
 # include-path fixes (cmake/HighLifePatch.cmake) and compiled here with

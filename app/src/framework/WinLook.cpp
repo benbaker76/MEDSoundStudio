@@ -66,7 +66,7 @@ void DrawButton(editor::Canvas& c, float x, float y, float w, float h, const std
     const uint32_t ground = !enabled ? k.face : pressed ? k.pressed : k.button;
     const uint32_t border = !enabled ? k.disabledBorder : pressed ? k.pressedBorder : focused ? k.hoverBorder : k.buttonBorder;
     c.Fill(x, y, w, h, ground);
-    c.Frame(x, y, w, h, border, focused && enabled ? 2 : 1);
+    c.Frame(x, y, w, h, border, focused && enabled ? 2.0f : 1.0f);
     DrawCentred(c, text, x, y, w, h, enabled ? k.text : k.disabledText);
 }
 

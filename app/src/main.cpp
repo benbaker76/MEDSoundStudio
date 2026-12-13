@@ -376,7 +376,7 @@ int main(int argc, char** argv)
         // The key colour: magenta, so the compositor can tell how much of it
         // a translucent grey over a GL view (a shadow) let through.
         const uint32_t key = platform::kKeyColor;
-        (*g_app.ui)->global<GlInput>().set_key(slint::Color::from_rgb_uint8(uint8_t(key >> 16), uint8_t(key >> 8), uint8_t(key)));
+        (*g_app.ui)->global<GlInput>().set_key(slint::Color::from_rgb_uint8(uint8_t((key >> 16) & 0xFF), uint8_t((key >> 8) & 0xFF), uint8_t(key & 0xFF)));
         if (auto* a = g_app.platform->Adapter())
             a->SetKeyColor(key);
     }

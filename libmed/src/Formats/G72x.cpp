@@ -248,7 +248,7 @@ void g72x_update(int code_size, int y, int wi, int fi, int dq, int sr, int dqsez
         const int16_t exp = int16_t(quan(mag, kPower2, 15));
         state->sr[0] = int16_t((exp << 6) + ((mag << 6) >> exp) - 0x400);
     } else {
-        state->sr[0] = int16_t(0xFC20);
+        state->sr[0] = int16_t(-0x3E0);   // 0xFC20
     }
 
     state->pk[1] = state->pk[0];

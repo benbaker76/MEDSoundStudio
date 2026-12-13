@@ -207,7 +207,7 @@ std::string HighLifeInstrument::getParameterName(int32_t index) const
 
 // 0x415EB0: the program record, then each zone's record and its channels'
 // samples. Upstream's objects are written in MED's layout.
-void HighLifeInstrument::Impl::saveProgram(int index, std::vector<uint8_t>& out) const
+void HighLifeInstrument::Impl::saveProgram(int index, std::vector<uint8_t>& dst) const
 {
     const hlf_Program& p = hl->bank.program[index];
     OldProgram op;
@@ -234,7 +234,7 @@ void HighLifeInstrument::Impl::saveProgram(int index, std::vector<uint8_t>& out)
     op.efx_rev_wid = p.efx_rev_wid;
     op.efx_rev_dam = p.efx_rev_dam;
     op.efx_rck = p.efx_rck;
-    append(out, op);
+    append(dst, op);
 
     const std::vector<uint32_t>& rawData = rawDataPtr[size_t(index)];
     for (int z = 0; z < p.numZones; ++z) {
@@ -271,14 +271,14 @@ void HighLifeInstrument::Impl::saveProgram(int index, std::vector<uint8_t>& out)
         oz.res_future1 = zn.res_future1;
         oz.data = size_t(z) < rawData.size() ? rawData[size_t(z)] : 0;
         std::memcpy(&oz.sys_pit_rng, &zn.sys_pit_rng, ZoneParamBytes);
-        append(out, oz);
+        append(dst, oz);
 
         const size_t n = size_t(std::max(w.num_samples, 0));
         for (int c = 0; c < w.num_channels; ++c) {
             if (c < MAX_CHAN_NUM && w.data[c] && w.data[c]->size >= int(n) + 2 * WAVE_PAD) {
-                appendFloats(out, w.data[c]->pBuf + WAVE_PAD, n);
+                appendFloats(dst, w.data[c]->pBuf + WAVE_PAD, n);
             } else {
-                out.insert(out.end(), n * sizeof(float), 0);
+                dst.insert(dst.end(), n * sizeof(float), 0);
             }
         }
     }

@@ -1,5 +1,10 @@
 #include "med/SongLoader.h"
 
+#include <ancient/ancient.hpp>
+
+#include <fstream>
+#include <iterator>
+
 #include "Formats/ItLoader.h"
 #include "Formats/ModLoader.h"
 #include "Formats/S3mLoader.h"
@@ -38,6 +43,20 @@ constexpr uint32_t kIdSCRM = 0x5343524D;   // 'SCRM'
 
 enum class Format { Packed, Smf, Mmd, It, Xm, Mod, S3m, Unknown };
 
+// The packed file's contents (ancient's decompressors); OM_Error_File(233,
+// "Decompression failed!") when it cannot be unpacked.
+std::vector<uint8_t> unpackFile(const std::string& path)
+{
+    std::ifstream in(path, std::ios::binary);
+    std::vector<uint8_t> packed((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    try {
+        ancient::Decompressor d(packed, true, true);
+        return d.decompress(true);
+    } catch (const ancient::Error&) {
+        throw OM_Error_File(loadStr(233), path);
+    }
+}
+
 } // namespace
 
 // 0x46ED40
@@ -45,8 +64,18 @@ std::unique_ptr<Song> SongLoader::loadSongFile(const std::string& path)
 {
     auto song = std::make_unique<Song>(true);
     {
-        MFile f(path, false, false, false);
-        const uint32_t id = f.readBE32();
+        MFile file(path, false, false, false);
+        uint32_t id = file.readBE32();
+        // Port: MED refused packed files (string 234, "It must be
+        // decompressed on the Amiga"). Here XPK, PowerPacker (PP20 / PX20)
+        // and the SFHD / SFCD packers are unpacked with ancient
+        // (third_party/ancient) and the song is read from the unpacked bytes.
+        std::unique_ptr<MFile> unpacked;
+        if (id == kIdSFHD || id == kIdXPKF || id == kIdSFCD || id == kIdPP20 || id == kIdPX20) {
+            unpacked = std::make_unique<MFile>(unpackFile(path), path);
+            id = unpacked->readBE32();
+        }
+        MFile& f = unpacked ? *unpacked : file;
         Format format = Format::Unknown;
         int modChannels = 0;
 

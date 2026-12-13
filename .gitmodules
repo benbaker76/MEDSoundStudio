@@ -10,3 +10,6 @@
 [submodule "third_party/rtmidi"]
 	path = third_party/rtmidi
 	url = https://github.com/thestk/rtmidi.git
+[submodule "third_party/ancient"]
+	path = third_party/ancient
+	url = https://github.com/temisu/ancient.git

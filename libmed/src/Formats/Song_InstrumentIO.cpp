@@ -224,9 +224,9 @@ void Song::loadVstiInstrument(unsigned instrIdx, MFile& f)
     ins->vstPlugin = plugin;
     if ((!plugin && !state.empty()) || (!state.empty() && !plugin->setState(state))) {
         ins->pluginState = state;
-        const std::string name = state.empty() ? std::string() : engine->pluginNameFromState(state);
+        const std::string plugName = state.empty() ? std::string() : engine->pluginNameFromState(state);
         char text[512];
-        std::snprintf(text, sizeof text, "%s (%s)", loadStr(706).c_str(), name.c_str());
+        std::snprintf(text, sizeof text, "%s (%s)", loadStr(706).c_str(), plugName.c_str());
         reportWarnings({text});
     }
     fxengine_unref();

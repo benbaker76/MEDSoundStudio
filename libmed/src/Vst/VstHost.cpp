@@ -92,7 +92,7 @@ VstIntPtr VSTCALLBACK vstHostCallback(AEffect* /*e*/, VstInt32 opcode, VstInt32 
             uint8_t* p = static_cast<uint8_t*>(ptr);
             void* keyPtr;
             void* namePtr;
-            if (sizeof(void*) == 4) {
+            if constexpr (sizeof(void*) == 4) {
                 std::memcpy(&keyPtr, p + 20, sizeof(void*));
                 std::memcpy(&namePtr, p + 16, sizeof(void*));
             } else {

@@ -41,11 +41,15 @@ template <typename... Args>
 std::string Fmt(const std::string& fmt, Args... args)
 {
     char buf[256];
+#if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wformat-nonliteral"
 #pragma GCC diagnostic ignored "-Wformat-security"
+#endif
     std::snprintf(buf, sizeof buf, fmt.c_str(), args...);
+#if defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
     return buf;
 }
 

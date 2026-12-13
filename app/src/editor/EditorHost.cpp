@@ -51,9 +51,15 @@ GlWidget* EditorHost::At(int slot) const
 
 void EditorHost::HideGroup(const std::string& group)
 {
+    hidden_.insert(group);
     for (auto& [slot, e] : slots_)
         if (e.group == group)
             SetArea(slot, {});
+}
+
+void EditorHost::ShowGroup(const std::string& group)
+{
+    hidden_.erase(group);
 }
 
 void EditorHost::SetArea(int slot, const gfx::Rect& logical)
@@ -73,13 +79,12 @@ void EditorHost::Draw(gfx::MsdfText& text, float scale)
     // In slot order: the main views, the panels, then the dialogs' controls
     // (over what may lie under their dialog).
     for (auto& [slot, e] : slots_) {
-        if (e.area.w <= 0 || e.area.h <= 0)
+        // Nothing attached: the hole shows the cleared ground. A closed
+        // panel's or dialog's areas are not drawn, whatever Slint reported last.
+        if (e.area.w <= 0 || e.area.h <= 0 || !e.widget || (!e.group.empty() && hidden_.count(e.group)))
             continue;
         Canvas c(text, e.area, scale);
-        if (e.widget)
-            e.widget->Paint(c);
-        else
-            c.Fill(0, 0, e.area.w, e.area.h, tracker_.Theme().ground);
+        e.widget->Paint(c);
         c.Flush();
     }
     glDisable(GL_SCISSOR_TEST);

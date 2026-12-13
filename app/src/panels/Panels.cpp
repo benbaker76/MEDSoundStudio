@@ -60,6 +60,8 @@ void Show(Id p, bool shown)
 {
     if (Shown(p) == shown)
         return;
+    if (shown)
+        TheApp().editors.ShowGroup(Name(p));
     Set(p, shown);
     if (!shown)
         TheApp().editors.HideGroup(Name(p));

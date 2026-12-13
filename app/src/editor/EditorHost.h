@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <map>
+#include <set>
 #include <string>
 
 namespace editor {
@@ -26,7 +27,11 @@ public:
     void Detach(int slot, GlWidget* w = nullptr);
     GlWidget* At(int slot) const;
     // A panel or dialog went away: its areas are no longer on screen.
+    // Hidden stays hidden until ShowGroup: Slint may still report the old
+    // area's geometry while it takes it down (the panel's layout collapsing),
+    // after the hide.
     void HideGroup(const std::string& group);
+    void ShowGroup(const std::string& group);
 
     // From the GlAreas (window coordinates, logical px).
     void SetArea(int slot, const gfx::Rect& logical);
@@ -52,6 +57,7 @@ private:
         std::string group;
     };
     std::map<int, Entry> slots_;
+    std::set<std::string> hidden_;
     int focus_ = 0;
     // double clicks (Slint reports only downs and ups)
     uint64_t lastDownMs_ = 0;
