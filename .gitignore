@@ -9,7 +9,7 @@ CMakeUserPresets.json
 /golden/
 __pycache__/
 
-# Regenerable analysis intermediates (tools/analysis/): the raw slices are
-# copies of MED.c ranges; analysis/modules/ holds the renamed bundles.
-/analysis/slices/
 .claude/
+
+# the reverse-engineering workspace stays local (not in the repository)
+analysis/
