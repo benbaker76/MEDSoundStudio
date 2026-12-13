@@ -57,7 +57,13 @@ CmdCell toCmd(uint32_t v)
 ProgKeys::ProgKeys()
 {
     curKey = 0;
-    load("ProgKeys.cfg");
+    // MED's load ran in a try block (state 0 at 0x470430) whose handler
+    // dropped the error: no ProgKeys.cfg (or a bad one) leaves the keys empty.
+    // (added by ui-dlg-settings: the constructor threw without one)
+    try {
+        load("ProgKeys.cfg");
+    } catch (...) {
+    }
 }
 
 // 0x46F580
