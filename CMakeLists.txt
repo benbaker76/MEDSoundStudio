@@ -34,3 +34,10 @@ add_subdirectory(libmed)
 if(MED_BUILD_APP)
     add_subdirectory(app)
 endif()
+
+# The VST plugins MED shipped, rebuilt 64-bit (plugins/README.md); not for
+# the web, which hosts no plugins.
+option(MED_BUILD_PLUGINS "Build the rebuilt VST plugins (Freeverb2, W1 Limiter)" ON)
+if(MED_BUILD_PLUGINS AND NOT EMSCRIPTEN)
+    add_subdirectory(plugins)
+endif()
