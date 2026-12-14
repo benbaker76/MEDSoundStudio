@@ -19,6 +19,7 @@
 #include <cstring>
 #include <filesystem>
 #include <map>
+#include <unordered_set>
 #include <string>
 #include <vector>
 
@@ -101,6 +102,21 @@ HWND g_capture = nullptr;
 HCURSOR g_cursor = nullptr;
 POINT g_mouse{};
 bool g_changed = false;   // a window's pixels changed since the host was told
+// The live GDI objects: as Windows does, a handle that is not one (HighLife's
+// destructor deletes hbitmap_cfg, which it never loads) is refused, not used.
+std::unordered_set<const void*> g_gdiObjects;
+
+template <typename T>
+T* Track(T* obj)
+{
+    g_gdiObjects.insert(obj);
+    return obj;
+}
+
+bool IsGdiObject(const void* obj)
+{
+    return obj && g_gdiObjects.count(obj);
+}
 
 bool Alive(HWND w, uint64_t serial)
 {
@@ -539,7 +555,7 @@ HBITMAP LoadBitmap(HINSTANCE, LPCSTR name)
     const int id = int(reinterpret_cast<uintptr_t>(name));
     for (size_t i = 0; i < med::hlres::kNumBitmaps; ++i) {
         if (med::hlres::kBitmaps[i].id == id) {
-            HBITMAP b = new HBITMAP__;
+            HBITMAP b = Track(new HBITMAP__);
             b->res = &med::hlres::kBitmaps[i];
             return b;
         }
@@ -560,7 +576,7 @@ BOOL DeleteDC(HDC dc)
 
 HGDIOBJ SelectObject(HDC dc, HGDIOBJ obj)
 {
-    if (!dc || !obj)
+    if (!dc || !IsGdiObject(obj))
         return nullptr;
     if (*static_cast<const Kind*>(obj) == Kind::Bitmap) {
         HBITMAP__* old = dc->bmp;
@@ -572,8 +588,9 @@ HGDIOBJ SelectObject(HDC dc, HGDIOBJ obj)
 
 BOOL DeleteObject(HGDIOBJ obj)
 {
-    if (!obj)
-        return FALSE;
+    if (!IsGdiObject(obj))
+        return FALSE;   // not a live object (Windows: ERROR_INVALID_HANDLE)
+    g_gdiObjects.erase(obj);
     switch (*static_cast<const Kind*>(obj)) {
     case Kind::Bitmap: delete static_cast<HBITMAP__*>(obj); break;
     case Kind::Brush: delete static_cast<HBRUSH__*>(obj); break;
@@ -639,7 +656,7 @@ BOOL AlphaBlend(HDC dst, int x, int y, int w, int h, HDC src, int sx, int sy, in
 
 HBRUSH CreateSolidBrush(COLORREF c)
 {
-    HBRUSH b = new HBRUSH__;
+    HBRUSH b = Track(new HBRUSH__);
     b->rgb = FromColorref(c);
     return b;
 }
@@ -647,7 +664,7 @@ HBRUSH CreateSolidBrush(COLORREF c)
 int FillRect(HDC dc, const RECT* r, HBRUSH brush)
 {
     Target t = TargetOf(dc);
-    if (!t.s || !r || !brush)
+    if (!t.s || !r || !IsGdiObject(brush))
         return 0;
     const int x0 = std::max(t.x0, int(r->left)), x1 = std::min(t.x1, int(r->right));
     const int y0 = std::max(t.y0, int(r->top)), y1 = std::min(t.y1, int(r->bottom));
@@ -687,7 +704,7 @@ BOOL SetPixelV(HDC dc, int x, int y, COLORREF c)
 
 HRGN CreateRectRgn(int left, int top, int right, int bottom)
 {
-    HRGN r = new HRGN__;
+    HRGN r = Track(new HRGN__);
     r->r = {LONG(left), LONG(top), LONG(right), LONG(bottom)};
     return r;
 }
@@ -696,8 +713,8 @@ int SelectClipRgn(HDC dc, HRGN rgn)
 {
     if (!dc)
         return 0;
-    dc->clip = rgn != nullptr;
-    if (rgn)
+    dc->clip = IsGdiObject(rgn);
+    if (dc->clip)
         dc->clipRect = rgn->r;
     return 1;
 }
