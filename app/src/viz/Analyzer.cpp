@@ -79,7 +79,9 @@ void Update(bool playing)
         for (const auto& peak : p->channelPeak)
             sounded = sounded || peak.load(std::memory_order_relaxed) > 0;
     g_quietFrames = sounded ? 0 : std::min(g_quietFrames + 1, 1000);
-    if (!playing || !p) {
+    // the levels follow whatever sounds: the song, or notes played from the
+    // keyboard while it is stopped (as other trackers' meters do)
+    if (!p || !Sounding()) {
         if (p)
             for (auto& peak : p->channelPeak)
                 peak.store(0.0f, std::memory_order_relaxed);

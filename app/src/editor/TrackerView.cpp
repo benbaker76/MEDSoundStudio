@@ -1350,14 +1350,15 @@ uint32_t VuColor(float t)
 } // namespace
 
 // Port addition (Settings > Visualizations, as Vortex Tracker 3's pattern
-// bars): while the song plays, the output's spectrum across the tracks and
-// each track's VU meter, rising from the cursor line (half way up, as VT3's
-// original, or all the way). Under the text.
+// bars): while anything sounds (the song, notes played from the keyboard),
+// the output's spectrum across the tracks and each track's VU meter, rising
+// from the cursor line (half way up, as VT3's original, or all the way) and
+// falling away after. Under the text, see-through (the opacity setting).
 void TrackerView::PaintBars(Canvas& c, float dispH)
 {
     const viz::Settings& vs = viz::Current();
     med::Player* p = med::app().player.get();
-    if (!curBlock || dispH <= 0 || !p || !p->playing || (!vs.spectrum && !vs.vu))
+    if (!curBlock || dispH <= 0 || !p || !viz::Moving() || (!vs.spectrum && !vs.vu))
         return;
     // VT3: both end at the cursor line; the original rises half way to the
     // top (CenterLineIndex / 2 lines), the other all the way.
@@ -1369,10 +1370,10 @@ void TrackerView::PaintBars(Canvas& c, float dispH)
     const float w = float(std::min(clientWidth, std::max(0, totalWidth - hScroll)));
     if (h <= 0 || w <= 0)
         return;
+    const float alpha = float(vs.opacity) / 100.0f;
     if (vs.spectrum) {
         const auto& spec = viz::Spectrum();
         const float bw = w / float(viz::SpecBands);
-        const float alpha = float(vs.opacity) / 100.0f;
         for (int i = 0; i < viz::SpecBands; i++) {
             const float level = std::clamp(spec[size_t(i)], 0.0f, 1.0f);
             if (level <= 0)
@@ -1392,11 +1393,12 @@ void TrackerView::PaintBars(Canvas& c, float dispH)
             const float x = x0 + float(tw.GetX()) + float(tw.width) / 2 - vuW / 2;
             if (x + vuW <= x0 || x >= x0 + w)
                 continue;
-            const int steps = std::max(1, int(h * level / 3));
-            const float stepH = h * level / float(steps);
-            for (int st = 0; st < steps; st++) {
-                const float y = spanBottom - float(st + 1) * stepH;
-                c.Fill(x, y, vuW, stepH - 1, VuColor((spanBottom - y) / h));
+            // one solid bar, green at the bottom to red at the top, in
+            // slices of 2 pixels (the colour by height)
+            const float barH = h * level;
+            for (float y = 0; y < barH; y += 2) {
+                const float sh = std::min(2.0f, barH - y);
+                c.Fill(x, spanBottom - y - sh, vuW, sh, VuColor((y + sh / 2) / h), alpha);
             }
         }
     }
