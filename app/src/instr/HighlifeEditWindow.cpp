@@ -181,7 +181,14 @@ const ::HighLifeUi& Ui()
 
 void SetShown(bool shown)
 {
+    // The GL view goes with the window (Slint may still report its old
+    // area while it takes the window down: EditorHost keeps it hidden).
+    if (shown)
+        TheApp().editors.ShowGroup("highlife");
+    else
+        TheApp().editors.HideGroup("highlife");
     Ui().set_shown(shown);
+    commands::RefreshStates();   // the toolbar's HighLife button
     if (!shown)
         SetCursor(med::hlgui::Cursor::Arrow);
     TheApp().dirty = true;
