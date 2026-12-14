@@ -24,6 +24,7 @@
 #include "HighLifeDefines.h"
 #include "Highlife.h"
 #include "HighLifeEditor.h"
+#include "HighLife/HighLifeHost.h"
 #include "HighLife/HighLifeWin32.h"
 
 #include <algorithm>
@@ -158,7 +159,19 @@ HighLifeInstrument::HighLifeInstrument()
     allNotesOff();
 }
 
-HighLifeInstrument::~HighLifeInstrument() = default;
+HighLifeInstrument::~HighLifeInstrument()
+{
+    // the editor's window and a hosted plugin go before the instance
+    closeEditor();
+    hlhost::Release(impl_->hl.get());
+}
+
+// CHighLife+976772 (a VSTi hosted by HighLife) && +976776 (active):
+// Mixer::fillBuffer adds outputBuffer(0/1) * 32767 to the stereo output then.
+bool HighLifeInstrument::hostedPluginActive() const
+{
+    return hlhost::Active(impl_->hl.get());
+}
 
 std::unique_ptr<HighLifeInstrument> HighLifeInstrument::create()
 {
@@ -512,6 +525,8 @@ void HighLifeInstrument::noteOn(int note, int velocity, int tag)
     h.midi_state.midi_key = key;
     h.midi_state.midi_vel = vel;
     impl_->trigger(legato, 0, tag);
+    // and to a VSTi hosted inside HighLife (MED queued 0x90 key vel for it)
+    hlhost::SendMidi(&h, 0x90, uint8_t(key), uint8_t(vel));
 }
 
 // 0x4171D0: releases the tag's voices (poly) or, mono / legato, glides back
@@ -521,8 +536,11 @@ void HighLifeInstrument::noteOff(int tag)
     CHighLife& h = *impl_->hl;
     Impl& m = *impl_;
     const hlf_Program& prg = h.bank.program[h.user_program];
-    if (tag >= 0 && tag < int(m.keyOfTag.size()) && m.keyOfTag[size_t(tag)])
+    if (tag >= 0 && tag < int(m.keyOfTag.size()) && m.keyOfTag[size_t(tag)]) {
+        // the hosted VSTi's note off (keyOfTag kept the tag's key for it)
+        hlhost::SendMidi(&h, 0x80, uint8_t(m.keyOfTag[size_t(tag)]), 64);
         m.keyOfTag[size_t(tag)] = 0;
+    }
 
     for (int v = 0; v < MAX_POLYPHONY; ++v) {
         CHighLifeVoice& pv = h.voice[v];
@@ -560,6 +578,7 @@ void HighLifeInstrument::allNotesOff()
 {
     impl_->hl->plug_all_sounds_off();
     impl_->keyOfTag.fill(0);
+    hlhost::SendMidi(impl_->hl.get(), 0xB0, 123, 0);   // a hosted VSTi: all notes off
 }
 
 // ---------------------------------------------------------------------------
@@ -663,6 +682,10 @@ void HighLifeInstrument::render(float** outs, int frames)
             if (outs[i])
                 std::memset(outs[i], 0, size_t(frames) * sizeof(float));
         }
+        // a VSTi hosted inside HighLife plays into them (Mixer::fillBuffer
+        // adds them to the mix: hostedPluginActive)
+        if (outs[0] && outs[1] && hlhost::Active(impl_->hl.get()))
+            impl_->hl->host_process_mix(outs[0], outs[1], frames);
     }
 }
 
@@ -746,6 +769,7 @@ void HighLifeInstrument::closeEditor()
     if (!impl_->editorOpen)
         return;
     impl_->editorOpen = false;
+    hlhost::StopFreeze(impl_->hl.get());
     if (auto* ed = static_cast<CHighLifeEditor*>(impl_->hl->getEditor())) {
         ed->close();
         ed->hwnd = nullptr;
@@ -758,6 +782,7 @@ void HighLifeInstrument::idleEditor()
 {
     if (HWND w = EditorWindow(*impl_->hl)) {
         hlwin::Send(w, WM_TIMER, 1, 0, 0, 0);
+        hlhost::Step(impl_->hl.get(), w);   // a freeze: its next zone
         hlwin::Paint(w);
     }
 }
@@ -765,8 +790,8 @@ void HighLifeInstrument::idleEditor()
 void HighLifeInstrument::editorMouse(EditorMouse kind, int x, int y)
 {
     HWND w = EditorWindow(*impl_->hl);
-    if (!w)
-        return;
+    if (!w || hlhost::Freezing(impl_->hl.get()))
+        return;   // (a freeze was modal)
     const UINT msg = kind == EditorMouse::Down ? WM_LBUTTONDOWN : kind == EditorMouse::Up ? WM_LBUTTONUP : WM_MOUSEMOVE;
     hlwin::Send(w, msg, 0, LPARAM((y & 0xFFFF) << 16 | (x & 0xFFFF)), x, y);
     hlwin::Paint(w);

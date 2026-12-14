@@ -162,8 +162,14 @@ upstream's CHighLife members.
 Built: voices, filters, envelopes, LFOs, effects, parameters, programs /
 zones, raw / wav / mp3 loading, the sfz parser, Akai import, wav export,
 and the editor (HighLifeGui.cpp / HighLifeGuiPaint.cpp, unchanged). Not
-built: the VST host (HighLifeVstHost.cpp: its buttons are stubs), MME
-audio, mpglib, .ogg (MED had no ogg loader either). Test:
+built: MME audio, mpglib, .ogg (MED had no ogg loader either), and
+upstream's HighLifeVstHost.cpp: libmed has its own
+(`libmed/src/HighLife/HighLifeVstHost.cpp`), a VST instrument hosted
+inside HighLife as a `med::VSTPlugin` (MED's host callback and editor
+window; chosen from the VST instruments MED found, or Browse...), played
+live (notes from the adapter's noteOn / noteOff, its output through
+`hostedPluginActive`), and frozen into zones a zone per editor tick
+(upstream's freezer arithmetic, MED's 44100 Hz). Test:
 `libmed/tests/highlife_test.cpp`.
 
 The editor (MED's HighLife Editor window) is HighLife's own Win32 GUI, run

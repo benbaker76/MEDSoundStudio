@@ -1,6 +1,7 @@
 // SharedLibrary: LoadLibraryW / dlopen in place of the QLibrary MED's VST
 // host used. New code, no MED address.
 #include "Vst/SharedLibrary.h"
+#include "Vst/VstPaths.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -45,7 +46,8 @@ bool SharedLibrary::load(const std::string& path) {
     }
     handle_ = reinterpret_cast<void*>(h);
 #else
-    handle_ = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
+    // a macOS bundle (Name.vst/): its binary
+    handle_ = dlopen(vstpath::toUtf8(vstpath::binaryOf(vstpath::fromUtf8(path))).c_str(), RTLD_NOW | RTLD_LOCAL);
     if (!handle_) {
         const char* e = dlerror();
         error_ = e ? e : "dlopen failed";

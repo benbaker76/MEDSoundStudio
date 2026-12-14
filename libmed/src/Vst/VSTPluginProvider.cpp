@@ -34,9 +34,12 @@ namespace {
 const char kVstSettingsKey[] = "HKEY_CURRENT_USER/Software/RBF Software/OrganizationDefaults";
 
 // The plugin file suffix scanFolder looks for (MED: "dll", compared
-// lower-case). Elsewhere the VST 2 binaries are shared objects.
+// lower-case). Elsewhere the VST 2 binaries are shared objects, on macOS
+// bundles (Name.vst/, vstpath::binaryOf).
 #if defined(_WIN32)
 const char kPluginSuffix[] = "dll";
+#elif defined(__APPLE__)
+const char kPluginSuffix[] = "vst";
 #else
 const char kPluginSuffix[] = "so";
 #endif
@@ -109,13 +112,13 @@ void syncSettings() {
 // QFileInfo::size / lastModified (0 and a null date for a missing file).
 uint64_t fileSize(const fs::path& p) {
     std::error_code ec;
-    const auto n = fs::file_size(p, ec);
+    const auto n = fs::file_size(vstpath::binaryOf(p), ec);
     return ec ? 0 : uint64_t(n);
 }
 
 QtDateTime fileDate(const fs::path& p) {
     std::error_code ec;
-    const auto t = fs::last_write_time(p, ec);
+    const auto t = fs::last_write_time(vstpath::binaryOf(p), ec);
     if (ec) return QtDateTime{};
 #if defined(_LIBCPP_VERSION)
     // libc++ (Emscripten, macOS) has no clock_cast: through the two clocks' now
@@ -397,7 +400,7 @@ void VSTPluginProvider::scanFolder(const std::string& path) {
     });
 
     for (const fs::path& e : entries) {
-        if (fs::is_directory(e, ec)) {
+        if (fs::is_directory(e, ec) && !vstpath::isBundle(e)) {
             scanFolder(absolutePath(e));
             continue;
         }
@@ -409,7 +412,7 @@ void VSTPluginProvider::scanFolder(const std::string& path) {
             addPlugin(cached->second);
             continue;
         }
-        const MD5Hash md5 = computeFileMD5(absPath);
+        const MD5Hash md5 = computeFileMD5(vstpath::toUtf8(vstpath::binaryOf(e)));
         auto known = cacheByMd5.find(md5);
         if (known == cacheByMd5.end()) {
             VSTPluginInfo info;

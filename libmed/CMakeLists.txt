@@ -11,7 +11,8 @@ set(MED_HL_GLUE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeStubs.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeVstShim.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeWin32.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeFileDialog.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeFileDialog.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeVstHost.cpp)
 list(REMOVE_ITEM MED_LIB_SOURCES ${MED_HL_GLUE})
 
 add_library(med STATIC ${MED_LIB_SOURCES})
