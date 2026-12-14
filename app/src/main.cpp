@@ -184,8 +184,14 @@ void Frame()
     for (const auto& hook : g_app.frameHooks)
         if (hook())
             g_app.dirty = true;
-    if (viz::Moving() || viz::Current().textEffect != 0 || (viz::Current().scopes && viz::Sounding()))
+    // scopes: redraw while sounding, and once more when the sound stops so
+    // they fall flat (that frame has no other reason to redraw)
+    static bool wasSounding = false;
+    const bool sounding = viz::Sounding();
+    if (viz::Moving() || viz::Current().textEffect != 0 ||
+        (viz::Current().scopes && (sounding || wasSounding)))
         g_app.dirty = true;
+    wasSounding = sounding;
     static uint64_t lastProbe = 0;
     if (SDL_getenv("MED_PROBE") && SDL_GetTicks() - lastProbe >= 500 && med::app().player) {
         lastProbe = SDL_GetTicks();
