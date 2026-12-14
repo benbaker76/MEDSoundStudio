@@ -27,7 +27,7 @@ public:
     // SubSong::setDefaultTrackVolumes (core.song); it is this override.
     void beginSubSong(SubSong& ss) override;                            // vtbl +20  0x46BA90
     // Fills the tables from the song's 63 instruments, then scan(song).
-    virtual void run(Song& song, bool shiftMidi);                       // vtbl +32  0x46C540
+    void run(Song& song, bool shiftMidi);                               // vtbl +32  0x46C540 (MED: virtual; the class is final)
 
     // hasSample: Song::samples[i] set and (type != Synth or its data has a
     // length).

@@ -131,7 +131,7 @@ private:
     std::string fileName_;               // +4  const char* (OM_Error_File's file name)
     std::vector<uint8_t> memReadBuf_;    // +8  uint8_t* memReadBuf (non-null = memory read)
     int32_t memReadPos_ = 0;             // +12
-    int32_t unk16_ = 0;                  // +16 never seen used
+    [[maybe_unused]] int32_t unk16_ = 0; // +16 never seen used
     int32_t memReadSize_ = 0;            // +20
     bool memWriteMode_ = false;          // +24
     bool error_ = false;                 // +25 set when the memory-write buffer cannot grow
@@ -139,7 +139,7 @@ private:
     int32_t memWriteSize_ = 0;           // +36
     int32_t memWritePos_ = 0;            // +40
     bool memRead_ = false;               // port: MED tested the +8 pointer
-    bool write_ = false;                 // port: opened for writing
+    [[maybe_unused]] bool write_ = false;  // port: opened for writing
 };
 
 } // namespace med

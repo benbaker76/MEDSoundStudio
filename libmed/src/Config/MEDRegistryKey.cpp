@@ -73,7 +73,7 @@ struct TypeName {
     RegType type;
     const char* name;
 };
-constexpr std::array<TypeName, 6> kTypeNames = {{
+[[maybe_unused]] constexpr std::array<TypeName, 6> kTypeNames = {{
     {RegType::Sz, "sz"},
     {RegType::ExpandSz, "expand_sz"},
     {RegType::MultiSz, "multi_sz"},
