@@ -4,6 +4,7 @@
 #include "LangStrings.h"
 #include "editor/TrackerView.h"
 #include "ui/PopupMenu.h"
+#include "viz/Analyzer.h"
 #include "viz/VizSettings.h"
 
 #include <med/AppState.h>
@@ -175,9 +176,10 @@ void TrackHdrWin::PaintScope(TrackerDC& dc)
     const float mid = y + h / 2;
     dc.Fill(x, mid, w, 1, LerpColor(owner->bgColor, owner->noteColor, 0.18f));
     med::Player* p = med::app().player.get();
-    // stopped: a flat line (the mixer no longer writes the rings, which
-    // keep what was last played)
-    if (!p || !p->playing || track < 0 || track >= 64) {
+    // silent: a flat line (the rings keep what was last played when the
+    // mixer stops writing them). Notes played from the keyboard while the
+    // song is stopped show too (viz::Sounding).
+    if (!p || !viz::Sounding() || track < 0 || track >= 64) {
         dc.Fill(x, mid, w, 1, owner->noteColor);
         return;
     }

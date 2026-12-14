@@ -24,5 +24,8 @@ const std::array<float, SpecBands>& Spectrum();
 const std::array<float, 64>& Vu();
 // Something is still visible (bars falling): the frame must be drawn again.
 bool Moving();
+// The song plays, or a channel sounded in the last few frames (notes played
+// from the keyboard while stopped): the tracks' oscilloscopes are live.
+bool Sounding();
 
 } // namespace viz

@@ -63,6 +63,10 @@ void Feed(const float* stereo, int frames, int sampleRate)
     g_rate.store(sampleRate, std::memory_order_relaxed);
 }
 
+// frames since the song played or a channel sounded
+static int g_quietFrames = 1000;
+constexpr int QuietTail = 20;   // a third of a second at 60 frames: the wave dies away
+
 void Update(bool playing)
 {
     for (float& s : g_spec)
@@ -70,6 +74,11 @@ void Update(bool playing)
     for (float& v : g_vu)
         v = std::max(0.0f, v - VuDecay);
     med::Player* p = med::app().player.get();
+    bool sounded = playing;
+    if (p)
+        for (const auto& peak : p->channelPeak)
+            sounded = sounded || peak.load(std::memory_order_relaxed) > 0;
+    g_quietFrames = sounded ? 0 : std::min(g_quietFrames + 1, 1000);
     if (!playing || !p) {
         if (p)
             for (auto& peak : p->channelPeak)
@@ -111,6 +120,11 @@ void Update(bool playing)
 
 const std::array<float, SpecBands>& Spectrum() { return g_spec; }
 const std::array<float, 64>& Vu() { return g_vu; }
+
+bool Sounding()
+{
+    return g_quietFrames < QuietTail;
+}
 
 bool Moving()
 {

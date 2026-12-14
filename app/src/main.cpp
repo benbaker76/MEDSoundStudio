@@ -181,7 +181,7 @@ void Frame()
     // the visualizations: levels for this frame; bars still falling after a
     // stop, or animated text, need frames too
     viz::Update(playing);
-    if (viz::Moving() || viz::Current().textEffect != 0)
+    if (viz::Moving() || viz::Current().textEffect != 0 || (viz::Current().scopes && viz::Sounding()))
         g_app.dirty = true;
     static uint64_t lastProbe = 0;
     if (SDL_getenv("MED_PROBE") && SDL_GetTicks() - lastProbe >= 500 && med::app().player) {
