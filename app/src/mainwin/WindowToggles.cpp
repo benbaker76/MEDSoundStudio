@@ -5,6 +5,7 @@
 // window's port registered.
 #include "Commands.h"
 #include "dialogs/Dialog.h"
+#include "instr/HighlifeEditWindow.h"
 #include "panels/Panels.h"
 #include "ui/Startup.h"
 
@@ -66,6 +67,7 @@ MED_UI_STARTUP(90)
     PanelToggle({40045}, panels::Id::InstrumentList);
     PanelToggle({40112}, panels::Id::TrackProperties);
     PanelToggle({40046}, panels::Id::MidiMessages);
+    Toggle({40310}, [] { return instr::HighlifeEditWindow::IsOpen(); }, [] { instr::HighlifeEditWindow::OnClose(); });
     commands::RefreshStates();
 }
 

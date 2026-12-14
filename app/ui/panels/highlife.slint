@@ -1,0 +1,81 @@
+// MED's "HighLife Editor" window (HighlifeEditWindow, class HighLifeEdWClass,
+// "HighLife Editor: <instrument>"; cmd_highlifeEditor 0x44A3B0): a tool
+// window over the main one holding discoDSP HighLife's own editor, 776 x 384,
+// which libmed draws (med::HighLifeInstrument::editorPixels) into the GL
+// area (app/src/instr/HighlifeEditWindow.cpp). Its state for C++ is in
+// HighLifeUi; main.slint re-exports it.
+
+import { Win } from "../win.slint";
+import { GlArea } from "../glarea.slint";
+
+export global HighLifeUi {
+    in-out property <bool> shown;
+    in property <string> title: "HighLife Editor";
+    in property <int> slot;
+    // where the window was put (the main window's logical px)
+    in-out property <length> x: 60px;
+    in-out property <length> y: 90px;
+    callback close();
+}
+
+export component HighLifeLayer inherits Rectangle {
+    property <length> caption-h: 23px;
+    property <length> dx;
+    property <length> dy;
+    if HighLifeUi.shown: Rectangle {
+        x: max(0px, min(root.width - self.width, HighLifeUi.x + root.dx));
+        y: max(0px, min(root.height - self.height, HighLifeUi.y + root.dy));
+        width: 776px + 2px;
+        height: root.caption-h + 384px + 2px;
+        background: Win.face;
+        border-width: 1px;
+        border-color: Win.frame;
+        drop-shadow-blur: 14px;
+        drop-shadow-offset-y: 3px;
+        drop-shadow-color: Win.shadow;
+        TouchArea { }   // a click on the frame never reaches what is behind it
+        Rectangle {
+            x: 1px;
+            y: 1px;
+            width: parent.width - 2px;
+            height: root.caption-h - 1px;
+            background: Win.window;
+            TouchArea {
+                moved => {
+                    root.dx += self.mouse-x - self.pressed-x;
+                    root.dy += self.mouse-y - self.pressed-y;
+                }
+            }
+            Text {
+                x: 8px;
+                width: parent.width - 46px;
+                height: parent.height;
+                text: HighLifeUi.title;
+                font-size: Win.ui-font-size;
+                color: Win.text;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            Rectangle {
+                x: parent.width - self.width;
+                width: 30px;
+                height: parent.height;
+                background: cta.pressed ? #f1707a : cta.has-hover ? #c42b1c : transparent;
+                Image {
+                    width: 9px;
+                    height: 9px;
+                    source: @image-url("../images/close-x.svg");
+                    colorize: cta.has-hover ? #ffffff : Win.text;
+                }
+                cta := TouchArea { clicked => { HighLifeUi.close(); } }
+            }
+        }
+        GlArea {
+            x: 1px;
+            y: root.caption-h;
+            width: 776px;
+            height: 384px;
+            slot: HighLifeUi.slot;
+        }
+    }
+}

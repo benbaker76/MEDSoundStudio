@@ -1,11 +1,11 @@
 // HighlifeEditWindow: the window MED opened for a HighLife instrument's own
-// editor (class HighLifeEdWClass, 776 x 424, "HighLife Editor: <name>";
+// editor (class HighLifeEdWClass, "HighLife Editor: <name>";
 // cmd_highlifeEditor 0x44A3B0, menu 40310). MED gave HighLife's Win32
 // editor (CHighLifeEditor, the instrument's vtable +116) the window to draw
-// in. That editor is not built in this port (med::HighLifeInstrument::
-// openEditor returns false: docs/PLAN.md, HighLife), so no window can be
-// shown: the command says so in the status bar, with the title MED's
-// window would have had.
+// in; here libmed runs that editor on its own windows.h and gives its pixels
+// (med::HighLifeInstrument::editorPixels), which a GL view in the window
+// layer (app/ui/panels/highlife.slint) shows. The editor's menus, message
+// boxes and file dialogs are the program's (med::hlgui::Host, set here).
 #pragma once
 
 namespace instr {
@@ -20,7 +20,7 @@ public:
     // 0x447A10 (WM_CLOSE): closes the editors of the instrument edited
     // before and of the current one, forgets the window.
     static void OnClose();
-    // 0x449A00 (scalar deleting destructor): MWindow's; there is no window.
+    static bool IsOpen();
 };
 
 } // namespace instr

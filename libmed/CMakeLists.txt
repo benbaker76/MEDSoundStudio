@@ -3,6 +3,17 @@ file(GLOB_RECURSE MED_LIB_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/src/*.h
     ${CMAKE_CURRENT_SOURCE_DIR}/include/med/*.h)
 
+# The HighLife glue (see "discoDSP HighLife" below) is built on its own.
+set(MED_HL_GLUE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Core/HighLifeInstrument.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeLoaders.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeModel.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeStubs.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeVstShim.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeWin32.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/HighLifeFileDialog.cpp)
+list(REMOVE_ITEM MED_LIB_SOURCES ${MED_HL_GLUE})
+
 add_library(med STATIC ${MED_LIB_SOURCES})
 add_library(med::med ALIAS med)
 target_include_directories(med
@@ -37,42 +48,53 @@ target_include_directories(med SYSTEM PRIVATE ${MED_THIRD_PARTY}/ancient/api)
 target_compile_definitions(med PRIVATE ANCIENT_API=)
 
 # discoDSP HighLife (third_party/highlife, BSD): the sampler engine behind
-# med/HighLife.h. Its sources are staged into the build tree with mechanical
-# include-path fixes (cmake/HighLifePatch.cmake) and compiled here with
-# warnings off; libmed's own HighLife files (src/HighLife: the missing
-# upstream pieces, the VST SDK / Win32 stand-ins, the adapter) are part of
-# med and warning-checked like the rest.
+# med/HighLife.h, and its editor (MED's HighLife Editor window). Its sources
+# are staged into the build tree with mechanical fixes
+# (cmake/HighLifePatch.cmake) and compiled here with warnings off.
+#
+# HighLife is a Win32 program: on every platform (Windows too) it is built
+# against libmed's windows.h (src/HighLife/compat/win32), whose window, GDI,
+# menu and dialog calls libmed implements (src/HighLife/HighLifeWin32.cpp),
+# so its editor draws into a pixel surface the program shows. libmed's own
+# files that include HighLife's headers (the glue below) see the same
+# windows.h; the rest of libmed sees the real one on Windows.
 include(${PROJECT_SOURCE_DIR}/cmake/HighLifePatch.cmake)
 set(MED_HL_STAGE ${CMAKE_CURRENT_BINARY_DIR}/highlife)
 highlife_stage(${MED_HL_STAGE} MED_HL_SOURCES)
+highlife_bitmaps(${MED_HL_STAGE}/HighLifeBitmaps.cpp)
 set(MED_HL_INCLUDES
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/compat/win32
     ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/compat/common
     ${MED_HL_STAGE}/Highlife
     ${MED_HL_STAGE}/DDSP
     ${MED_HL_STAGE}/Freeverb
     ${MED_HL_STAGE}/MemStream)
-if(NOT WIN32)
-    # windows.h stand-in (types and no-op calls) for non-Windows builds.
-    list(PREPEND MED_HL_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/compat/posix)
-endif()
-add_library(highlife OBJECT ${MED_HL_SOURCES})
+add_library(highlife OBJECT ${MED_HL_SOURCES} ${MED_HL_STAGE}/HighLifeBitmaps.cpp)
 target_include_directories(highlife PRIVATE ${MED_HL_INCLUDES} ${CMAKE_CURRENT_SOURCE_DIR}/src)
 if(MSVC)
     # /std:c++20 implies /permissive-; the 2009 MSVC code needs the old rules.
     target_compile_options(highlife PRIVATE /W0 /utf-8 /permissive)
     target_compile_definitions(highlife PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)
 else()
-    target_compile_options(highlife PRIVATE -w -fno-strict-aliasing)
-endif()
-if(NOT WIN32)
-    target_compile_options(highlife PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/compat/posix/hl_crt.h)
+    target_compile_options(highlife PRIVATE -w -fno-strict-aliasing
+        -include ${CMAKE_CURRENT_SOURCE_DIR}/src/HighLife/compat/win32/hl_crt.h)
 endif()
 target_sources(med PRIVATE $<TARGET_OBJECTS:highlife>)
-target_include_directories(med SYSTEM PRIVATE ${MED_HL_INCLUDES})
-if(WIN32)
-    # HighLife's (unopened) editor, menus and file dialogs.
-    target_link_libraries(med PUBLIC user32 gdi32 comdlg32)
+
+# The glue (MED_HL_GLUE, above): libmed's files that include HighLife's
+# headers (the adapter, the missing upstream pieces, windows.h's calls), out
+# of med's own sources so that only they get HighLife's include path;
+# warning-checked like med.
+add_library(highlife_glue OBJECT ${MED_HL_GLUE})
+target_include_directories(highlife_glue PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(highlife_glue SYSTEM PRIVATE ${MED_HL_INCLUDES} ${MED_THIRD_PARTY}/minimp3)
+if(MSVC)
+    target_compile_options(highlife_glue PRIVATE /W4 /permissive- /utf-8)
+    target_compile_definitions(highlife_glue PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)
+else()
+    target_compile_options(highlife_glue PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()
+target_sources(med PRIVATE $<TARGET_OBJECTS:highlife_glue>)
 
 if(MSVC)
     target_compile_options(med PRIVATE /W4 /permissive- /utf-8)

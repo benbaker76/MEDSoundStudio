@@ -62,6 +62,11 @@ vec3 hue3(float h) {
 }
 
 void main() {
+    if (v_mode > 1.5) {
+        vec3 rgb = texture(u_atlas, v_uv).rgb;
+        o_color = vec4(rgb * v_color.a, v_color.a);
+        return;
+    }
     if (v_mode > 0.5) {
         o_color = vec4(v_color.rgb * v_color.a, v_color.a);
         return;
@@ -262,8 +267,8 @@ void MsdfText::Begin(int viewportW, int viewportH)
 
 void MsdfText::mark(const Face* face)
 {
-    if (batches_.empty() || (face && batches_.back().face != face)) {
-        // a solid fill can ride on whatever batch is open
+    if (batches_.empty() || batches_.back().image || (face && batches_.back().face != face)) {
+        // a solid fill can ride on whatever batch is open (not an image's)
         batches_.push_back({face ? face : &text_, indices_.size(), 0});
     }
 }
@@ -279,6 +284,14 @@ void MsdfText::addQuad(float x0, float y0, float x1, float y1, float u0, float v
     for (uint32_t i : {0u, 1u, 2u, 0u, 2u, 3u})
         indices_.push_back(base + i);
     batches_.back().count += 6;
+}
+
+void MsdfText::Image(GLuint texture, const Rect& r, float alpha)
+{
+    if (!texture)
+        return;
+    batches_.push_back({&text_, indices_.size(), 0, texture});
+    addQuad(r.x, r.y, r.x + r.w, r.y + r.h, 0, 0, 1, 1, Color{1, 1, 1, alpha}, 2.0f);
 }
 
 void MsdfText::FillRect(const Rect& r, Color c)
@@ -403,7 +416,7 @@ void MsdfText::End()
             glUniform2f(uUnitRange_, face.font->distanceRange / static_cast<float>(face.font->width),
                         face.font->distanceRange / static_cast<float>(face.font->height));
         }
-        glBindTexture(GL_TEXTURE_2D, face.atlas);
+        glBindTexture(GL_TEXTURE_2D, b.image ? b.image : face.atlas);
         glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(b.count), GL_UNSIGNED_INT,
                        reinterpret_cast<void*>(b.first * sizeof(uint32_t)));
     }

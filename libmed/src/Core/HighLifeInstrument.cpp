@@ -23,6 +23,8 @@
 
 #include "HighLifeDefines.h"
 #include "Highlife.h"
+#include "HighLifeEditor.h"
+#include "HighLife/HighLifeWin32.h"
 
 #include <algorithm>
 #include <array>
@@ -82,6 +84,31 @@ void appendFloats(std::vector<uint8_t>& out, const float* f, size_t n)
 
 } // namespace
 
+// CHighLife with MED's chunk: upstream's getChunk / setChunk are its own
+// newer format; MED's (0x40B180 / 0x40BB80) are the adapter's. The editor's
+// "Import / Export HighLife Instrument" (.hilife, ins_import / ins_export in
+// HighLifeSfz.cpp) call them, so .hilife files are MED's, as they were.
+class MedHighLife final : public CHighLife {
+public:
+    explicit MedHighLife(HighLifeInstrument& owner) : CHighLife(nullptr), owner_(owner) {}
+    VstInt32 getChunk(void** data, bool isPreset) override
+    {
+        chunk_ = owner_.getChunk(isPreset);
+        *data = chunk_.data();
+        return VstInt32(chunk_.size());
+    }
+    VstInt32 setChunk(void* data, VstInt32 byteSize, bool isPreset) override
+    {
+        owner_.setChunk(static_cast<const uint8_t*>(data), byteSize > 0 ? size_t(byteSize) : 0, isPreset);
+        gui_refresh();
+        return 0;
+    }
+
+private:
+    HighLifeInstrument& owner_;
+    std::vector<uint8_t> chunk_;
+};
+
 struct HighLifeInstrument::Impl {
     std::unique_ptr<CHighLife> hl;
     // Voice tag (MED: CHighLifeVoice+72), set by the trigger.
@@ -119,7 +146,7 @@ HighLifeInstrument::HighLifeInstrument()
     : impl_(std::make_unique<Impl>())
 {
     Impl& m = *impl_;
-    m.hl = std::make_unique<CHighLife>(nullptr);
+    m.hl = std::make_unique<MedHighLife>(*this);
     m.voiceTag.fill(0);
     m.out[0].assign(0x800, 0.0f);
     m.out[1].assign(0x800, 0.0f);
@@ -690,9 +717,78 @@ int HighLifeInstrument::activeVoiceCount() const
 // Editor: not yet (HighLife's Win32 editor is not built; the UI is a later
 // stage).
 
-bool HighLifeInstrument::openEditor(void*) { return false; }
-void HighLifeInstrument::closeEditor() { impl_->editorOpen = false; }
+// The editor: upstream's CHighLifeEditor::open (0x40E... in MED: vtable +12)
+// makes its window through libmed's windows.h (HighLifeWin32.cpp), a pixel
+// surface; everything HighLife does with it then goes through its own
+// window procedure (Highlife.cpp WindowProc), sent by hlwin::Send.
+namespace {
+HWND EditorWindow(CHighLife& h)
+{
+    auto* ed = static_cast<CHighLifeEditor*>(h.getEditor());
+    return (ed && IsWindow(ed->hwnd)) ? ed->hwnd : nullptr;
+}
+} // namespace
+
+bool HighLifeInstrument::openEditor(void*)
+{
+    if (impl_->editorOpen)
+        return true;
+    auto* ed = static_cast<CHighLifeEditor*>(impl_->hl->getEditor());
+    if (!ed || !ed->open(nullptr) || !IsWindow(ed->hwnd))
+        return false;
+    impl_->editorOpen = true;
+    InvalidateRect(ed->hwnd, nullptr, FALSE);
+    return true;
+}
+
+void HighLifeInstrument::closeEditor()
+{
+    if (!impl_->editorOpen)
+        return;
+    impl_->editorOpen = false;
+    if (auto* ed = static_cast<CHighLifeEditor*>(impl_->hl->getEditor())) {
+        ed->close();
+        ed->hwnd = nullptr;
+    }
+}
+
 bool HighLifeInstrument::isEditorOpen() const { return impl_->editorOpen; }
-void HighLifeInstrument::idleEditor() {}
+
+void HighLifeInstrument::idleEditor()
+{
+    if (HWND w = EditorWindow(*impl_->hl)) {
+        hlwin::Send(w, WM_TIMER, 1, 0, 0, 0);
+        hlwin::Paint(w);
+    }
+}
+
+void HighLifeInstrument::editorMouse(EditorMouse kind, int x, int y)
+{
+    HWND w = EditorWindow(*impl_->hl);
+    if (!w)
+        return;
+    const UINT msg = kind == EditorMouse::Down ? WM_LBUTTONDOWN : kind == EditorMouse::Up ? WM_LBUTTONUP : WM_MOUSEMOVE;
+    hlwin::Send(w, msg, 0, LPARAM((y & 0xFFFF) << 16 | (x & 0xFFFF)), x, y);
+    hlwin::Paint(w);
+}
+
+const uint32_t* HighLifeInstrument::editorPixels()
+{
+    HWND w = EditorWindow(*impl_->hl);
+    if (!w)
+        return nullptr;
+    hlwin::Paint(w);
+    int width = 0, height = 0;
+    return hlwin::Pixels(w, width, height);
+}
+
+uint64_t HighLifeInstrument::editorVersion() const
+{
+    HWND w = EditorWindow(*impl_->hl);
+    return w ? hlwin::Version(w) : 0;
+}
+
+bool HighLifeInstrument::editorBusy() { return hlwin::Busy(); }
+void HighLifeInstrument::editorCancelQuestion() { hlwin::CancelQuestion(); }
 
 } // namespace med

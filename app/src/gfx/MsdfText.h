@@ -101,6 +101,8 @@ public:
     void Cells(const Cell* cells, int count, float originX, float originY, float cellW, float cellH);
     // A line of text, one cell per character.
     void Text(const char* text, float x, float y, float cellW, float cellH, Color colour);
+    // A texture (GL_RGBA, the caller's) drawn into r, opaque times alpha.
+    void Image(GLuint texture, const Rect& r, float alpha = 1.0f);
     // Draws everything since Begin.
     void End();
 
@@ -113,12 +115,13 @@ private:
     struct Vertex {
         float x, y, u, v;
         float r, g, b, a;
-        float mode;  // 0 glyph, 1 solid
+        float mode;  // 0 glyph, 1 solid, 2 image (the batch's texture)
     };
     struct Batch {
         const Face* face;
         size_t first;  // index into indices_
         size_t count;
+        GLuint image = 0;  // an image's texture (drawn instead of the face's atlas)
     };
 
     bool loadFace(const char* name, Face& face);

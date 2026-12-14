@@ -618,6 +618,10 @@ export struct MenuEntry {
     separator: bool,
     submenu: bool,
     icon: image,    // beside the text (empty: none); a checked item's icon is boxed
+    // a menu in columns (MF_MENUBREAK, as HighLife's program list): where
+    // the entry goes; ContextMenu.columns > 1
+    column: int,
+    row: int,
 }
 
 export global ContextMenu {
@@ -629,12 +633,86 @@ export global ContextMenu {
     // the lists' widths (C++ measures the longest text and shortcut)
     in property <length> width: 150px;
     in property <length> sub-width: 150px;
+    // the main list in columns of `rows` entries (1: one list)
+    in property <int> columns: 1;
+    in property <int> rows;
     callback activated(string);
+}
+
+// One entry of a menu list.
+component MenuRow inherits Rectangle {
+    in property <MenuEntry> e;
+    callback hovered();
+    callback picked();
+    background: !e.separator && e.enabled && ta.has-hover ? Win.menu-hover : transparent;
+    border-color: !e.separator && e.enabled && ta.has-hover ? Win.menu-hover-border : transparent;
+    border-width: 1px;
+    if e.separator: Rectangle {
+        x: 28px;
+        width: parent.width - 30px;
+        height: 1px;
+        background: Win.line;
+    }
+    if !e.separator: HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 8px;
+        spacing: 12px;
+        Rectangle {
+            width: 16px;
+            // Windows' way: a checked item with an icon has its icon boxed
+            if e.icon.width > 0: Rectangle {
+                width: 20px;
+                height: 20px;
+                border-radius: 3px;
+                background: e.checked ? Win.menu-hover : transparent;
+                border-width: e.checked ? 1px : 0px;
+                border-color: Win.menu-hover-border;
+                Image {
+                    width: 16px;
+                    height: 16px;
+                    source: e.icon;
+                    opacity: e.enabled ? 1.0 : 0.4;
+                }
+            }
+            if e.icon.width == 0: Text {
+                text: e.checked ? "✓" : "";
+                font-size: Win.ui-font-size;
+                color: Win.text;
+                vertical-alignment: center;
+            }
+        }
+        Text {
+            text: e.text;
+            font-size: Win.ui-font-size;
+            color: e.enabled ? Win.text : Win.disabled-text;
+            vertical-alignment: center;
+        }
+        Rectangle { horizontal-stretch: 1; min-width: 16px; }
+        Text {
+            text: e.submenu ? "›" : e.shortcut;
+            font-size: Win.ui-font-size;
+            color: e.enabled ? Win.text : Win.disabled-text;
+            vertical-alignment: center;
+        }
+    }
+    ta := TouchArea {
+        enabled: !e.separator;
+        changed has-hover => {
+            if self.has-hover { root.hovered(); }
+        }
+        clicked => {
+            if e.enabled && !e.submenu { root.picked(); }
+        }
+    }
 }
 
 component MenuList inherits Rectangle {
     in property <[MenuEntry]> entries;
     in property <length> list-width: 150px;
+    // in columns (the entries' column / row): `columns` of `rows`, each
+    // list-width wide
+    in property <int> columns: 1;
+    in property <int> rows;
     out property <int> hovered: -1;
     out property <length> hovered-y;
     callback picked(MenuEntry);
@@ -642,8 +720,8 @@ component MenuList inherits Rectangle {
     property <length> row-h: 22px;
     property <length> sep-h: 7px;
     property <length> text-w: 0px;
-    width: root.list-width;
-    height: list.preferred-height + 6px;
+    width: root.columns > 1 ? root.columns * root.list-width + 4px : root.list-width;
+    height: root.columns > 1 ? root.rows * root.row-h + 6px : list.preferred-height + 6px;
     background: Win.menu-back;
     border-width: 1px;
     border-color: Win.menu-border;
@@ -656,73 +734,29 @@ component MenuList inherits Rectangle {
         width: root.width;
         padding-left: 2px;
         padding-right: 2px;
-        for e[i] in root.entries: Rectangle {
+        for e[i] in root.columns > 1 ? [] : root.entries: MenuRow {
             height: e.separator ? root.sep-h : root.row-h;
-            background: !e.separator && e.enabled && ta.has-hover ? Win.menu-hover : transparent;
-            border-color: !e.separator && e.enabled && ta.has-hover ? Win.menu-hover-border : transparent;
-            border-width: 1px;
-            if e.separator: Rectangle {
-                x: 28px;
-                width: parent.width - 30px;
-                height: 1px;
-                background: Win.line;
+            e: e;
+            hovered => {
+                root.hovered = i;
+                root.hovered-y = self.y;
+                root.hover-changed(i, self.y);
             }
-            if !e.separator: HorizontalLayout {
-                padding-left: 6px;
-                padding-right: 8px;
-                spacing: 12px;
-                Rectangle {
-                    width: 16px;
-                    // Windows' way: a checked item with an icon has its icon boxed
-                    if e.icon.width > 0: Rectangle {
-                        width: 20px;
-                        height: 20px;
-                        border-radius: 3px;
-                        background: e.checked ? Win.menu-hover : transparent;
-                        border-width: e.checked ? 1px : 0px;
-                        border-color: Win.menu-hover-border;
-                        Image {
-                            width: 16px;
-                            height: 16px;
-                            source: e.icon;
-                            opacity: e.enabled ? 1.0 : 0.4;
-                        }
-                    }
-                    if e.icon.width == 0: Text {
-                        text: e.checked ? "✓" : "";
-                        font-size: Win.ui-font-size;
-                        color: Win.text;
-                        vertical-alignment: center;
-                    }
-                }
-                Text {
-                    text: e.text;
-                    font-size: Win.ui-font-size;
-                    color: e.enabled ? Win.text : Win.disabled-text;
-                    vertical-alignment: center;
-                }
-                Rectangle { horizontal-stretch: 1; min-width: 16px; }
-                Text {
-                    text: e.submenu ? "›" : e.shortcut;
-                    font-size: Win.ui-font-size;
-                    color: e.enabled ? Win.text : Win.disabled-text;
-                    vertical-alignment: center;
-                }
-            }
-            ta := TouchArea {
-                enabled: !e.separator;
-                changed has-hover => {
-                    if self.has-hover {
-                        root.hovered = i;
-                        root.hovered-y = parent.y;
-                        root.hover-changed(i, parent.y);
-                    }
-                }
-                clicked => {
-                    if e.enabled && !e.submenu { root.picked(e); }
-                }
-            }
+            picked => { root.picked(e); }
         }
+    }
+    for e[i] in root.columns > 1 ? root.entries : []: MenuRow {
+        x: 2px + e.column * root.list-width;
+        y: 3px + e.row * root.row-h;
+        width: root.list-width;
+        height: root.row-h;
+        e: e;
+        hovered => {
+            root.hovered = i;
+            root.hovered-y = self.y;
+            root.hover-changed(i, self.y);
+        }
+        picked => { root.picked(e); }
     }
 }
 
@@ -747,6 +781,8 @@ export component ContextMenuLayer inherits Rectangle {
         y: max(0px, min(ContextMenu.y - root.absolute-position.y, root.height - self.height - 2px));
         entries: ContextMenu.items;
         list-width: ContextMenu.width;
+        columns: ContextMenu.columns;
+        rows: ContextMenu.rows;
         picked(e) => {
             ContextMenu.visible = false;
             ContextMenu.activated(e.id);

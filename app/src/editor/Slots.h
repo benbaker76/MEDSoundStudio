@@ -17,6 +17,7 @@ constexpr int TrackProperties = 0x600;// TrackPropsWin
 constexpr int Vst = 0x700;            // ui.vst
 constexpr int Main = 0x800;           // OctaMEDWin's own (ui.main)
 constexpr int Framework = 0x900;      // ui.framework (NoteButton ...)
+constexpr int HighLife = 0xA00;       // HighlifeEditWindow (HighLife's own editor)
 constexpr int RangeEnd = 0xFFFF;
 
 } // namespace editor::slot

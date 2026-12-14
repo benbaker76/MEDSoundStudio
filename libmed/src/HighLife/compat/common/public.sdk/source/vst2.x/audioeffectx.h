@@ -16,6 +16,13 @@
 #endif
 
 // ---- the pin / host declarations HighLife names beyond Vst/aeffect.h ----------
+// opcodes the editor sends a hosted plugin (VST SDK 2.4 values; libmed's
+// aeffect.h names the ones its host uses)
+enum : VstInt32 {
+    effGetProgramName = 5,
+    effGetEffectName = 45,
+};
+
 enum VstPinPropertiesFlags : VstInt32 {
     kVstPinIsActive = 1 << 0,
     kVstPinIsStereo = 1 << 1,

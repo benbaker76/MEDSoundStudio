@@ -152,18 +152,31 @@ an object library with warnings off. The submodule lacks files its project
 lists; libmed reconstructs them in `libmed/src/HighLife`: HighLifeDefines.h
 (constants read off MED.exe), sbSoundBuf.h, sbFileName, the hlf_Wave /
 Zone / Program / Bank methods (MED's defaults and arithmetic), the wav /
-mp3 loaders (ports of MED's; mp3 through `med::Mp3Decoder`), a no-op
-windows.h for non-Windows, and stubs for the editor / VST-host members the
-engine references. The adapter (`libmed/src/Core/HighLifeInstrument.cpp`)
+mp3 loaders (ports of MED's; mp3 through `med::Mp3Decoder`), the
+windows.h HighLife is built against on every platform
+(`compat/win32`, implemented by `HighLifeWin32.cpp`: see below), and
+stubs for the VST-host members the engine references. The adapter (`libmed/src/Core/HighLifeInstrument.cpp`)
 ports MED's patched noteOn / noteOff / allNotesOff / trigger / render over
 upstream's CHighLife members.
 
 Built: voices, filters, envelopes, LFOs, effects, parameters, programs /
-zones, raw / wav / mp3 loading, the sfz parser. Not built: the Win32 editor
-(HighLifeGui*.cpp; `openEditor` returns false until the UI stage), the VST
-host (HighLifeVstHost.cpp), MME audio, Akai import, wav export
-(HighLifeWav.cpp), mpglib, .ogg (MED had no ogg loader either). Test:
+zones, raw / wav / mp3 loading, the sfz parser, Akai import, wav export,
+and the editor (HighLifeGui.cpp / HighLifeGuiPaint.cpp, unchanged). Not
+built: the VST host (HighLifeVstHost.cpp: its buttons are stubs), MME
+audio, mpglib, .ogg (MED had no ogg loader either). Test:
 `libmed/tests/highlife_test.cpp`.
+
+The editor (MED's HighLife Editor window) is HighLife's own Win32 GUI, run
+on libmed's windows.h: a window is a pixel surface; GDI (bitmaps from
+Highlife.rc built in, BitBlt, AlphaBlend, FillRect, InvertRect, SetPixelV,
+a rectangular clip), popup menus, cursors and the key state are emulated;
+menus, message boxes and file dialogs are the program's
+(`med/HighLifeGui.h`). Its modal questions are answered later: the window
+message that asked ends, and is delivered again with the answer ready
+(`HighLifeWin32.h`). `.hilife` import / export use MED's chunk (the
+adapter's MedHighLife overrides getChunk / setChunk), as MED's did. The
+app shows the pixels in a GL view (`app/src/instr/HighlifeEditWindow.cpp`,
+`app/ui/panels/highlife.slint`).
 
 HighLife derives from the VST 2.4 SDK's AudioEffectX. Steinberg's SDK is
 not redistributable (and no longer licensed), so it is not in the tree,

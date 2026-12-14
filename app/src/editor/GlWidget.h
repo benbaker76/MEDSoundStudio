@@ -81,6 +81,9 @@ public:
     void Line(float x0, float y0, float x1, float y1, uint32_t rgb, float width = 1);
     // A polyline through n points (xy pairs).
     void Polyline(const float* xy, int n, uint32_t rgb, float width = 1);
+    // A texture (GL_RGBA, the caller's) drawn into x, y, w, h (logical px):
+    // what a window drew into a pixel buffer of its own.
+    void Image(unsigned texture, float x, float y, float w, float h, float alpha = 1);
 
     // Monospaced text: `em` px to the em (0: the UI's tracker size, see
     // SetTextSize), its cell top left at x, y. CellWidth / CellHeight are

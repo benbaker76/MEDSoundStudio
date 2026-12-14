@@ -147,6 +147,14 @@ void Canvas::Fill(float x, float y, float w, float h, uint32_t rgb, float alpha)
                    gfx::Color::Rgb(rgb, std::min(1.0f, alpha)));
 }
 
+void Canvas::Image(unsigned texture, float x, float y, float w, float h, float alpha)
+{
+    if (w <= 0 || h <= 0 || alpha <= 0)
+        return;
+    text_.Image(GLuint(texture), {(area_.x + x) * scale_, (area_.y + y) * scale_, w * scale_, h * scale_},
+                std::min(1.0f, alpha));
+}
+
 void Canvas::Frame(float x, float y, float w, float h, uint32_t rgb, float width)
 {
     Fill(x, y, w, width, rgb);

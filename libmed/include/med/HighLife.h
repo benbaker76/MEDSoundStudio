@@ -139,15 +139,33 @@ public:
     // --- Editor (MED's HighlifeEditWindow, ui.instr 0x44A0E0 / 0x447A10:
     // vtable +116 getEditor, editor vtable +12 open(hwnd) / +16 close, open
     // flag CHighLife+396) ----------------------------------------------------
-    // parentWindow: the platform's native window handle (the app's child window).
-    // Not implemented yet (HighLife's Win32 editor is not built; the UI is a
-    // later stage): returns false.
-    bool openEditor(void* parentWindow);
+    // HighLife's own editor (discoDSP's GUI, built unchanged) runs on libmed's
+    // windows.h: its window is a pixel surface the program shows
+    // (editorPixels) and feeds (editorMouse, idleEditor); its menus and
+    // dialogs go through med/HighLifeGui.h's Host. parentWindow is unused.
+    static constexpr int EditorPixelWidth = 776;    // K_EDITOR_WIDTH x K_EDITOR_HEIGHT
+    static constexpr int EditorPixelHeight = 384;
+    bool openEditor(void* parentWindow = nullptr);
     void closeEditor();
     bool isEditorOpen() const;
-    // Editor idle / redraw tick where the platform needs one.
+    // WM_TIMER (HighLife's 16 ms editor timer: the play positions drawn on
+    // the sample view). Call it about every 16 ms while the editor is open.
     void idleEditor();
-
+    // The left mouse button and moves (WM_LBUTTONDOWN / UP, WM_MOUSEMOVE), in
+    // the editor's pixels. Dropped while a question waits (editorBusy).
+    enum class EditorMouse { Down, Up, Move };
+    void editorMouse(EditorMouse kind, int x, int y);
+    // The editor's pixels (0x00RRGGBB, rows from the top, EditorPixelWidth x
+    // EditorPixelHeight), drawn first if HighLife asked to be (WM_PAINT);
+    // nullptr when the editor is not open. editorVersion changes whenever
+    // they do.
+    const uint32_t* editorPixels();
+    uint64_t editorVersion() const;
+    // A question (message box or file dialog) waits for the user's answer.
+    static bool editorBusy();
+    // Stops waiting for it (a dialog that will never answer, as a browser's
+    // cancelled file picker): what asked is dropped.
+    static void editorCancelQuestion();
 private:
     HighLifeInstrument();
     struct Impl;

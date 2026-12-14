@@ -23,5 +23,11 @@ void Save(const std::vector<Filter>& filters, const std::string& defaultName,
 using DoneWithFilter = std::function<void(const std::string& path, int filterIndex)>;
 void Open(const std::vector<Filter>& filters, const std::string& folder, int defaultFilter, DoneWithFilter done);
 void Save(const std::vector<Filter>& filters, const std::string& defaultPath, int defaultFilter, DoneWithFilter done);
+// Choosers that always answer: the paths chosen (several when `many`), none
+// when cancelled (for callers that wait for the answer, as HighLife's
+// editor does). On the web a cancelled picker may never answer.
+void OpenFiles(const std::vector<Filter>& filters, bool many, std::function<void(std::vector<std::string>)> done);
+void SaveFile(const std::vector<Filter>& filters, const std::string& defaultName,
+              std::function<void(std::string)> done);   // "" when cancelled
 
 } // namespace files

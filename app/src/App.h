@@ -16,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <thread>
+#include <vector>
 
 namespace platform {
 class SdlSlintPlatform;
@@ -44,6 +45,11 @@ struct App {
     int screenshotMs = 0;   // --screenshot-ms: after this long instead
     int frameCount = 0;
     std::function<void()> afterFirstFrame;
+
+    // Run at the start of every frame, on the UI thread (before the GL
+    // views are drawn); one returning true wants the next frame soon, as a
+    // window with a timer does (the HighLife editor's 16 ms WM_TIMER).
+    std::vector<std::function<bool()>> frameHooks;
 };
 
 App& TheApp();

@@ -5,7 +5,8 @@
 // Entries take their enabled / checked state from the command handlers
 // (commands::Enabled / Checked) unless given.
 //
-// Limits of the popup: one level of submenu (the first submenu entry's).
+// Limits of the popup: one level of submenu (the first submenu entry's);
+// a menu in columns (columnBreak) has none.
 #pragma once
 
 #include "generated/Commands.h"
@@ -24,6 +25,7 @@ struct MenuItem {
     bool checked = false;
     bool separator = false;
     std::vector<MenuItem> sub;  // a submenu
+    bool columnBreak = false;   // MF_MENUBREAK: starts a new column (the menu is shown in columns)
 };
 
 // x, y: window coordinates, logical px (a GlWidget's Area() plus the mouse).

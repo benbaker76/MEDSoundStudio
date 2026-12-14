@@ -786,8 +786,9 @@ void cmd_instrumentComboSelect(int sel)
     else if (sel < 0)
         OctaMEDWin::OnUserMessage(med::MainMsg::InstrumentsChanged, 0, 0);
     OctaMEDWin::FocusMain();
-    // TODO(integration): HighlifeEditWindow::showForCurrentInstrument(false)
-    // (0x44A0E0, ui-instr) retitles / closes the HighLife editor here.
+    // HighlifeEditWindow::showForCurrentInstrument(false) (0x44A0E0): the
+    // instrument list's refresh (setCurrentInstrument's message) does it
+    // (instr/HighlifeEditWindow.cpp).
 }
 
 // ============================================================================

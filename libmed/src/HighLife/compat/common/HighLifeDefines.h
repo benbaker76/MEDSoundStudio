@@ -44,6 +44,7 @@
 #include "DDSPGuiMenu.h"
 #include "DDSPPhaser.h"
 #include "DDSPGuiFileDialog.h"
+#include "DDSPRiffWave.h"
 
 #define NUM_PROGRAMS 128
 #define NUM_PARAMETERS 256

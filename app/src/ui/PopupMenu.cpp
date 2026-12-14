@@ -118,11 +118,26 @@ void PopupMenu(const std::vector<MenuItem>& items, float x, float y, std::functi
     }
     std::vector<MenuEntry> main, sub;
     const std::vector<MenuItem>* subItems = nullptr;
+    // columns: a break starts the next one (Windows' MF_MENUBREAK)
+    int column = 0, row = 0, rows = 0;
+    bool columns = false;
+    for (const MenuItem& m : items)
+        columns = columns || m.columnBreak;
     for (const MenuItem& m : items) {
-        main.push_back(Entry(m));
-        if (!m.sub.empty() && !subItems)
+        if (columns && m.columnBreak && row > 0) {
+            ++column;
+            row = 0;
+        }
+        MenuEntry e = Entry(m);
+        e.column = column;
+        e.row = row++;
+        rows = std::max(rows, row);
+        main.push_back(std::move(e));
+        if (!m.sub.empty() && !subItems && !columns)
             subItems = &m.sub;
     }
+    g.set_columns(columns ? column + 1 : 1);
+    g.set_rows(rows);
     if (subItems)
         for (const MenuItem& m : *subItems)
             sub.push_back(Entry(m));
