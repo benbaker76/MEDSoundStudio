@@ -18,3 +18,10 @@
 Copyright (c) 2017-2025 Teemu Suutari; its bzip2 code under bzip2's licence
 (`third_party/ancient/LICENSE.bzip2`). Used by libmed's song loader to unpack
 Amiga-packed songs (XPK, PowerPacker, SFHD/SFCD), which MED itself refused.
+
+## Demo songs
+
+`app/data/demos/Allister1.med`, `Allister2.med` and `Allister3.med` are
+Allister Brimble's OctaMED demo songs (© 1998 A. M. Brimble), included in
+MED SoundStudio with his permission. They are not covered by this
+project's licence.

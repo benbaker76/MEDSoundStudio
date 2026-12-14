@@ -15,5 +15,3 @@ __pycache__/
 analysis/
 
 # demo songs: kept out of the repository until their composers agree
-/app/data/demos/*
-!/app/data/demos/demos.txt
