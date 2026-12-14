@@ -14,6 +14,9 @@ export global Commands {
     // The File menu's recent files (mru_updateMenu 0x4B8C60: "n path",
     // commands 28672.., at most 7), set by the program.
     in property <[string]> recent-files;
+    // File > Open Demo Song: the titles of the demo songs beside the program
+    // (demos/demos.txt; commands 28800..), set by the program.
+    in property <[string]> demo-songs;
     // A menu item or toolbar button: MED's command id (its WM_COMMAND).
     callback run(int);
 }

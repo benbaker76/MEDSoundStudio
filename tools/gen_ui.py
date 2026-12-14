@@ -198,6 +198,9 @@ export global Commands {
     // The File menu's recent files (mru_updateMenu 0x4B8C60: "n path",
     // commands 28672.., at most 7), set by the program.
     in property <[string]> recent-files;
+    // File > Open Demo Song: the titles of the demo songs beside the program
+    // (demos/demos.txt; commands 28800..), set by the program.
+    in property <[string]> demo-songs;
     // A menu item or toolbar button: MED's command id (its WM_COMMAND).
     callback run(int);
 }
@@ -209,6 +212,8 @@ MENU_END = "    // </generated main menu>"
 
 
 MRU_BEFORE = 40005   # File/Exit
+DEMOS_AFTER = 40238  # File/Open Song...: the port's Open Demo Song submenu follows
+DEMO_COMMAND = 28800  # app/src/mainwin/DemoSongs.cpp
 
 
 def gen_main_menu(main, index):
@@ -244,6 +249,13 @@ def gen_main_menu(main, index):
                 parts.append(f"shortcut: @keys({keys});")
             parts.append(f"activated => {{ Commands.run({it['id']}); }}")
             L.append(pad + "MenuItem { " + " ".join(parts) + " }")
+            if it["id"] == DEMOS_AFTER:
+                L.append(pad + "Menu {")
+                L.append(pad + '    title: "Open Demo Song";')
+                L.append(pad + '    icon: Win.dark ? @image-url("icons/dark/menu/sparkles.svg") : @image-url("icons/menu/sparkles.svg");')
+                L.append(pad + f"    for t[i] in Commands.demo-songs: MenuItem {{ title: t; activated => {{ Commands.run({DEMO_COMMAND} + i); }} }}")
+                L.append(pad + '    if Commands.demo-songs.length == 0: MenuItem { title: "No demo songs installed"; enabled: false; }')
+                L.append(pad + "}")
 
     for top in main:
         item(top, 8)

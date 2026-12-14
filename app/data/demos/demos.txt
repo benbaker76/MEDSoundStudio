@@ -1,0 +1,6 @@
+# Open Demo Song (File menu): one song a line, "file<TAB>menu title".
+# The songs are not in the repository until their composers agree to it
+# (.gitignore); the menu lists those present beside the program (demos/).
+Allister1.med	OctaMED Demo 1 - Allister Brimble (1998)
+Allister2.med	OctaMED Demo 2 - Allister Brimble (1998)
+Allister3.med	OctaMED Demo 3 - Allister Brimble (1998)

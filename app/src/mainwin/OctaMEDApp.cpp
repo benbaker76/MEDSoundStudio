@@ -529,7 +529,14 @@ void cmd_openRecentFile(int slot)
     const std::string entry = med::mru_getEntry(1, slot);
     if (entry.empty())
         return;
-    confirmDiscardChanges([entry] {
+    openSongPath(entry, true);
+}
+
+// cmd_openRecentFile's body (0x449E20), for the recent files and the port's
+// Open Demo Song (remember false: a demo is not added to the recent files).
+void openSongPath(const std::string& entry, bool remember)
+{
+    confirmDiscardChanges([entry, remember] {
         // FileReq::setFileAndCheck (0x4618F0): the file must open.
         if (std::FILE* fp = std::fopen(entry.c_str(), "rb"))
             std::fclose(fp);
@@ -544,7 +551,8 @@ void cmd_openRecentFile(int slot)
         TheApp().songPath = path;
         if (A().midiOut)
             A().midiOut->openForCurrentSong();
-        UpdateMruMenu(path);
+        if (remember)
+            UpdateMruMenu(path);
         AfterSongReplaced();
     });
 }

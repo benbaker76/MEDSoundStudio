@@ -177,6 +177,12 @@ export component MainWindow inherits Window {
             MenuItem { title: "New"; icon: Win.dark ? @image-url("icons/dark/menu/file.svg") : @image-url("icons/menu/file.svg"); enabled: Commands.states[11].enabled; checkable: Commands.states[11].checkable; checked: Commands.states[11].checked; shortcut: @keys(Control + N); activated => { Commands.run(40033); } }
             MenuItem { title: "Open..."; icon: Win.dark ? @image-url("icons/dark/menu/folder-open.svg") : @image-url("icons/menu/folder-open.svg"); enabled: Commands.states[9].enabled; checkable: Commands.states[9].checkable; checked: Commands.states[9].checked; shortcut: @keys(Control + O); activated => { Commands.run(40031); } }
             MenuItem { title: "Open Song..."; icon: Win.dark ? @image-url("icons/dark/menu/music.svg") : @image-url("icons/menu/music.svg"); enabled: Commands.states[195].enabled; checkable: Commands.states[195].checkable; checked: Commands.states[195].checked; activated => { Commands.run(40238); } }
+            Menu {
+                title: "Open Demo Song";
+                icon: Win.dark ? @image-url("icons/dark/menu/sparkles.svg") : @image-url("icons/menu/sparkles.svg");
+                for t[i] in Commands.demo-songs: MenuItem { title: t; activated => { Commands.run(28800 + i); } }
+                if Commands.demo-songs.length == 0: MenuItem { title: "No demo songs installed"; enabled: false; }
+            }
             MenuSeparator {}
             MenuItem { title: "Save"; icon: Win.dark ? @image-url("icons/dark/menu/device-floppy.svg") : @image-url("icons/menu/device-floppy.svg"); enabled: Commands.states[10].enabled; checkable: Commands.states[10].checkable; checked: Commands.states[10].checked; shortcut: @keys(Control + S); activated => { Commands.run(40032); } }
             MenuItem { title: "Save As..."; icon: Win.dark ? @image-url("icons/dark/menu/file-export.svg") : @image-url("icons/menu/file-export.svg"); enabled: Commands.states[4].enabled; checkable: Commands.states[4].checkable; checked: Commands.states[4].checked; activated => { Commands.run(40004); } }

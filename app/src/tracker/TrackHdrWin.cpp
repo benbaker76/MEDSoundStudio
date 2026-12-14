@@ -134,7 +134,10 @@ int TrackHdrWin::OnPaint(TrackerDC& dc)
     dc.Fill(float(l + 2 * kDbuX), float(t + v13 + 6), float(r - 2 * kDbuX - l), float(v13 - 2), 0xFFFFFF);
     char String[16];
     std::snprintf(String, sizeof String, "%02d", track + 1);
-    dc.TextOutEm(float(l + 1), float(t + v13 + 6) - 1, String, 0xFFFFFF, kGuiEm);
+    // MED drew the number and the name from the top of their boxes (DrawText
+    // with GDI's font); with the port's font that sits high, so both are
+    // centred in the box (the grey band, the name's field).
+    dc.TextOutEm(float(l + 1), float(t + v13 + 5) + (float(v13) - kGuiEm) / 2, String, 0xFFFFFF, kGuiEm);
 
     // The child controls.
     const uint32_t text = enabled ? GetSysColor(SysColor::BtnText) : 0x808080;
@@ -151,7 +154,7 @@ int TrackHdrWin::OnPaint(TrackerDC& dc)
     if (hasNameEdit && g_editing != this) {
         const Rc n = nameRect();
         dc.Fill(float(n.x), float(n.y), float(n.w), float(n.h), GetSysColor(SysColor::Window));
-        dc.TextOutEm(float(n.x) + 2, float(n.y), name, enabled ? GetSysColor(SysColor::WindowText) : 0x808080, kGuiEm);
+        dc.TextOutEm(float(n.x) + 2, float(n.y) + (float(n.h) - kGuiEm) / 2, name, enabled ? GetSysColor(SysColor::WindowText) : 0x808080, kGuiEm);
     }
     if (viz::Current().scopes)
         PaintScope(dc);

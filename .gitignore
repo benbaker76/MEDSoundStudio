@@ -13,3 +13,7 @@ __pycache__/
 
 # the reverse-engineering workspace stays local (not in the repository)
 analysis/
+
+# demo songs: kept out of the repository until their composers agree
+/app/data/demos/*
+!/app/data/demos/demos.txt

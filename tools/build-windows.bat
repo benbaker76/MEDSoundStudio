@@ -12,6 +12,6 @@ call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build
 set PREFIX=
 if not "%SLINT%"=="" set PREFIX=-DCMAKE_PREFIX_PATH=%SLINT%
 cmake -G Ninja -S "%ROOT%" -B "%ROOT%\build-win" -DCMAKE_BUILD_TYPE=Release -DMED_BUILD_TESTS=OFF %PREFIX% || exit /b 1
-cmake --build "%ROOT%\build-win" --target MED med_help || exit /b 1
+cmake --build "%ROOT%\build-win" --target MED med_help med_demos || exit /b 1
 echo.
 echo Built: %ROOT%\build-win\app\MED.exe

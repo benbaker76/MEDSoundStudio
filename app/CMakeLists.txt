@@ -68,6 +68,13 @@ add_custom_target(med_help ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/data/help" "$<TARGET_FILE_DIR:MED>/help"
     COMMENT "MED's help beside the program" VERBATIM)
 
+# File > Open Demo Song: app/data/demos (demos.txt and the songs, which stay
+# out of the repository until their composers agree) beside the program.
+add_custom_target(med_demos ALL
+    COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:MED>/demos"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/data/demos" "$<TARGET_FILE_DIR:MED>/demos"
+    COMMENT "MED's demo songs beside the program" VERBATIM)
+
 # The executable's icon, as each system wants it (tools/make_app_icon.py
 # makes them from art/med-icon.svg). The window icon at run time is
 # app/resources/WindowIcon.h, set with SDL_SetWindowIcon.
