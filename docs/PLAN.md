@@ -264,6 +264,14 @@ same file:
   a possible later Windows-only output.
 * MIDI: RtMidi (replaces WinMM). Device mapping (`MidiDevMapDlg`), patch
   names (`Patchnames/*.txt`) and MIDI message editor port unchanged.
+* MIDI clock in (the port's own: MED only sent clock): `med::MidiSync`,
+  config 2713 "Follow MIDI Clock In" (MIDI settings dialog, control 3001
+  added by `tools/gen_dialogs.py` PORT_CONTROLS). Start / continue on the
+  first clock after them, stop, song position while stopped; the mixer
+  times every tick from the clock's rate and phase (a beat = 6 *
+  linesPerBeat ticks), allowing for the device latency
+  (`AudioDevice::LatencyMs`). `libmed/tests/midisync_test.cpp` checks it in
+  real time.
 
 ## Pipeline (how the port is being done)
 

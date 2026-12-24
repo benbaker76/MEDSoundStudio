@@ -65,6 +65,7 @@ std::vector<CtrlDesc> table()
         CfgCheck(1454, med::cfg::MIDISettingsKillNotesByAllNotesOff),
         CfgCheck(1458, med::cfg::MIDISettingsAutomaticGMSystemOn),
         CfgCombo(1456, med::cfg::MIDISettingsSendSync, fillSyncCombo),
+        CfgCheck(3001, med::cfg::MIDISettingsFollowClock),   // the port's
         CfgCheck(1448, med::cfg::MIDISettingsSetInstrumentNameToPatchName),
     };
 }

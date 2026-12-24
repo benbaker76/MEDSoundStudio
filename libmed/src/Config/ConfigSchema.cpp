@@ -11,6 +11,7 @@
 #include "med/Config.h"
 
 #include "med/MidiOut.h"
+#include "med/MidiSync.h"
 
 #include <array>
 #include <cstdint>
@@ -120,6 +121,7 @@ ConfigEntry g_cfgTable_D53F98[] = {
     {2703, "MIDI settings: Active Sensing", 0x1, 0, 0, 0, cfgMidiActiveSensing, 0, nullptr},
     {2704, "MIDI settings: Kill Notes by All Notes Off", 0x1, 0, 0, 0, nullptr, 0, nullptr},
     {2706, "MIDI settings: Send Sync", 0x5, 0, 0, 0, cfgMidiSendSync, 0, nullptr},
+    {2713, "MIDI settings: Follow Clock In", 0x1, 0, 0, 0, cfgMidiFollowClock, 0, nullptr},   // the port's (MidiSync)
     {2709, "MIDI settings: Automatic GM System On", 0x1, 1, 0, 0, nullptr, 0, nullptr},
     {2705, "MIDI settings: set Instrument Name to Patch Name", 0x1, 0, 0, 0, nullptr, 0, nullptr},
     {1, "MIDI Remap", 0x4, 0, 0, 0, nullptr, 0, cfgMidiRemap},

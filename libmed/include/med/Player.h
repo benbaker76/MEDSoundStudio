@@ -160,6 +160,15 @@ public:
     // switches mode. Throws OM_Error_Misc (string 289) when another player
     // holds the player lock. Notifies MainMsg::PlayState.
     void play(Song* song, bool fromCursor, bool blockMode, bool startPlaying, bool offline);  // 0x489520
+    // The port's: plays the song on from exactly the sub-song's position
+    // (play() puts it at the song or section start), for MIDI continue.
+    void playFromPosition(Song* song)
+    {
+        keepPositionOnce = true;
+        play(song, false, false, true, false);
+        keepPositionOnce = false;
+    }
+    bool keepPositionOnce = false;
     void stop();                                                  // 0x488260
     // Copies the sub-song's position into playPos (user moved the cursor while playing).
     void syncPlayPosition();                                      // 0x488500

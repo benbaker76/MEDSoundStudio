@@ -7,6 +7,7 @@
 #include "med/Errors.h"
 #include "med/Host.h"
 #include "med/MidiOut.h"
+#include "med/MidiSync.h"
 
 namespace med {
 
@@ -153,6 +154,10 @@ void MidiIn::onShortMsg(uint32_t msg)
 {
     if (thruOut)
         thruOut->sendShort(msg);
+    // the port's: clock, start / continue / stop, song position
+    const uint8_t status = uint8_t(msg);
+    if (status == 0xF2 || (status >= 0xF8 && status <= 0xFC))
+        midiSync().onMessage(msg, MidiSync::nowSeconds());
     if (MidiInputSink* s = currentSink_)
         s->onShortMsg(msg);
 }

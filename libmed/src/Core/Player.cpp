@@ -563,7 +563,10 @@ void Player::play(Song* song, bool fromCursor, bool blockMode, bool startPlaying
     if (startPlaying) {
         PlayPosition p;
         p = ss->position;
-        if (blockMode) {
+        if (keepPositionOnce) {
+            // the port's: play from exactly where the sub-song is (MIDI
+            // continue / song position)
+        } else if (blockMode) {
             if (!fromCursor)
                 p.command(6);       // line 0
         } else if (fromCursor) {
@@ -578,6 +581,7 @@ void Player::play(Song* song, bool fromCursor, bool blockMode, bool startPlaying
         app().midiOut->sendGMSystemOn(false);
         app().midiOut->resetRunningStatus();
     }
+    keepPositionOnce = false;
     playPos = ss->position;
     setOutputBuffer(ss->mixGroups.get());
     midiStartPending = sendMidiStartStop;

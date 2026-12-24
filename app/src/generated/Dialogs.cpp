@@ -233,11 +233,11 @@ const uint8_t kKind170[] = {4, 11, 4, 3, 2, 2, 2, 3, 2, 2, 2, 0, 0, 4, 8, 13, 0}
 const char* const kText170[] = {"Controller Command:", "", "", "Controller Type", "Standard", "RPN", "NRPN", "Parameter", "MSB", "LSB", "14-bit", "Reset", "Reset All", "Controller Number:", "", "Spin1", "OK"};
 const uint32_t kStyle170[] = {0x50020000, 0x50010000, 0x50020201, 0x50000007, 0x50030009, 0x50000009, 0x50000009, 0x50000007, 0x50030009, 0x50000009, 0x50000009, 0x50030000, 0x50010000, 0x50020000, 0x50812080, 0x50000036, 0x50010000};
 const char* const kClass170[] = {"STATIC", "SCROLLBAR", "STATIC", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "STATIC", "EDIT", "msctls_updown32", "BUTTON"};
-const int kCtl171[] = {-1, -1, 1432, -1, 1437, -1, 1450, 1472, -1, 1452, 1448, -1, 1440, 1446, 1454, 1458, -1, 1456, 1};
-const uint8_t kKind171[] = {3, 4, 9, 4, 9, 4, 9, 1, 4, 9, 1, 3, 1, 1, 1, 1, 4, 9, 0};
-const char* const kText171[] = {"Default MIDI Ports", "GM Modules:", "", "Old Modules:", "", "Input Port:", "", "Thru", "To:", "", "set Instrument Name to Patch Name", "Output Options", "Use Running Status", "Send Active Sensing", "Kill Notes by All Notes Off", "Automatic GM System On", "Send Sync:", "", "OK"};
-const uint32_t kStyle171[] = {0x50000007, 0x50020202, 0x50210003, 0x50020202, 0x50210003, 0x50020202, 0x50210003, 0x50010003, 0x50020200, 0x50210003, 0x50010003, 0x50000007, 0x50010003, 0x50010003, 0x50010003, 0x50010003, 0x50020202, 0x50210003, 0x50010000};
-const char* const kClass171[] = {"BUTTON", "STATIC", "COMBOBOX", "STATIC", "COMBOBOX", "STATIC", "COMBOBOX", "BUTTON", "STATIC", "COMBOBOX", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "STATIC", "COMBOBOX", "BUTTON"};
+const int kCtl171[] = {-1, -1, 1432, -1, 1437, -1, 1450, 1472, -1, 1452, 1448, -1, 1440, 1446, 1454, 1458, -1, 1456, 3001, 1};
+const uint8_t kKind171[] = {3, 4, 9, 4, 9, 4, 9, 1, 4, 9, 1, 3, 1, 1, 1, 1, 4, 9, 1, 0};
+const char* const kText171[] = {"Default MIDI Ports", "GM Modules:", "", "Old Modules:", "", "Input Port:", "", "Thru", "To:", "", "set Instrument Name to Patch Name", "Output Options", "Use Running Status", "Send Active Sensing", "Kill Notes by All Notes Off", "Automatic GM System On", "Send Sync:", "", "Follow MIDI Clock In", "OK"};
+const uint32_t kStyle171[] = {0x50000007, 0x50020202, 0x50210003, 0x50020202, 0x50210003, 0x50020202, 0x50210003, 0x50010003, 0x50020200, 0x50210003, 0x50010003, 0x50000007, 0x50010003, 0x50010003, 0x50010003, 0x50010003, 0x50020202, 0x50210003, 0x50010003, 0x50010000};
+const char* const kClass171[] = {"BUTTON", "STATIC", "COMBOBOX", "STATIC", "COMBOBOX", "STATIC", "COMBOBOX", "BUTTON", "STATIC", "COMBOBOX", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "STATIC", "COMBOBOX", "BUTTON", "BUTTON"};
 const int kCtl173[] = {-1, 1457, 1459, 1463, 1460, 1461, 1462, 1468, -1, 1464, -1, 1465, 1466, 1467, 1469, 1470, -1, 1433, 1441, 1471};
 const uint8_t kKind173[] = {4, 8, 13, 4, 0, 0, 0, 0, 4, 8, 4, 8, 0, 0, 0, 0, 4, 9, 1, 14};
 const char* const kText173[] = {"Msg #:", "", "Spin1", "", "Insert New", "Append New", "Delete", "Clear Msg", "Size:", "", "Name:", "", "Load Msg...", "Save Msg...", "Send", "Capture", "Port:", "", "Auto-terminate Capture", ""};
@@ -330,7 +330,7 @@ const DialogTemplate kDialogs[] = {
     {168, "Time Stretch", 257, 146, kCtl168, kKind168, kText168, kStyle168, kClass168, 8},
     {169, "Compand", 341, 129, kCtl169, kKind169, kText169, kStyle169, kClass169, 7},
     {170, "MIDI Controller Commands [31 - 3F]", 380, 189, kCtl170, kKind170, kText170, kStyle170, kClass170, 17},
-    {171, "MIDI settings", 597, 223, kCtl171, kKind171, kText171, kStyle171, kClass171, 19},
+    {171, "MIDI settings", 597, 223, kCtl171, kKind171, kText171, kStyle171, kClass171, 20},
     {173, "MIDI Message Editor", 502, 221, kCtl173, kKind173, kText173, kStyle173, kClass173, 20},
     {177, "Expand/Shrink Block", 280, 88, kCtl177, kKind177, kText177, kStyle177, kClass177, 5},
     {178, "MIDI File Load settings", 534, 221, kCtl178, kKind178, kText178, kStyle178, kClass178, 43},

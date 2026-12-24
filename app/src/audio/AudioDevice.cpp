@@ -131,6 +131,18 @@ uint64_t AudioDevice::QueuedBytes() const
     return queued > 0 ? static_cast<uint64_t>(queued) : 0;
 }
 
+unsigned AudioDevice::LatencyMs() const
+{
+    if (!stream_ || sampleRate_ <= 0)
+        return 0;
+    SDL_AudioSpec spec{};
+    int deviceFrames = 0;
+    if (!SDL_GetAudioDeviceFormat(SDL_GetAudioStreamDevice(stream_), &spec, &deviceFrames))
+        deviceFrames = 0;
+    const uint64_t queuedFrames = QueuedBytes() / static_cast<uint64_t>(bytesPerSample_ * channels_);
+    return unsigned((uint64_t(std::max(deviceFrames, 0)) + queuedFrames) * 1000 / uint64_t(sampleRate_));
+}
+
 void SDLCALL AudioDevice::callback(void* user, SDL_AudioStream* stream, int additional, int /*total*/)
 {
     auto* self = static_cast<AudioDevice*>(user);

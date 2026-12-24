@@ -43,6 +43,25 @@ but also sends sequencer start, stop and continue messages when the
 song starts, stops and continues playing. (This does not apply to
 playing the block instead of the song.)</li>
 </ul>
+<p><b>To synchronize MED with another sequencer</b>
+(MED follows its clock)</p>
+<ol>
+<li>Open the MIDI Settings dialog.</li>
+<li>Choose the port the other sequencer or drum machine sends on as the
+<b>Input Port</b>, and set it to send MIDI clock.</li>
+<li>Check <b>Follow MIDI Clock In</b>.</li>
+</ol>
+<p>MED then plays at the tempo of the incoming timing clock, keeping
+each beat on the clock's beat. A sequencer <b>start</b> plays the song
+from its beginning, <b>continue</b> plays on from where it stopped, and
+<b>stop</b> stops it. A <b>song position</b> message moves the play
+position while MED is stopped (counted in sixteenth notes from the
+song's start). A beat is the song's <b>Lines per Beat</b>, so the clock
+lines up as it should when the song uses BPM tempo. Playing the song
+from MED itself while the clock arrives also follows the clock's
+tempo.</p>
+<p>Don't send MED's own sync back to the sequencer it follows on the
+same ports, or the two will chase each other.</p>
 <ul>
 <li><b>Using MIDI Yoke:</b> There has been much
 discussion regarding how to setup MIDI Yoke, so....... First off,

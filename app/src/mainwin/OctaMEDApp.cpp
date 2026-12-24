@@ -22,6 +22,7 @@
 #include <med/MEDRegistryKey.h>
 #include <med/MidiIn.h>
 #include <med/MidiOut.h>
+#include <med/MidiSync.h>
 #include <med/MmdSaver.h>
 #include <med/PatchNames.h>
 #include <med/Paths.h>
@@ -844,6 +845,64 @@ void cmd_stop()
 {
     if (A().player)
         A().player->stop();
+}
+
+namespace {
+
+// MIDI song position: `sixteenths` from the song's start. A sixteenth is 6
+// clocks and a clock linesPerBeat / 4 ticks (MidiSync), so the place is
+// that many ticks along the song's sequence at its ticks per line.
+void seekSongPosition(med::Song* song, intptr_t sixteenths)
+{
+    med::SubSong* ss = song->curSubSong;
+    if (!ss)
+        return;
+    const int64_t lpb = std::max<int64_t>(1, ss->tempo.linesPerBeat);
+    const int64_t tpl = std::max<int64_t>(1, ss->tempo.ticksPerLine);
+    const int64_t lines = int64_t(sixteenths) * 6 * lpb / 4 / tpl;
+    med::PlayPosition p;
+    p = ss->position;
+    p.blockOnly = 0;
+    p.command(0);   // song start
+    for (int64_t i = 0; i < lines; i++)
+        p.advanceLine(nullptr);
+    ss->setPosition(p);
+    med::host().notify(med::MainMsg::RefreshPosition);
+}
+
+} // namespace
+
+void midiTransport(int kind, intptr_t songPosition)
+{
+    med::Player* p = A().player.get();
+    med::Song* song = Song();
+    if (!p || !song)
+        return;
+    using T = med::MidiSync::Transport;
+    switch (T(kind)) {
+    case T::Start:
+        med::midiSync().armPhase();
+        Play(false, false);   // from the song's start
+        return;
+    case T::Continue:
+        if (p->playing)
+            return;
+        med::midiSync().armPhase();
+        try {
+            p->playFromPosition(song);
+        } catch (const med::OM_Error& e) {
+            Report(e);
+        }
+        return;
+    case T::Stop:
+        if (p->playing)
+            p->stop();
+        return;
+    case T::SongPosition:
+        if (!p->playing)   // the spec: only while stopped
+            seekSongPosition(song, songPosition);
+        return;
+    }
 }
 
 // ============================================================================

@@ -44,6 +44,9 @@ public:
     uint64_t FramesPlayed() const;
     // Bytes handed to SDL that it has not played yet.
     uint64_t QueuedBytes() const;
+    // How long until what is rendered now is heard: the device's buffer
+    // and what SDL still holds (ms).
+    unsigned LatencyMs() const;
 
 private:
     static void SDLCALL callback(void* user, SDL_AudioStream* stream, int additional, int total);

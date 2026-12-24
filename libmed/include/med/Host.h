@@ -46,6 +46,7 @@ enum class MainMsg : uint32_t {
     LoadSong = 0x8112,           // lParam = path
     MidiNoteInput = 0x8113,
     LoadDefaultSong = 0x8114,
+    MidiTransport = 0x8115,      // port: MIDI clock in (MidiSync): wParam a MidiSync::Transport, lParam the song position
 };
 
 // Messages MED sent to the instrument windows (Song+10376 sample editor,

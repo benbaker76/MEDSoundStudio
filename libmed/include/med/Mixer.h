@@ -291,6 +291,9 @@ public:
     std::vector<int32_t> renderBuf;
     uint64_t renderedFrames = 0;
     uint32_t outputLatencyMs = 0;
+    // the port's: the tempo's lines per beat (setTempo, BPM mode), for
+    // following MIDI clock (MidiSync: a beat is 6 * linesPerBeat ticks)
+    int tempoLinesPerBeat = 4;
 };
 
 } // namespace med

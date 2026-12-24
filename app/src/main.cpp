@@ -269,8 +269,11 @@ bool OpenAudio()
         rate = 44100;
     return g_app.audio.Open("", rate, 2, -32, [rate](uint8_t* samples, int frames) {
         med::Player* p = med::app().player.get();
-        if (p)
+        if (p) {
+            // MIDI out (and MIDI clock in) line up with what is heard
+            p->setOutputLatencyMs(g_app.audio.LatencyMs());
             p->render(reinterpret_cast<float*>(samples), unsigned(frames));
+        }
         else
             std::memset(samples, 0, size_t(frames) * 2 * sizeof(float));
         viz::Feed(reinterpret_cast<const float*>(samples), frames, rate);   // the spectrum's input

@@ -124,4 +124,10 @@ if(MED_BUILD_TESTS)
         target_compile_options(highlife_test PRIVATE -Wall -Wextra)
     endif()
     add_test(NAME highlife COMMAND highlife_test)
+
+    # MIDI clock in (MidiSync), in real time: start / stop / song position /
+    # continue, lines against the clock.
+    add_executable(midisync_test tests/midisync_test.cpp)
+    target_link_libraries(midisync_test PRIVATE med::med)
+    add_test(NAME midisync COMMAND midisync_test)
 endif()

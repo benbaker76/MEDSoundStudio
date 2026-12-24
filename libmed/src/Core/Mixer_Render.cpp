@@ -7,6 +7,7 @@
 #include "med/EventScheduler.h"
 #include "med/FXPlugin.h"
 #include "med/HighLife.h"
+#include "med/MidiSync.h"
 #include "med/Host.h"
 #include "med/MixConvert.h"
 #include "med/MixGroup.h"
@@ -275,10 +276,18 @@ void Mixer::fillBuffer(uint32_t timeMs, int32_t* out, unsigned bytes)
                 doTick();
                 // framesPerTick is 16.16: the fraction carries out of the
                 // low word of the accumulator.
-                if (framesPerTickFrac + (tickFracAccum & 0xFFFF) > 0xFFFF)
-                    ++framesUntilNextTick;
-                framesUntilNextTick += framesPerTick;
-                tickFracAccum += framesPerTickFrac;
+                // The port's: following MIDI clock in, the clock times
+                // the ticks (MidiSync).
+                uint32_t syncFrames = 0;
+                if (scheduler && midiSync().tickFrames(renderedFrames + (blockFrames - left), mixRate,
+                                                       tempoLinesPerBeat, outputLatencyMs / 1000.0, syncFrames)) {
+                    framesUntilNextTick += syncFrames;
+                } else {
+                    if (framesPerTickFrac + (tickFracAccum & 0xFFFF) > 0xFFFF)
+                        ++framesUntilNextTick;
+                    framesUntilNextTick += framesPerTick;
+                    tickFracAccum += framesPerTickFrac;
+                }
                 if (stopRequested)
                     break;   // MED then set its device's flag +58 (AudioDevice::setFlag58)
             }
@@ -370,6 +379,8 @@ void renderPieces(Mixer& m, unsigned frames, Convert&& convert)
 {
     const unsigned ch = m.stereo ? 2 : 1;
     const unsigned piece = m.bufFrames ? m.bufFrames : frames;
+    if (m.getScheduler())
+        midiSync().noteRender(m.renderedFrames, m.mixRate, MidiSync::nowSeconds());
     while (frames) {
         unsigned n = std::min(frames, piece);
         if (m.renderBuf.size() < size_t(n) * ch)

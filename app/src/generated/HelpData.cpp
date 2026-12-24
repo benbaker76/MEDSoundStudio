@@ -420,6 +420,7 @@ const IdText kBalloons[] = {
     {1542, "Selection for a virtual instrument."},
     {1543, "Pops up a virtual instrument graphic interface."},
     {1544, "Selects output FX Group to output instrument to."},
+    {3001, "Plays in time with MIDI clock arriving on the Input Port: another sequencer or drum machine starts, stops and continues MED and sets its tempo; song position messages move the play position."},
 };
 
 const IdText kTopics[] = {

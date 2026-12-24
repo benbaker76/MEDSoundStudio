@@ -103,6 +103,8 @@ void cmd_playSongContinue();        // 0x449800
 void cmd_playBlock();               // 0x449840
 void cmd_playBlockToggle();         // 0x449860
 void cmd_stop();                    // 0x4498A0
+// The port's: MIDI clock in (med::MidiSync), MainMsg::MidiTransport.
+void midiTransport(int kind, intptr_t songPosition);
 void cmd_toolbarOption1701();       // 0x4498B0
 void cmd_toolbarOption1702();       // 0x4498E0
 void cmd_toolbarOption1703();       // 0x449910

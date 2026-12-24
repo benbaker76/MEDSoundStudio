@@ -102,6 +102,7 @@ enum Id : int32_t {
     MIDISettingsActiveSensing = 2703,
     MIDISettingsKillNotesByAllNotesOff = 2704,
     MIDISettingsSendSync = 2706,
+    MIDISettingsFollowClock = 2713,   // the port's: MidiSync
     MIDISettingsAutomaticGMSystemOn = 2709,
     MIDISettingsSetInstrumentNameToPatchName = 2705,
     RecordAsSampleFileFormat = 2300,

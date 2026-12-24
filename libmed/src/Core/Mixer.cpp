@@ -6,6 +6,7 @@
 #include "med/Config.h"
 #include "med/EventScheduler.h"
 #include "med/Host.h"
+#include "med/MidiSync.h"
 #include "med/MixGroup.h"
 #include "med/Sample.h"
 #include "med/Song.h"
@@ -456,6 +457,7 @@ void Mixer::setTempo(const TempoSettings& t)
         framesPerTick = v >> 16;
         framesPerTickFrac = v & 0xFFFF;
         unk75620 = t.bpmMode;
+        tempoLinesPerBeat = t.linesPerBeat;
     } else {
         // Amiga CIA timing: 474326 / tempo timer ticks of 716933 Hz.
         int32_t tempo = t.tempo;
@@ -509,6 +511,7 @@ void Mixer::init(int rate, int nch, bool stereo_, int masterVol, bool volMode, u
         scheduler->init(0);
         scheduler->resetClock(outputTimeMs());
         scheduler->start(outputTimeMs(), 0);
+        midiSync().onPlaybackStart();
     }
 }
 

@@ -393,6 +393,9 @@ void OnUserMessage(med::MainMsg msg, uintptr_t wParam, intptr_t lParam)
     case med::MainMsg::MidiNoteInput:   // 0x8113
         OnMidiInput(uint32_t(lParam));
         return;
+    case med::MainMsg::MidiTransport:   // the port's (MIDI clock in)
+        midiTransport(int(wParam), lParam);
+        return;
     case med::MainMsg::LoadDefaultSong: {   // 0x8114
         const std::string def = OctaMEDApp::findDefaultSongPath();
         if (def.empty())

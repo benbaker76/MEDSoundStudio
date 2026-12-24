@@ -56,6 +56,26 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = json.load(open(os.path.join(ROOT, "analysis", "resources", "en", "resources.json"), encoding="utf-8"))
 HELP = json.load(open(os.path.join(ROOT, "analysis", "resources", "en", "help.json"), encoding="utf-8"))
+
+# The port's own controls, in MED's terms (dlu, Win32 styles), inserted into
+# a dialog before the control with id `before`, and their balloon texts.
+PORT_CONTROLS = {
+    # MIDI settings: follow the clock (and start / stop / continue / song
+    # position) arriving on the input port.
+    "171": [(1, {"helpId": 0, "exStyle": 0, "style": 0x50010003, "x": 203, "y": 82, "cx": 131, "cy": 12,
+                 "id": 3001, "class": "BUTTON", "text": "Follow MIDI Clock In"})],
+}
+PORT_BALLOONS = {
+    "3001": "Plays in time with MIDI clock arriving on the Input Port: another sequencer or drum "
+            "machine starts, stops and continues MED and sets its tempo; song position "
+            "messages move the play position.",
+}
+for _did, _adds in PORT_CONTROLS.items():
+    _ctrls = RES["dialogs"][_did]["controls"]
+    for _before, _c in _adds:
+        _at = next(i for i, c in enumerate(_ctrls) if c["id"] == _before)
+        _ctrls.insert(_at, _c)
+HELP["balloons"].update(PORT_BALLOONS)
 BALLOONS = {int(k) for k in HELP["balloons"]}
 UI_OUT = os.path.join(ROOT, "app", "ui", "generated")
 CPP_OUT = os.path.join(ROOT, "app", "src", "generated")
