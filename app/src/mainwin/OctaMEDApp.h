@@ -44,6 +44,10 @@ void setFollowFlag(bool on);
 void notifyWindow6001(intptr_t lParam);
 // 0x4B3920: MIDI input on / off (menu 40252).
 void setOption23020(bool on);
+// The port's: "Follow MIDI Clock In" needs the MIDI input open (MED opens it
+// only by MIDI > Input Active, which it doesn't keep). `quiet`: no message
+// when there is no input device (at start-up).
+void openInputForClock(bool quiet);
 // 0x4B3970: MIDI input velocity (menu 40299).
 void setOption23796(bool on);
 // 0x4B50C0: MIDI output on / off (menu 40251).

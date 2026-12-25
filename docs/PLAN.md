@@ -271,7 +271,10 @@ same file:
   times every tick from the clock's rate and phase (a beat = 6 *
   linesPerBeat ticks), allowing for the device latency
   (`AudioDevice::LatencyMs`). `libmed/tests/midisync_test.cpp` checks it in
-  real time.
+  real time; `app/tests/midiport_test.cpp` (target `midiport_test`, by
+  hand) through a real loopback port such as loopMIDI and the audio
+  device. Following opens the MIDI input itself (`openInputForClock`: at
+  start-up, on loading a config, on OK in the dialog).
 
 ## Pipeline (how the port is being done)
 

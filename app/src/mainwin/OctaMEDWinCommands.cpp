@@ -51,6 +51,7 @@ void LoadConfig()
                     g_configDir = std::filesystem::path(path).parent_path().string();
                     try {
                         med::Config::loadFile(path);
+                        OctaMEDApp::openInputForClock(true);
                     } catch (const med::OM_Error& e) {
                         ui::MessageBox(e.message(), med::loadStr(e.captionId()), ui::MB_OK | ui::MB_ICONEXCLAMATION);
                     }

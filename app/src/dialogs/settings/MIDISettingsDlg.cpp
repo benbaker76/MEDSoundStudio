@@ -7,6 +7,7 @@
 #include "dialogs/settings/MidiCombos.h"
 
 #include "Commands.h"
+#include "mainwin/OctaMEDApp.h"
 #include "ui/Startup.h"
 
 #include <med/AppState.h>
@@ -78,6 +79,7 @@ void MIDISettingsDlg::OnOK()
 {
     try {
         med::midiReopenInput();
+        mainwin::OctaMEDApp::openInputForClock(false);   // the port's
     } catch (const std::exception& e) {
         ReportError(e);
     }

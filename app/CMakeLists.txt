@@ -113,3 +113,15 @@ if(MSVC)
 else()
     target_compile_options(MED PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()
+
+# MIDI clock in through a loopback port and the audio device (by hand: it
+# needs a port such as loopMIDI's, so it is not a CTest test).
+if(NOT EMSCRIPTEN)
+    add_executable(midiport_test EXCLUDE_FROM_ALL tests/midiport_test.cpp src/midi/RtMidiDevices.cpp src/audio/AudioDevice.cpp)
+    target_include_directories(midiport_test PRIVATE src)
+    target_link_libraries(midiport_test PRIVATE med::med SDL3::SDL3-static rtmidi)
+    if(MSVC)
+        target_compile_options(midiport_test PRIVATE /W4 /permissive- /utf-8)
+        target_compile_definitions(midiport_test PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN)
+    endif()
+endif()

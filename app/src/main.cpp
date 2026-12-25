@@ -427,6 +427,7 @@ int main(int argc, char** argv)
     }
     if (!OpenAudio())
         SetStatus("No audio device");
+    mainwin::OctaMEDApp::openInputForClock(true);   // following MIDI clock
     if (playAtStart)
         g_app.afterFirstFrame = [] { commands::Run(40089); };
     for (int id : commandsAtStart)

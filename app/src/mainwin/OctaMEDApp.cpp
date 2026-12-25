@@ -265,6 +265,16 @@ void setOption23020(bool on)
     commands::RefreshControl(40252);   // CheckMenuItem 0x9D3C
 }
 
+void openInputForClock(bool quiet)
+{
+    const med::MidiIn* in = A().midiIn.get();
+    if (!in || in->isOpen() || !med::Config::getValue(med::cfg::MIDISettingsFollowClock))
+        return;
+    if (quiet && in->numDevs == 0)
+        return;
+    setOption23020(true);
+}
+
 // 0x4B3970
 void setOption23796(bool on)
 {
