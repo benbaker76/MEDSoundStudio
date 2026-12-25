@@ -18,6 +18,7 @@ public:
     med::MsgBoxResult messageBox(const std::string& text, const std::string& caption,
                                  med::MsgBoxButtons buttons) override;
     void log(const std::string& text) override;
+    std::string deviceErrorText(med::DeviceErrorKind kind, int code) override;
     void pushStatus(const std::string& text) override;
     void popStatus() override;
     void showStatusTimed(const std::string& text) override;

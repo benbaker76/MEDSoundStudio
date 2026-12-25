@@ -9,6 +9,7 @@
 #include "ui/HostEvents.h"
 
 #include <med/AppState.h>
+#include <med/MidiIn.h>
 
 #include <cstdio>
 #include <thread>
@@ -155,4 +156,24 @@ void MedHost::showStatusTimed(const std::string& text)
 void MedHost::postCommand(int commandId)
 {
     OnUi([commandId] { commands::Run(commandId); });
+}
+
+// MED asked WinMM (midiInGetErrorText). The MIDI input's one error here is
+// that its port did not open: say why. The ports are listed once, at the
+// start.
+std::string MedHost::deviceErrorText(med::DeviceErrorKind kind, int /*code*/)
+{
+    if (kind != med::DeviceErrorKind::MidiIn)
+        return {};
+    const med::MidiIn* in = med::app().midiIn.get();
+#ifdef __EMSCRIPTEN__
+    if (!in || in->numDevs == 0)
+        return "No MIDI input was found. Connect the device, allow this page to use MIDI, then reload it.";
+#else
+    if (!in || in->numDevs == 0)
+        return "No MIDI input was found. Connect the device (or start the program that provides the port), "
+               "then restart MED SoundStudio.";
+#endif
+    return "The MIDI input port could not be opened. It may be in use by another program, or have been "
+           "disconnected. The port is chosen in MIDI > MIDI settings.";
 }

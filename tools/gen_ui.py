@@ -245,7 +245,9 @@ def gen_main_menu(main, index):
                 parts.append(f'icon: Commands.states[{i}].checkable ? @image-url("") : Win.dark ? @image-url("icons/dark/menu/{n}.svg") : @image-url("icons/menu/{n}.svg");')
             parts += [
                      f"enabled: Commands.states[{i}].enabled;",
-                     f"checkable: Commands.states[{i}].checkable;",
+                     # not `checkable`: Slint would then flip `checked` itself on a
+                     # click, which drops this binding (the tick must follow the
+                     # command's state: a toggle can fail, a radio item stays on)
                      f"checked: Commands.states[{i}].checked;"]
             if keys:
                 parts.append(f"shortcut: @keys({keys});")
