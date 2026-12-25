@@ -240,9 +240,9 @@ def gen_main_menu(main, index):
             parts = [f'title: "{esc(title)}";']
             if it["id"] in MENU_ICONS:
                 n = MENU_ICONS[it["id"]]
-                # Slint draws the tick and the icon in the same place, the icon
-                # on top: a checked item shows its tick instead of its icon.
-                parts.append(f'icon: Commands.states[{i}].checked ? @image-url("") : Win.dark ? @image-url("icons/dark/menu/{n}.svg") : @image-url("icons/menu/{n}.svg");')
+                # Slint draws the tick and the icon in the same place: an item
+                # that can be ticked has no icon, only its tick while it is on.
+                parts.append(f'icon: Commands.states[{i}].checkable ? @image-url("") : Win.dark ? @image-url("icons/dark/menu/{n}.svg") : @image-url("icons/menu/{n}.svg");')
             parts += [
                      f"enabled: Commands.states[{i}].enabled;",
                      f"checkable: Commands.states[{i}].checkable;",
