@@ -120,6 +120,10 @@ void cmd_deleteLastBlock();         // 0x449DB0
 void cmd_openRecentFile(int slot);  // 0x449E20 (the ten thunks 0x449FA0..0x44A030: slot 0..9)
 // Opens a song file as the recent files do (remember: add it to them).
 void openSongPath(const std::string& path, bool remember);
+#ifdef __EMSCRIPTEN__
+// The page's "Download song": the song's file, saved first if it was changed.
+void downloadSong();
+#endif
 void cmd_openHelpFile(const char* file);   // the cmd_help* functions 0x44A3C0..0x44B2A0
 void cmd_helpContents();            // 0x44B480
 void cmd_instrumentComboSelect(int sel);   // 0x44B4D0

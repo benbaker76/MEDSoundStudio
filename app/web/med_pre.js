@@ -248,8 +248,7 @@
     var on = function (id, f) { var b = $(id); if (b) b.addEventListener('click', f); };
     on('btn-open', function () { inp.click(); });
     on('btn-song', function () {
-      var p = web.running && Module._med_web_song_path ? Module.ccall('med_web_song_path', 'string', [], []) : '';
-      if (p && exists(p)) download(p); else setStatus('No song file yet: open or save one first', true);
+      if (web.running && Module._med_web_download_song) Module._med_web_download_song();
       c.focus();
     });
     on('btn-full', function () { setFullscreen(true); c.focus(); });

@@ -18,7 +18,7 @@ set(MED_WEB_DIR ${CMAKE_CURRENT_LIST_DIR})
 
 set(MED_WEB_EXPORTS
     _main _malloc _free
-    _med_web_open_file _med_web_picked_file _med_web_song_path _med_web_midi_ready
+    _med_web_open_file _med_web_picked_file _med_web_download_song _med_web_midi_ready
     _rtmidi_onMidiMessageProc)      # RtMidi's Web MIDI input calls it through ccall
 list(JOIN MED_WEB_EXPORTS "," _med_web_exports)
 

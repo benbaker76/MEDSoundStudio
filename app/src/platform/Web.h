@@ -32,8 +32,8 @@ struct Hooks {
     // A module was picked (ShowOpenDialog, the page's Open button) or dropped
     // on the page; it has been copied into SongsDir() first.
     std::function<void(const std::string& path)> openFile;
-    // The page's "Download song": the current song's file, "" if none.
-    std::function<std::string()> songPath;
+    // The page's "Download song".
+    std::function<void()> downloadSong;
     // Web MIDI access was granted (first click/key) or a device came or went:
     // open the configured ports again, refresh the lists.
     std::function<void()> midiReady;

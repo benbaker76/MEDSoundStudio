@@ -85,11 +85,10 @@ extern "C" EMSCRIPTEN_KEEPALIVE void med_web_picked_file(const char* path)
         web::g_picked(path);
 }
 
-extern "C" EMSCRIPTEN_KEEPALIVE const char* med_web_song_path()
+extern "C" EMSCRIPTEN_KEEPALIVE void med_web_download_song()
 {
-    static std::string path;
-    path = web::g_hooks.songPath ? web::g_hooks.songPath() : std::string();
-    return path.c_str();
+    if (web::g_hooks.downloadSong)
+        web::g_hooks.downloadSong();
 }
 
 extern "C" EMSCRIPTEN_KEEPALIVE void med_web_midi_ready()

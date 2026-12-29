@@ -5,6 +5,7 @@
 #include "LangStrings.h"
 #include "dialogs/MessageBox.h"
 #include "mainwin/OctaMEDApp.h"
+#include "mainwin/SongFileState.h"
 #include "mainwin/StatusMsg.h"
 #include "ui/HostEvents.h"
 #include "ui/PopupMenu.h"
@@ -1112,15 +1113,13 @@ void OnActivateApp(bool active)
     }
 }
 
-// wndProc WM_DROPFILES: a .med file replaces the song (after the
-// question); MED left the module's file name as it was.
+// wndProc WM_DROPFILES: a song file replaces the song (after the question),
+// as File/Open does. MED took only .med files and left the module's file
+// name as it was, so Save wrote the dropped song over the one before it.
 void OnDropFile(const std::string& path)
 {
-    std::string ext = std::filesystem::path(path).extension().string();
-    std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return char(std::tolower(c)); });
-    if (ext != ".med")
-        return;
-    OctaMEDApp::confirmDiscardChanges([path] { OctaMEDApp::setSong(OctaMEDApp::LoadSongFile(path)); });
+    if (isSongFileName(path))
+        openSongPath(path, true);
 }
 
 void FocusMain()

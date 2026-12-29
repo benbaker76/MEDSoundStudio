@@ -416,6 +416,7 @@ int main(int argc, char** argv)
         // MED's 0x8112 left g_songFile empty; the port names the file so
         // File/Save writes it back.
         mainwin::SongFile().setPath(songArg);
+        mainwin::SongFile().opened();
         g_app.songPath = songArg;
         mainwin::OctaMEDWin::SendMain(med::MainMsg::LoadSong, 0, reinterpret_cast<intptr_t>(songArg.c_str()));
     } else {
@@ -444,7 +445,7 @@ int main(int argc, char** argv)
         [](const std::string& path) {
             slint::invoke_from_event_loop([path] { mainwin::OctaMEDWin::OnDropFile(path); });
         },
-        [] { return g_app.songPath; },
+        [] { slint::invoke_from_event_loop([] { mainwin::downloadSong(); }); },
         nullptr,
     });
     emscripten_set_main_loop([] { Frame(); }, 0, true);

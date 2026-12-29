@@ -8,6 +8,7 @@
 #include "mainwin/OctaMEDWin.h"
 #include "mainwin/SongFileState.h"
 #include "mainwin/StatusMsg.h"
+#include "platform/Web.h"
 #include "ui/HostEvents.h"
 
 #include <med/AppRegistry.h>
@@ -360,6 +361,7 @@ void app_newSong()
             A().player->stop();
         setSong(std::make_unique<med::Song>(false));
         SongFile().clearFileName();
+        SongFile().imported = false;
         TheApp().songPath.clear();
         const std::string def = findDefaultSongPath();
         if (def.empty()) {
@@ -387,6 +389,7 @@ void app_openSongDialog()
             setSong(std::make_unique<med::Song>(false));
             const std::string path = SongFile().buildFullPath();
             setSong(LoadSongFile(path));
+            SongFile().opened();
             TheApp().songPath = path;
             if (A().midiOut)
                 A().midiOut->openForCurrentSong();
@@ -404,6 +407,11 @@ void app_saveSong(int arg)
     med::Song* song = Song();
     if (f.fileName.empty() || !song)
         return;
+#ifdef __EMSCRIPTEN__
+    // Only /med is kept by the browser: a demo song is saved into Songs.
+    if (f.dir.rfind(std::string(web::DataDir()) + "/", 0) != 0)
+        f.setPath(std::string(web::SongsDir()) + "/" + f.fileName);
+#endif
     const std::string path = f.buildFullPath();
     UpdateMruMenu(path);
     int target = 0;                // v1: 0 MMD, 1 SMF, 2 standalone exe
@@ -453,6 +461,10 @@ void app_saveSong(int arg)
                 A().modified = false;
         }
         TheApp().songPath = path;
+#ifdef __EMSCRIPTEN__
+        web::SyncFS();
+        web::SetStatus("Saved " + f.fileName + " in this browser. Download song copies it to your computer.");
+#endif
     } catch (const med::OM_Error& e) {
         Report(e);
     } catch (const med::MidiWriteError&) {
@@ -470,7 +482,7 @@ void app_saveAsDialog(std::function<void()> saved)
     const size_t n = song->subSongs.size();
     SongFileState& f = SongFile();
     f.setFlag1132();
-    const std::string start = f.fileName.empty() ? std::string("Untitled.med") : f.buildFullPath();
+    const std::string start = f.saveName();
     auto chosen = [n, saved](const std::string& path, int filter) {
         SongFileState& sf = SongFile();
         std::filesystem::path p(path);
@@ -482,6 +494,7 @@ void app_saveAsDialog(std::function<void()> saved)
                 p += std::string(".") + t[filter - 1].pattern;
         }
         sf.setPath(p.string());
+        sf.imported = false;
         sf.filterIndex = filter;
         sf.saveType = n <= 1 ? 1 : 0;
         if (saved)
@@ -498,11 +511,27 @@ void cmd_saveSong()
 {
     if (!Song())
         return;
-    if (!SongFile().fileName.empty())
+    if (!SongFile().fileName.empty() && !SongFile().imported)
         app_saveSong(1);
     else
         app_saveAsDialog([] { app_saveSong(0); });
 }
+
+#ifdef __EMSCRIPTEN__
+void downloadSong()
+{
+    const SongFileState& f = SongFile();
+    if (!Song())
+        return;
+    if (f.fileName.empty() || (A().modified && f.imported)) {
+        cmd_saveSongAs();   // files::Save downloads it
+        return;
+    }
+    if (A().modified)
+        app_saveSong(1);
+    web::Download(SongFile().buildFullPath());
+}
+#endif
 
 // 0x449D70
 void cmd_saveSongAs()
@@ -559,6 +588,7 @@ void openSongPath(const std::string& entry, bool remember)
         setSong(std::make_unique<med::Song>(false));
         const std::string path = SongFile().buildFullPath();
         setSong(LoadSongFile(path));
+        SongFile().opened();
         TheApp().songPath = path;
         if (A().midiOut)
             A().midiOut->openForCurrentSong();
