@@ -18,6 +18,7 @@
 #include "med/ScanConvertOldVolToNew.h"
 #include "med/ScanSongConvertTempo.h"
 #include "med/ScanSongConvertToMixMode.h"
+#include "med/Player.h"
 #include "med/Song.h"
 
 #include <algorithm>
@@ -422,12 +423,13 @@ void MmdLoader::loadMMD(MFile& f, Song& song, uint32_t mmdId)
                     ins.flags &= ~uint32_t(InstrFlagNoMidiNoteOff);
                 ins.setFineTune(f.readS8());
             }
+            uint8_t pitch = 0;
             if (extSize < 8) {
                 sl.loop = sl.loopEnd - sl.loopStart > 2;
             } else {
                 // "BBW": default pitch, instrument flags, long MIDI preset
                 // (read, not used).
-                const uint8_t pitch = f.readU8();
+                pitch = f.readU8();
                 const uint8_t iflags = f.readU8();
                 f.readBE16();
                 ins.setDefaultPitchFromNote(pitch);
@@ -469,6 +471,15 @@ void MmdLoader::loadMMD(MFile& f, Song& song, uint32_t mmdId)
             ins.setOutputPort(port);
             if (extSize >= 24)
                 ins.setMidiBank(f.readLE32s());   // native order (MED quirk)
+            if (extSize >= MmdInstrExt::kSize) {
+                // Port: the exact default rate, which the note above rounds.
+                // Ignored when it isn't what the note was made from (an
+                // entry some other program extended or edited).
+                const uint32_t hz = f.readBE32();
+                const Player* p = app().player.get();
+                if (hz && hz <= 0x7FFFFFFF && p && p->freqToNote(hz, nullptr) == pitch)
+                    ins.setDefaultFreq(int(hz));
+            }
         }
 
         // InstrInfo: names.

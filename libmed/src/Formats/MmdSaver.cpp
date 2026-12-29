@@ -520,7 +520,7 @@ void MmdSaver::saveMMD3(Song& song, const std::string& path, bool saveSamples, b
             }
             mmd::padToEven(f, fileOfs);
 
-            // InstrExt, 24 bytes each.
+            // InstrExt, 28 bytes each (MED: 24).
             exp.sExtEntries = uint16_t(numInstr);
             exp.expSmp = numInstr ? uint32_t(fileOfs) : 0;
             exp.sExtEntrsz = uint16_t(MmdInstrExt::kSize);
@@ -555,6 +555,7 @@ void MmdSaver::saveMMD3(Song& song, const std::string& path, bool saveSamples, b
                     else
                         f.writeU8(uint8_t(ins.outputPort));
                     f.writeLE32s(ins.midiBank);   // native order (MED quirk)
+                    f.writeBE32(uint32_t(ins.defaultFreq));   // port: the exact rate
                 }
             }
 

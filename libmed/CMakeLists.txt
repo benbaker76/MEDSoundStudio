@@ -130,4 +130,9 @@ if(MED_BUILD_TESTS)
     add_executable(midisync_test tests/midisync_test.cpp)
     target_link_libraries(midisync_test PRIVATE med::med)
     add_test(NAME midisync COMMAND midisync_test)
+
+    # The instruments' exact default rate through a save and a load.
+    add_executable(mmdrate_test tests/mmdrate_test.cpp)
+    target_link_libraries(mmdrate_test PRIVATE med::med)
+    add_test(NAME mmdrate COMMAND mmdrate_test)
 endif()

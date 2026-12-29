@@ -66,6 +66,16 @@ As libvt: no device, no thread of its own, no UI.
   they were so the port can be checked function by function; one `Engine`
   object comes after the golden checks pass.
 
+### File format: what the port adds
+
+- **InstrExt is 28 bytes, not 24.** MED saved an instrument's default rate
+  only as the nearest note, so 44100 Hz came back as 44701 (1.4% fast) after
+  a save and load. The port adds the exact rate (big-endian Hz) at +24. MED
+  steps by the file's entry size, so it skips it and behaves as before. The
+  rate is used only when it agrees with the note. Files saved by MED itself
+  still load with the note's rate: the original isn't in them.
+  Test: `mmdrate`.
+
 ### Golden checks
 
 MED.exe itself is the reference (it runs under Windows/Wine): for a set of

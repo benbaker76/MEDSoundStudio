@@ -268,8 +268,11 @@ struct Mmd0Exp {
 
 // InstrExt, MED writes 24 bytes per instrument (s_ext_entrsz 24) and reads
 // whatever prefix the file's entry size covers (>= 2, 4, 8, 18, 19, 20, 24).
+// The port writes 28: MED kept the default rate only as the nearest note
+// (44100 Hz came back as 44701), so the exact rate follows. MED and other
+// readers step by the entry size and skip it.
 struct MmdInstrExt {
-    static constexpr size_t kSize = 24;
+    static constexpr size_t kSize = 28;
 
     uint8_t hold = 0;                   // +0  Instrument::hold (<= 128)
     uint8_t decay = 0;                  // +1  Instrument::decay (<= 128)
@@ -287,6 +290,8 @@ struct MmdInstrExt {
     int32_t midiBank = 0;               // +20 MED reads and writes this as a NATIVE
                                         //     (little-endian) int32 (MFile::readLE32s /
                                         //     writeLE32s), not OctaMED's big-endian UWORD.
+    uint32_t defaultFreq = 0;           // +24 (port) Hz, big-endian; 0 = none. Used only
+                                        //     when it agrees with defaultPitch.
 };
 enum MmdInstrFlags : uint8_t {
     kMmdInstrLoop = 0x01,      // SampleData::loop
