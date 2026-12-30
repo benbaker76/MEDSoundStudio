@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <memory>
 
 namespace med {
 
@@ -40,6 +41,24 @@ struct RecordSettings {
 struct RecordProgress {
     uint32_t bytesWritten = 0;   // g_recBytesWritten (0xDC8730), header included
     int32_t seconds = 0;         // g_recSeconds (0xDC8738)
+};
+
+// The same, a block at a time, for a caller that cannot block or start a
+// thread (the web build). Opens the file and starts the song; step() renders
+// and writes one block, false once the song has ended; finish() stops the
+// player and completes the header (call it after a stop too). All throw
+// OM_Error_File on a write error; the destructor stops the player.
+class SongRecording {
+public:
+    SongRecording(Player& player, Song& song, const std::filesystem::path& path, const RecordSettings& settings);
+    ~SongRecording();
+    bool step();
+    void finish();
+    const RecordProgress& progress() const;
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> d_;
 };
 
 // Renders `song` (its current sub-song; stereo from SubSong flag 0x04) to

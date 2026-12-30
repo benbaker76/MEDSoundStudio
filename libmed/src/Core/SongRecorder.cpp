@@ -39,29 +39,40 @@ constexpr std::array<uint8_t, 60> kMaudHeader = {
 
 } // namespace
 
-// 0x4911C0
-bool recordSongToDisk(Player& player, Song& song, const std::filesystem::path& path,
-                      const RecordSettings& settings,
-                      const std::function<bool(const RecordProgress&)>& progress)
-{
-    if (!song.curSubSong)
-        return false;
+struct SongRecording::Impl {
+    Impl(Player& p, const std::filesystem::path& path, const RecordSettings& s, bool st)
+        : player(p), f(path.string(), true, false, false), bits((s.bits == 0 || s.bits == 8) ? 8 : 16),
+          rate(uint32_t(s.mixRate)), format(s.format), stereo(st),
+          msPerBlock((st ? 2048000u : 4096000u) / uint32_t(s.mixRate))
+    {
+    }
 
-    std::vector<int32_t> mixBuf(0x1000);   // 0x4000 bytes of int32 samples
-    std::vector<int16_t> out16(0x1000);
-    std::vector<uint8_t> out8(0x1000);
-    MFile f(path.string(), true, false, false);
-
-    const int bits = (settings.bits == 0 || settings.bits == 8) ? 8 : 16;
-    const uint32_t rate = uint32_t(settings.mixRate);
-    const RecordFormat format = settings.format;
-    const bool stereo = (song.curSubSong->flags & 4) != 0;
+    Player& player;
+    std::vector<int32_t> mixBuf = std::vector<int32_t>(0x1000);   // 0x4000 bytes of int32 samples
+    std::vector<int16_t> out16 = std::vector<int16_t>(0x1000);
+    std::vector<uint8_t> out8 = std::vector<uint8_t>(0x1000);
+    MFile f;
+    const int bits;
+    const uint32_t rate;
+    const RecordFormat format;
+    const bool stereo;
     // The time stamp handed to fillBuffer advances by one block's length in ms.
-    const uint32_t msPerBlock = (stereo ? 2048000u : 4096000u) / rate;
+    const uint32_t msPerBlock;
     bool flipSign8 = false;   // AIFF: signed 8-bit
     bool swap16 = false;      // AIFF, MAUD, RAW: big-endian 16-bit
+    uint32_t frameBytes = 1;
+    uint32_t dataBytes = 0;
+    uint32_t timeMs = 0;
+    bool started = false;
     RecordProgress prog;
 
+    void writeHeader();
+    void renderBlock();
+    void patchHeader();
+};
+
+void SongRecording::Impl::writeHeader()
+{
     switch (format) {
     case RecordFormat::Wav: {
         auto h = kWavHeader;
@@ -131,52 +142,37 @@ bool recordSongToDisk(Player& player, Song& song, const std::filesystem::path& p
         }
         break;
     }
+}
 
-    // MED: play(song, playMode, fromStart == 0, startPlaying, offline).
-    player.play(&song, settings.playMode != 0, settings.fromCursor, true, true);
-
-    uint32_t frameBytes = bits == 16 ? 2 : 1;
-    if (stereo)
-        frameBytes *= 2;
-    uint32_t dataBytes = 0;
-    uint32_t timeMs = 0;
-    bool stopRequested = false;
-    do {
-        player.fillBuffer(timeMs, mixBuf.data(), 0x4000);
-        timeMs += msPerBlock;
-        uint32_t n;
-        if (bits == 16) {
-            mix32ToInt16(mixBuf.data(), out16.data(), 4096, 1);
-            if (swap16) {
-                for (int16_t& s : out16)
-                    s = int16_t(uint16_t((uint16_t(s) >> 8) | (uint16_t(s) << 8)));
-            }
-            f.write(out16.data(), 0x2000);
-            n = 0x2000;
-        } else {
-            mix32ToUInt8(mixBuf.data(), out8.data(), 4096, 1);
-            if (flipSign8) {
-                for (uint8_t& b : out8)
-                    b ^= 0x80;
-            }
-            f.write(out8.data(), 4096);
-            n = 4096;
+void SongRecording::Impl::renderBlock()
+{
+    player.fillBuffer(timeMs, mixBuf.data(), 0x4000);
+    timeMs += msPerBlock;
+    uint32_t n;
+    if (bits == 16) {
+        mix32ToInt16(mixBuf.data(), out16.data(), 4096, 1);
+        if (swap16) {
+            for (int16_t& s : out16)
+                s = int16_t(uint16_t((uint16_t(s) >> 8) | (uint16_t(s) << 8)));
         }
-        dataBytes += n;
-        prog.bytesWritten += n;
-        prog.seconds = int32_t(dataBytes / (rate * frameBytes));
-        // MED refreshed the byte / second counters (1309 / 1310) here and
-        // saw the stop button (g_recStopRequested) after pumping messages.
-        if (progress && !progress(prog))
-            stopRequested = true;
-        if (!player.playing)
-            break;
-        if (player.playingSong)
-            player.playingSong->curSubSong->setPosition(player.playPos);
-        host().notify(MainMsg::RefreshPosition, 0, 0);
-    } while (!stopRequested);
-    player.stop();
+        f.write(out16.data(), 0x2000);
+        n = 0x2000;
+    } else {
+        mix32ToUInt8(mixBuf.data(), out8.data(), 4096, 1);
+        if (flipSign8) {
+            for (uint8_t& b : out8)
+                b ^= 0x80;
+        }
+        f.write(out8.data(), 4096);
+        n = 4096;
+    }
+    dataBytes += n;
+    prog.bytesWritten += n;
+    prog.seconds = int32_t(dataBytes / (rate * frameBytes));
+}
 
+void SongRecording::Impl::patchHeader()
+{
     switch (format) {
     case RecordFormat::Wav:
         f.seek(40);
@@ -205,6 +201,62 @@ bool recordSongToDisk(Player& player, Song& song, const std::filesystem::path& p
     case RecordFormat::Raw:
         break;
     }
+}
+
+SongRecording::SongRecording(Player& player, Song& song, const std::filesystem::path& path,
+                             const RecordSettings& settings)
+    : d_(std::make_unique<Impl>(player, path, settings, song.curSubSong && (song.curSubSong->flags & 4) != 0))
+{
+    d_->writeHeader();
+    // MED: play(song, playMode, fromStart == 0, startPlaying, offline).
+    player.play(&song, settings.playMode != 0, settings.fromCursor, true, true);
+    d_->started = true;
+    d_->frameBytes = (d_->bits == 16 ? 2 : 1) * (d_->stereo ? 2 : 1);
+}
+
+SongRecording::~SongRecording()
+{
+    if (d_->started)
+        d_->player.stop();
+}
+
+const RecordProgress& SongRecording::progress() const { return d_->prog; }
+
+bool SongRecording::step()
+{
+    Player& player = d_->player;
+    d_->renderBlock();
+    if (!player.playing)
+        return false;
+    if (player.playingSong)
+        player.playingSong->curSubSong->setPosition(player.playPos);
+    host().notify(MainMsg::RefreshPosition, 0, 0);
+    return true;
+}
+
+void SongRecording::finish()
+{
+    d_->player.stop();
+    d_->started = false;
+    d_->patchHeader();
+}
+
+// 0x4911C0
+bool recordSongToDisk(Player& player, Song& song, const std::filesystem::path& path,
+                      const RecordSettings& settings,
+                      const std::function<bool(const RecordProgress&)>& progress)
+{
+    if (!song.curSubSong)
+        return false;
+    SongRecording rec(player, song, path, settings);
+    // MED refreshed the byte / second counters (1309 / 1310) after each block
+    // and saw the stop button (g_recStopRequested) after pumping messages.
+    for (bool more = true; more;) {
+        more = rec.step();
+        if (progress && !progress(rec.progress()))
+            break;
+    }
+    rec.finish();
     return true;
 }
 

@@ -4,6 +4,8 @@
 #include "FileDialogs.h"
 #include "LangStrings.h"
 #include "dialogs/MessageBox.h"
+#include "mainwin/SongFileState.h"
+#include "platform/Web.h"
 
 #include <med/AppState.h>
 #include <med/Config.h>
@@ -31,12 +33,52 @@ std::atomic<bool> g_recStopRequested{false}; // 0xDC8734
 bool g_stopEnabled = false;
 
 struct Recording {
+#ifdef __EMSCRIPTEN__
+    std::unique_ptr<med::SongRecording> steps;   // rendered from the timer: no threads
+    std::string file;                            // in the virtual file system, downloaded when done
+    std::chrono::steady_clock::time_point due;   // when the next block may be rendered
+    std::chrono::microseconds blockTime{0};
+#endif
     std::thread thread;
     std::atomic<bool> done{false};
     std::string error;
     std::unique_ptr<slint::Timer> timer;
 };
 std::unique_ptr<Recording> g_rec;
+
+#ifdef __EMSCRIPTEN__
+// The recording's name: the browser downloads it, so a typed folder means
+// nothing ("C:\\stems\\kick.wav" is kick.wav).
+void KeepFileName(std::string& path)
+{
+    path.erase(0, path.find_last_of("/\\") + 1);
+}
+
+// Renders for a part of the timer's interval, so the page stays alive.
+void RenderSteps(Recording& rec)
+{
+    const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(40);
+    try {
+        bool more = true;
+        for (auto now = std::chrono::steady_clock::now(); more && !g_recStopRequested && now < until && now >= rec.due;
+             now = std::chrono::steady_clock::now()) {
+            more = rec.steps->step();
+            rec.due += rec.blockTime;
+        }
+        g_recBytesWritten = rec.steps->progress().bytesWritten;
+        g_recSeconds = rec.steps->progress().seconds;
+        if (more && !g_recStopRequested)
+            return;
+        rec.steps->finish();
+    } catch (const med::OM_Error& e) {
+        rec.error = e.message();
+    } catch (const std::exception& e) {
+        rec.error = e.what();
+    }
+    rec.steps.reset();   // closes the file
+    rec.done = true;
+}
+#endif
 
 // FileReq::addDefaultExtension (FileReq type 14: the sample formats' extensions).
 void AddDefaultExtension(std::string& path)
@@ -102,6 +144,20 @@ void RecSampleDlg::EnableControls(bool on)
 // 0x4909C0: Save As (text 458), then the counters reset.
 void RecSampleDlg::ChooseFile(std::function<void()> then)
 {
+#ifdef __EMSCRIPTEN__
+    // No folder to choose in the browser: named after the song, downloaded
+    // when the recording is done.
+    const std::string song = mainwin::SongFile().fileName;
+    g_recFilePath = song.empty() ? std::string("Untitled") : std::filesystem::path(song).stem().string();
+    AddDefaultExtension(g_recFilePath);
+    g_recSeconds = 0;
+    g_recBytesWritten = 0;
+    for (int id : {1309, 1310, 1301})
+        RefreshEverywhere(id);
+    if (then)
+        then();
+    return;
+#endif
     files::Save({{strings::Get(462), "wav"}, {strings::Get(463), "aiff;aif"}, {strings::Get(464), "maud"},
                  {strings::Get(465), "raw"}},
                 g_recFilePath.empty() ? std::string("Untitled.wav") : g_recFilePath,
@@ -150,7 +206,16 @@ void RecSampleDlg::StartRecording(bool song, int fromCursor)
     s.mixRate = med::Config::getMixRateHz();
     s.fromCursor = !song;   // Player::play's blockMode (MED: arg == 0)
     s.playMode = fromCursor;
+#ifdef __EMSCRIPTEN__
+    KeepFileName(g_recFilePath);
+    if (g_recFilePath.empty())
+        g_recFilePath = "Untitled";
+    AddDefaultExtension(g_recFilePath);
+    RefreshEverywhere(1301);
+    const std::filesystem::path path = "/tmp/" + g_recFilePath;
+#else
     const std::filesystem::path path = g_recFilePath;
+#endif
     g_recStopRequested = false;
     g_recBytesWritten = 0;
     g_recSeconds = 0;
@@ -158,6 +223,23 @@ void RecSampleDlg::StartRecording(bool song, int fromCursor)
     TheApp().audio.Pause(true);
     g_rec = std::make_unique<Recording>();
     Recording* rec = g_rec.get();
+#ifdef __EMSCRIPTEN__
+    rec->file = path.string();
+    // MED's pacing (as the thread's below): most songs loop until STOP.
+    const bool stereo = CurSubSong() && (CurSubSong()->flags & 4);
+    const int speed = med::Config::getValue(2301);
+    rec->blockTime = std::chrono::microseconds(
+        0x186A0000LL * 1000 / ((long long)s.mixRate * (speed > 0 ? speed : 100) * (stereo ? 2 : 1)));
+    rec->due = std::chrono::steady_clock::now();
+    try {
+        rec->steps = std::make_unique<med::SongRecording>(*med::app().player, *med::app().curSong, path, s);
+    } catch (const med::OM_Error& e) {
+        rec->error = e.message();
+        rec->done = true;
+    }
+    constexpr std::chrono::milliseconds interval(50);
+#else
+    constexpr std::chrono::milliseconds interval(100);
     rec->thread = std::thread([rec, s, path] {
         try {
             med::Song& songRef = *med::app().curSong;
@@ -179,8 +261,13 @@ void RecSampleDlg::StartRecording(bool song, int fromCursor)
         }
         rec->done = true;
     });
+#endif
     rec->timer = std::make_unique<slint::Timer>();
-    rec->timer->start(slint::TimerMode::Repeated, std::chrono::milliseconds(100), [] {
+    rec->timer->start(slint::TimerMode::Repeated, interval, [] {
+#ifdef __EMSCRIPTEN__
+        if (g_rec && g_rec->steps)
+            RenderSteps(*g_rec);
+#endif
         RefreshEverywhere(1309);
         RefreshEverywhere(1310);
         if (g_rec && g_rec->done)
@@ -196,6 +283,12 @@ void RecSampleDlg::Finished()
     if (g_rec->thread.joinable())
         g_rec->thread.join();
     const std::string err = g_rec->error;
+#ifdef __EMSCRIPTEN__
+    if (err.empty())
+        web::Download(g_rec->file);   // copies it at once
+    std::error_code ec;
+    std::filesystem::remove(g_rec->file, ec);
+#endif
     g_rec->timer->stop();
     // the timer's callback is running: free it later
     std::shared_ptr<Recording> old(g_rec.release());
