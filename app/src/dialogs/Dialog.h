@@ -166,6 +166,7 @@ private:
     void applyTooltips();
     bool isEdit(int id) const;
     void commitDirtyEdits(int except);
+    void commitTypedSpins(int except);
 
     int resId_;
     const generated::DialogTemplate* tmpl_;
@@ -176,6 +177,7 @@ private:
     std::map<int, int> customIndex_;                          // id -> model index
     std::map<int, int> textLimit_;                            // EM_LIMITTEXT by id
     std::vector<int> tooltips_;                               // MDialog+8: ids with a tooltip
+    std::map<int, int> typedSpins_;                           // up-downs: numbers typed, not set yet (the port's)
     std::vector<int> dirtyEdits_;                             // typed in since their last commit
 };
 

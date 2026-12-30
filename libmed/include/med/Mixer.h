@@ -291,6 +291,14 @@ public:
     std::vector<int32_t> renderBuf;
     uint64_t renderedFrames = 0;
     uint32_t outputLatencyMs = 0;
+    // the port's (stem export): only this channel is heard, -1 for all. The
+    // others play on, so that whatever they do to the song (tempo, jumps,
+    // filters, instrument volumes) still happens, but into a buffer that is
+    // dropped; notes for VST instruments, which have an output of their own,
+    // are not sent (Player::playNote).
+    int32_t soloChannel = -1;
+    std::vector<int32_t> droppedMix;
+    bool isDropped(int ch) const { return soloChannel >= 0 && ch != soloChannel; }
     // the port's: the tempo's lines per beat (setTempo, BPM mode), for
     // following MIDI clock (MidiSync: a beat is 6 * linesPerBeat ticks)
     int tempoLinesPerBeat = 4;

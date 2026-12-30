@@ -513,6 +513,16 @@ void Player::playMidiNote(int track, uint8_t note, const Instrument& ins)
     }
 }
 
+// The port's (Player.h, stopAtRepeat).
+void Player::noteEnteredPosition()
+{
+    if (!stopAtRepeat)
+        return;
+    std::lock_guard<std::recursive_mutex> g(playPos.lock);
+    if (!enteredPositions.insert({playPos.sectionPos, playPos.playSeqPos, playPos.line}).second)
+        repeatReached = true;
+}
+
 // 0x489520
 void Player::play(Song* song, bool fromCursor, bool blockMode, bool startPlaying, bool offline)
 {
@@ -556,6 +566,8 @@ void Player::play(Song* song, bool fromCursor, bool blockMode, bool startPlaying
     loopStartLine = 0;
     loopCount = 0;
     stopAtPlaySeqStop = false;
+    repeatReached = false;
+    enteredPositions.clear();
     SubSong* ss = song->curSubSong;
     numTracks = ss->numTracks;
     // The first doTick starts a new line at once.
@@ -583,6 +595,7 @@ void Player::play(Song* song, bool fromCursor, bool blockMode, bool startPlaying
     }
     keepPositionOnce = false;
     playPos = ss->position;
+    noteEnteredPosition();
     setOutputBuffer(ss->mixGroups.get());
     midiStartPending = sendMidiStartStop;
     init(mixRateHz, numTracks, (ss->flags & 4) != 0, ss->masterVolume, (ss->flags & 8) != 0,
@@ -710,7 +723,7 @@ void Player::playNote(int track, uint8_t note, unsigned instr)
         ts.isMidi = true;
         return;
     case InstrumentType::Vst:
-        if (ins.vstPlugin) {
+        if (ins.vstPlugin && !isDropped(track)) {
             int ch = ins.midiChannel;
             if (ch < 1)
                 ch = 1;
@@ -729,7 +742,7 @@ void Player::playNote(int track, uint8_t note, unsigned instr)
         }
         return;
     case InstrumentType::HighLife:
-        if (ins.highLife) {
+        if (ins.highLife && !(isDropped(track) && ins.highLife->hostedPluginActive())) {
             const SubSong& ss = *song->curSubSong;
             const int64_t prod = int64_t(ts.volume) * int16_t(ss.songVolume) * ss.trackVolume[size_t(track)];
             const int32_t vel = int32_t(prod) / 4096;

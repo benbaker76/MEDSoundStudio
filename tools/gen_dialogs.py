@@ -64,12 +64,27 @@ PORT_CONTROLS = {
     # position) arriving on the input port.
     "171": [(1, {"helpId": 0, "exStyle": 0, "style": 0x50010003, "x": 203, "y": 82, "cx": 131, "cy": 12,
                  "id": 3001, "class": "BUTTON", "text": "Follow MIDI Clock In"})],
+    # Record Song As Sample: every track to a file of its own.
+    "147": [(1307, {"helpId": 0, "exStyle": 0, "style": 0x50010000, "x": 7, "y": 105, "cx": 73, "cy": 13,
+                    "id": 3002, "class": "BUTTON", "text": "Record Stems"})],
+}
+# Room for them: these controls of the dialog (ids; those without one by
+# their text) move down, and the dialog grows, by that much.
+PORT_MOVES = {
+    "147": (13, {1307, 1311, 1312, 1, "Recording Speed (% of Playing Speed):"}),
 }
 PORT_BALLOONS = {
     "3001": "Plays in time with MIDI clock arriving on the Input Port: another sequencer or drum "
             "machine starts, stops and continues MED and sets its tempo; song position "
             "messages move the play position.",
+    "3002": "Records every track to a file of its own, all of the same length, from the start of the "
+            "current song to where it ends or repeats. Muted tracks are left out.",
 }
+for _did, (_dy, _moved) in PORT_MOVES.items():
+    RES["dialogs"][_did]["cy"] += _dy
+    for _c in RES["dialogs"][_did]["controls"]:
+        if _c["id"] in _moved or _c["text"] in _moved:
+            _c["y"] += _dy
 for _did, _adds in PORT_CONTROLS.items():
     _ctrls = RES["dialogs"][_did]["controls"]
     for _before, _c in _adds:
@@ -203,6 +218,10 @@ def gen_slint():
          "    callback text(int, int, string);",
          "    // WM_HSCROLL / WM_VSCROLL / UDN_DELTAPOS: the new position.",
          "    callback scroll(int, int, int);",
+         "    // A number typed into an up-down's field, not yet set (scroll does that",
+         "    // on Enter or when the field is left), and Esc or no number any more.",
+         "    callback typed(int, int, int);",
+         "    callback typing-dropped(int, int);",
          "    // A list or combo box selection (also sent as command code 1).",
          "    callback select(int, int, int);",
          "    // WM_HELP (F1 in the dialog).",
@@ -274,7 +293,9 @@ def gen_slint():
                     # model keeps it (Dialog::SetPos), so the binding to it stays
                     L.append(f"    WinNumUpDown {{ x: {x}px; y: {y}px; width: {w + bw}px; height: {h}px; {vis} "
                              f"enabled: {m}.enabled; controlled: true; minimum: {n}.minimum; maximum: {n}.maximum; value: {n}.value; "
-                             f"edited(v) => {{ DialogEvents.scroll({did}, {b['id']}, v); }} }}")
+                             f"edited(v) => {{ DialogEvents.scroll({did}, {b['id']}, v); }} "
+                             f"typed(v) => {{ DialogEvents.typed({did}, {b['id']}, v); }} "
+                             f"typing-dropped => {{ DialogEvents.typing-dropped({did}, {b['id']}); }} }}")
                 else:
                     ro = "true" if c["style"] & ES_READONLY else "false"
                     ok = (f"DialogEvents.command({did}, 1, 0);" if any(x["id"] == 1 for x in ctrls) else "")
@@ -301,7 +322,9 @@ def gen_slint():
             elif k == "updown":
                 # A free up-down (no buddy): an up-down of its own.
                 L.append(f"    WinNumUpDown {{ {geo} {vis} enabled: {m}.enabled; controlled: true; minimum: {m}.minimum; maximum: {m}.maximum; "
-                         f"value: {m}.value; edited(v) => {{ DialogEvents.scroll({did}, {cid}, v); }} }}")
+                         f"value: {m}.value; edited(v) => {{ DialogEvents.scroll({did}, {cid}, v); }} "
+                         f"typed(v) => {{ DialogEvents.typed({did}, {cid}, v); }} "
+                         f"typing-dropped => {{ DialogEvents.typing-dropped({did}, {cid}); }} }}")
             else:
                 # MED's own window class: drawn with GL by its port
                 L.append(f'    GlArea {{ {geo} {vis} slot: {int(did) * 0x10000 + i}; }}   // {esc(c["class"])}')

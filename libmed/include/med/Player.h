@@ -24,6 +24,7 @@
 #include <array>
 #include <cstdint>
 #include <mutex>
+#include <set>
 
 namespace med {
 
@@ -254,6 +255,15 @@ public:
     bool previewLoop = false;                         // +133812
     bool previewPending = false;                      // +133816
     bool stopAtPlaySeqStop = false;                   // +133817 a STOP entry / 0x0F FE was reached
+    // The port's: end the song where it would start to repeat (stem
+    // export), instead of looping for ever. A repeat is entering a playing
+    // sequence position at a line it was entered at before; 0x16 loops
+    // inside a block are not. Set before play(), which forgets the
+    // positions; the last line plays out, then stopRequested is set.
+    bool stopAtRepeat = false;
+    bool repeatReached = false;
+    std::set<std::array<int32_t, 3>> enteredPositions;   // section, playseq position, line
+    void noteEnteredPosition();
     // +133820: MED's named mutex "OctaMED_Player_Mutex" (one MED playing
     // at a time, system-wide), taken by play() and released by stop().
     // Here a process-wide flag in Player.cpp (play() and stop() may run on

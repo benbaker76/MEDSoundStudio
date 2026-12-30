@@ -45,12 +45,17 @@ struct DialogLayerAccess {
             // a click elsewhere took the focus from a changed edit first
             d.commitDirtyEdits(id);
         }
+        d.commitTypedSpins(id);
         if (OpenDialog(d.resId_) != &d)
             return;   // closed by the commit
         d.OnCommand(id, code);
     }
     static void scroll(Dialog& d, int id, int pos)
     {
+        d.commitTypedSpins(id);
+        if (OpenDialog(d.resId_) != &d)
+            return;
+        d.typedSpins_.erase(id);
         d.SetPos(id, pos);
         DialogManager::HandleScroll(d, id, pos);   // WM_HSCROLL / WM_VSCROLL
         d.OnScroll(id, pos);
@@ -74,6 +79,8 @@ struct DialogLayerAccess {
             d.dirtyEdits_.push_back(id);
         d.OnText(id, v);
     }
+    static void typed(Dialog& d, int id, int v) { d.typedSpins_[id] = v; }
+    static void typingDropped(Dialog& d, int id) { d.typedSpins_.erase(id); }
     static void select(Dialog& d, int id, int i)
     {
         DlgCtrl c = d.get(id);
@@ -248,6 +255,19 @@ void Dialog::commitDirtyEdits(int except)
         if (OpenDialog(resId_) == this)
             OnCommand(id, EN_KILLFOCUS);
     }
+}
+
+// The numbers typed into up-downs whose field still has the focus (a button
+// here does not take it): set as if the field had been left.
+void Dialog::commitTypedSpins(int except)
+{
+    if (OpenDialog(resId_) != this)
+        return;
+    const auto typed = std::move(typedSpins_);
+    typedSpins_.clear();
+    for (const auto& [id, v] : typed)
+        if (id != except && OpenDialog(resId_) == this)
+            DialogLayerAccess::scroll(*this, id, v);
 }
 
 void Dialog::Show(std::unique_ptr<Dialog> dlg)
@@ -515,6 +535,14 @@ void InitDialogs()
     ev.on_text([](int dlg, int id, slint::SharedString t) {
         if (Dialog* d = OpenDialog(dlg))
             DialogLayerAccess::text(*d, id, std::string(t.data(), t.size()));
+    });
+    ev.on_typed([](int dlg, int id, int v) {
+        if (Dialog* d = OpenDialog(dlg))
+            DialogLayerAccess::typed(*d, id, v);
+    });
+    ev.on_typing_dropped([](int dlg, int id) {
+        if (Dialog* d = OpenDialog(dlg))
+            DialogLayerAccess::typingDropped(*d, id);
     });
     ev.on_help([](int dlg) {
         if (Dialog* d = OpenDialog(dlg))

@@ -192,6 +192,10 @@ void Player::doTick()
         if (!delay || (lineDelay = delay - 1, delay == 1)) {
             if (!blk)
                 return;   // MED dereferenced the missing block
+            if (repeatReached) {   // the port's: the song's end (stopAtRepeat)
+                stopRequested = true;
+                return;
+            }
             // Notes and instrument numbers of the new line.
             for (int t = 0; t < blk->numTracks; ++t) {
                 TrackState& ts = trackStates[size_t(t)];
@@ -451,6 +455,7 @@ void Player::doTick()
                 switch (jumpMode) {
                 case 1:
                     playPos.nextPlaySeqPosAtLine(jumpTarget, onStopPlayCallback);
+                    noteEnteredPosition();
                     jumpMode = 0;
                     break;
                 case 2:
@@ -459,10 +464,13 @@ void Player::doTick()
                     break;
                 case 3:
                     playPos.restartAt(jumpTarget, onStopPlayCallback);
+                    noteEnteredPosition();
                     jumpMode = 0;
                     break;
                 default:
                     playPos.advanceLine(onStopPlayCallback);
+                    if (lockedLine() == 0)   // past the block's end
+                        noteEnteredPosition();
                     break;
                 }
             }

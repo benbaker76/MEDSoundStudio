@@ -421,6 +421,7 @@ const IdText kBalloons[] = {
     {1543, "Pops up a virtual instrument graphic interface."},
     {1544, "Selects output FX Group to output instrument to."},
     {3001, "Plays in time with MIDI clock arriving on the Input Port: another sequencer or drum machine starts, stops and continues MED and sets its tempo; song position messages move the play position."},
+    {3002, "Records every track to a file of its own, all of the same length, from the start of the current song to where it ends or repeats. Muted tracks are left out."},
 };
 
 const IdText kTopics[] = {

@@ -66,6 +66,18 @@ As libvt: no device, no thread of its own, no UI.
   they were so the port can be checked function by function; one `Engine`
   object comes after the golden checks pass.
 
+### Recording: what the port adds
+
+- Record Stems (Record Song As Sample, `med::StemRecording`, `medcli stems`):
+  one pass per track, each to its own file. The other tracks play on into a
+  buffer that is dropped (`Mixer::soloChannel`), so their tempo, jump, filter
+  and volume commands still count and the files add up to the song
+  (`stems_test`). A pass ends where the song would repeat
+  (`Player::stopAtRepeat`). Muted and silent tracks are left out; the web
+  build downloads one .zip.
+- A recording ends at a STOP entry in the playing sequence, as it does at
+  command 0FFE; MED went on writing silence.
+
 ### File format: what the port adds
 
 - **InstrExt is 28 bytes, not 24.** MED saved an instrument's default rate

@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <vector>
 
 namespace med {
 
@@ -36,11 +37,13 @@ struct RecordSettings {
     int32_t mixRate = 44100;                   // Config::getMixRateHz (cfg 1504)
     bool fromCursor = false;                   // MED: !(arg fromStart)
     int32_t playMode = 0;                      // Player::play's fromCursor argument (MED passes it through)
+    bool showPosition = true;                  // the sub-song's position follows the recording (MED)
 };
 
 struct RecordProgress {
     uint32_t bytesWritten = 0;   // g_recBytesWritten (0xDC8730), header included
     int32_t seconds = 0;         // g_recSeconds (0xDC8738)
+    bool sound = false;          // the port's: something other than silence was written
 };
 
 // The same, a block at a time, for a caller that cannot block or start a
@@ -70,6 +73,42 @@ private:
 bool recordSongToDisk(Player& player, Song& song, const std::filesystem::path& path,
                       const RecordSettings& settings,
                       const std::function<bool(const RecordProgress&)>& progress = {});
+
+// The port's: stem export. The current sub-song is recorded from its start
+// once per track with only that track heard, each to a file of its own.
+// Every pass ends where the song would start to repeat (or stops), starts
+// from the same song state, and so has the same length: the files line up.
+// Muted tracks are left out, and so are tracks that never sound (no notes,
+// MIDI instruments). When done, and by the destructor, the song, its
+// position are as they were.
+class StemRecording {
+public:
+    // `base`: the files are named after it, "song.wav" -> "song - Track 01.wav"
+    // ("song - Track 01 Bass.wav" for a named track). settings.fromCursor,
+    // playMode and showPosition are not used.
+    StemRecording(Player& player, Song& song, const std::filesystem::path& base, const RecordSettings& settings);
+    ~StemRecording();
+    StemRecording(const StemRecording&) = delete;
+    StemRecording& operator=(const StemRecording&) = delete;
+
+    // Renders one block; false once every track is done. Throws
+    // OM_Error_File on a write error, OM_Error_Misc if the song runs for
+    // more than an hour. A track not finished has its file removed.
+    bool step();
+    int trackCount() const;          // tracks to record
+    int trackIndex() const;          // of those, the one being recorded (0-based)
+    RecordProgress progress() const; // of the track being recorded
+    // The finished files.
+    const std::vector<std::filesystem::path>& files() const;
+
+    // The files that would be written, silent tracks included.
+    static std::vector<std::filesystem::path> plan(const Player& player, const Song& song,
+                                                   const std::filesystem::path& base);
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> d_;
+};
 
 // writeIeeeExtended (0x490C40) belongs to io.formats.
 

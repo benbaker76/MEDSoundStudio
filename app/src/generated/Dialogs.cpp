@@ -153,11 +153,11 @@ const uint8_t kKind146[] = {3, 10, 0, 0, 0, 4, 8, 4, 10, 3, 4, 9, 4, 8, 13, 4, 4
 const char* const kText146[] = {"Effect Groups", "", "Insert", "Append", "Remove", "Name:", "", "Contains Tracks:", "", "Current Group settings", "FX Type:", "", "Echo Rate:", "", "Spin1", "(ms)", "Echo Depth:", "", "", "+", "-", "E", "Stereo Separation:", "", "Spin2", "Filter:", "", "Reset", "OK"};
 const uint32_t kStyle146[] = {0x50000007, 0x50a10101, 0x50010000, 0x50010000, 0x50010000, 0x50020200, 0x50810080, 0x50020000, 0x50a10109, 0x50000007, 0x50020200, 0x50210003, 0x50020200, 0x50812080, 0x500000b6, 0x50020000, 0x50020200, 0x50210003, 0x50a10101, 0x50010000, 0x50010000, 0x50010000, 0x50020200, 0x50810080, 0x500000b6, 0x50020200, 0x50020201, 0x50010000, 0x50010001};
 const char* const kClass146[] = {"BUTTON", "LISTBOX", "BUTTON", "BUTTON", "BUTTON", "STATIC", "EDIT", "STATIC", "LISTBOX", "BUTTON", "STATIC", "COMBOBOX", "STATIC", "EDIT", "msctls_updown32", "STATIC", "STATIC", "COMBOBOX", "LISTBOX", "BUTTON", "BUTTON", "BUTTON", "STATIC", "EDIT", "msctls_updown32", "STATIC", "STATIC", "BUTTON", "BUTTON"};
-const int kCtl147[] = {-1, 1300, 1301, -1, 1302, 1303, 1304, 1306, 1305, 1307, -1, 1308, -1, 1309, -1, 1310, -1, 1311, 1312, 1};
-const uint8_t kKind147[] = {3, 0, 8, 4, 9, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 8, 13, 0};
-const char* const kText147[] = {"Destination File:", "set...", "", "File Format:", "", "Record Song", "Continue Song", "Record Block", "Continue Block", "STOP RECORDING", "Sample Properties:", "", "Recorded Duration:", "", "Destination File Size:", "", "Recording Speed (% of Playing Speed):", "", "Spin1", "OK"};
-const uint32_t kStyle147[] = {0x50000007, 0x50010000, 0x50810080, 0x50020200, 0x50210003, 0x50010000, 0x50010000, 0x50010000, 0x50010000, 0x50010000, 0x50020000, 0x50020201, 0x50020000, 0x50020201, 0x50020000, 0x50020201, 0x50020200, 0x50812080, 0x500000b6, 0x50010001};
-const char* const kClass147[] = {"BUTTON", "BUTTON", "EDIT", "STATIC", "COMBOBOX", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "STATIC", "STATIC", "STATIC", "STATIC", "STATIC", "STATIC", "STATIC", "EDIT", "msctls_updown32", "BUTTON"};
+const int kCtl147[] = {-1, 1300, 1301, -1, 1302, 1303, 1304, 1306, 1305, 3002, 1307, -1, 1308, -1, 1309, -1, 1310, -1, 1311, 1312, 1};
+const uint8_t kKind147[] = {3, 0, 8, 4, 9, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 8, 13, 0};
+const char* const kText147[] = {"Destination File:", "set...", "", "File Format:", "", "Record Song", "Continue Song", "Record Block", "Continue Block", "Record Stems", "STOP RECORDING", "Sample Properties:", "", "Recorded Duration:", "", "Destination File Size:", "", "Recording Speed (% of Playing Speed):", "", "Spin1", "OK"};
+const uint32_t kStyle147[] = {0x50000007, 0x50010000, 0x50810080, 0x50020200, 0x50210003, 0x50010000, 0x50010000, 0x50010000, 0x50010000, 0x50010000, 0x50010000, 0x50020000, 0x50020201, 0x50020000, 0x50020201, 0x50020000, 0x50020201, 0x50020200, 0x50812080, 0x500000b6, 0x50010001};
+const char* const kClass147[] = {"BUTTON", "BUTTON", "EDIT", "STATIC", "COMBOBOX", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "STATIC", "STATIC", "STATIC", "STATIC", "STATIC", "STATIC", "STATIC", "EDIT", "msctls_updown32", "BUTTON"};
 const int kCtl148[] = {-1, 1316, -1, 1318, -1, 1319, 1323, 1324, -1, 1320, 1325, -1, 1321, 1326, -1, 1322, 1327, 1};
 const uint8_t kKind148[] = {4, 8, 4, 8, 4, 8, 1, 1, 4, 8, 13, 4, 8, 13, 4, 8, 13, 0};
 const char* const kText148[] = {"Name:", "", "Loop Start:", "", "Loop Len:", "", "Loop On", "Ping-Pong", "Volume:", "", "Spin1", "Transpose:", "", "Spin1", "Finetune:", "", "Spin1", "OK"};
@@ -314,7 +314,7 @@ const DialogTemplate kDialogs[] = {
     {144, "Change Volume", 210, 84, kCtl144, kKind144, kText144, kStyle144, kClass144, 5},
     {145, "Stretch", 210, 84, kCtl145, kKind145, kText145, kStyle145, kClass145, 5},
     {146, "Effects", 592, 242, kCtl146, kKind146, kText146, kStyle146, kClass146, 29},
-    {147, "Record Song As Sample (.WAV)", 354, 309, kCtl147, kKind147, kText147, kStyle147, kClass147, 20},
+    {147, "Record Song As Sample (.WAV)", 354, 334, kCtl147, kKind147, kText147, kStyle147, kClass147, 21},
     {148, "Instrument Pool Entry Properties", 413, 154, kCtl148, kKind148, kText148, kStyle148, kClass148, 18},
     {151, "Songs In Current Module", 326, 161, kCtl151, kKind151, kText151, kStyle151, kClass151, 8},
     {152, "", 466, 77, kCtl152, kKind152, kText152, kStyle152, kClass152, 5},

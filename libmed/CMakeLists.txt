@@ -135,4 +135,9 @@ if(MED_BUILD_TESTS)
     add_executable(mmdrate_test tests/mmdrate_test.cpp)
     target_link_libraries(mmdrate_test PRIVATE med::med)
     add_test(NAME mmdrate COMMAND mmdrate_test)
+
+    # Stem export: the tracks' files add up to the song.
+    add_executable(stems_test tests/stems_test.cpp)
+    target_link_libraries(stems_test PRIVATE med::med)
+    add_test(NAME stems COMMAND stems_test ${PROJECT_SOURCE_DIR}/app/data/demos/Allister3.med)
 endif()

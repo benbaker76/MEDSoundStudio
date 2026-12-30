@@ -30,7 +30,11 @@ private:
     void ChooseFile(std::function<void()> then);
     // 0x491900 / 0x491930 / 0x491960 / 0x491990 -> 0x4911C0 recordToDisk(song, fromCursor)
     void Record(bool song, int fromCursor);
-    void StartRecording(bool song, int fromCursor);
+    void StartRecording(bool song, int fromCursor, bool stems = false);
+    // The port's: every track to a file of its own (med::StemRecording),
+    // named after the destination file; a .zip of them on the web.
+    void RecordStems();
+    void ReportStems(size_t count);
     void Finished();
     // DialogManager::enableDialogControls (0x452640) for this dialog.
     void EnableControls(bool on);

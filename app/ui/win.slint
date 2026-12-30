@@ -460,42 +460,81 @@ export component WinNumUpDown inherits Rectangle {
 
     // controlled: `value` follows a model; a step only reports the new value
     in property <bool> controlled;
+    // The number typed so far (in range), until it is committed by `edited`:
+    // the host commits it itself when another control is used. Esc drops it.
+    callback typed(int);
+    callback typing-dropped();
+    property <bool> dirty;
+    function set(v: int) {
+        root.dirty = false;
+        if !root.controlled { root.value = max(root.minimum, min(root.maximum, v)); }
+        root.edited(max(root.minimum, min(root.maximum, v)));
+        input.text = root.shown();   // the model may have kept another value
+    }
+    function entered() -> int {
+        return max(root.minimum, min(root.maximum, round(input.text.to-float())));
+    }
     function step(d: int) {
-        if root.controlled {
-            root.edited(max(root.minimum, min(root.maximum, root.value + d)));
-            return;
-        }
-        root.value = max(root.minimum, min(root.maximum, root.value + d));
-        root.edited(root.value);
+        root.set((root.dirty && input.text.is-float() ? root.entered() : root.value) + d);
+    }
+    // Enter, Tab, focus lost
+    function commit() {
+        if !root.dirty { return; }
+        if input.text.is-float() { root.set(root.entered()); } else { root.drop(); }
+    }
+    function drop() {
+        root.dirty = false;
+        root.typing-dropped();
+        input.text = root.shown();
     }
     function shown() -> string {
         if root.display != "" { return root.display; }
         return root.value;
     }
+    changed value => { if root.dirty { root.typing-dropped(); } root.dirty = false; input.text = root.shown(); }
+    changed display => { if root.dirty { root.typing-dropped(); } root.dirty = false; input.text = root.shown(); }
+    init => { input.text = root.shown(); }
 
-    Text {
-        x: 3px;
-        width: parent.width - 21px;
-        height: parent.height;
-        text: root.shown();
-        font-size: Win.font-size;
-        color: root.enabled ? Win.text : Win.disabled-text;
-        vertical-alignment: center;
-    }
-    // typing: Up/Down keys and wheel step; digits replace
-    fs := FocusScope {
-        x: 0;
-        width: parent.width - 17px;
-        key-pressed(event) => {
-            if event.text == Key.UpArrow { root.step(1); return accept; }
-            if event.text == Key.DownArrow { root.step(-1); return accept; }
-            return reject;
-        }
-        TouchArea {
-            clicked => { fs.focus(); }
-            scroll-event(e) => {
-                if e.delta-y > 0 { root.step(1); } else if e.delta-y < 0 { root.step(-1); }
-                return accept;
+    // Typing replaces the number (the first click selects it), Enter or
+    // leaving the field sets it, Esc puts it back; Up / Down and the wheel step.
+    Rectangle {
+        x: 1px;
+        width: parent.width - 18px;
+        clip: true;
+        fs := FocusScope {
+            focus-on-click: false;
+            focus-on-tab-navigation: false;
+            capture-key-pressed(event) => {
+                if event.text == Key.UpArrow { root.step(1); return accept; }
+                if event.text == Key.DownArrow { root.step(-1); return accept; }
+                if event.text == Key.Escape && root.dirty { root.drop(); return accept; }
+                return reject;
+            }
+            TouchArea {
+                enabled: root.enabled;
+                scroll-event(e) => {
+                    if e.delta-y > 0 { root.step(1); } else if e.delta-y < 0 { root.step(-1); }
+                    return accept;
+                }
+                input := TextInput {
+                    x: 2px;
+                    width: parent.width - 3px;
+                    height: parent.height;
+                    font-size: Win.font-size;
+                    color: root.enabled ? Win.text : Win.disabled-text;
+                    vertical-alignment: center;
+                    single-line: true;
+                    enabled: root.enabled;
+                    read-only: !root.enabled || root.display != "";
+                    edited => {
+                        root.dirty = true;
+                        if self.text.is-float() { root.typed(root.entered()); } else { root.typing-dropped(); }
+                    }
+                    accepted => { root.commit(); self.select-all(); }
+                    changed has-focus => {
+                        if self.has-focus { self.select-all(); } else { root.commit(); }
+                    }
+                }
             }
         }
     }

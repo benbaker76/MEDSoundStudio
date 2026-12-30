@@ -3,6 +3,8 @@
 //   medcli info   <song>                      sub-songs, blocks, sequences, instruments
 //   medcli dump   <song>                      every block's cells as text (diffable)
 //   medcli render <song> <out> [options]      MED's Record Song As Sample, to a file
+//   medcli stems  <song> <out.wav> [options]   one file per track ("out - Track 01.wav"),
+//                                             up to where the song repeats; --zip <file>
 //   medcli save   <song> <out.med>            re-save as MMD3 (MED's File > Save)
 //
 // render options: --rate 11025|22050|44100|48000  --bits 8|16
@@ -20,6 +22,7 @@
 #include <med/Song.h>
 #include <med/SongLoader.h>
 #include <med/SongRecorder.h>
+#include <med/StoreZip.h>
 
 #include <cstdio>
 #include <cstdlib>
@@ -129,6 +132,7 @@ int usage() {
     std::fputs("usage: medcli info|dump <song>\n"
                "       medcli render <song> <out> [--rate N] [--bits 8|16] [--format wav|aiff|maud|raw]\n"
                "                     [--subsong N] [--cfg MED.cfg] [--max-seconds N]\n"
+               "       medcli stems <song> <out.wav> [render's options] [--zip file]\n"
                "       medcli save <song> <out.med>\n", stderr);
     return 2;
 }
@@ -175,7 +179,7 @@ int main(int argc, char** argv) {
             if (argc < 4)
                 return usage();
             med::MmdSaver::saveMMD3(song, argv[3], true, true, false, 0, 0);
-        } else if (cmd == "render") {
+        } else if (cmd == "render" || cmd == "stems") {
             if (argc < 4)
                 return usage();
             med::RecordSettings rs;
@@ -186,6 +190,21 @@ int main(int argc, char** argv) {
                       : fmt == "maud" ? med::RecordFormat::Maud
                       : fmt == "raw"  ? med::RecordFormat::Raw
                                       : med::RecordFormat::Wav;
+            if (cmd == "stems") {
+                med::StemRecording stems(*app.player, song, argv[3], rs);
+                while (stems.step()) {
+                }
+                for (const fs::path& f : stems.files())
+                    std::printf("%s\n", f.string().c_str());
+                if (const char* zip = arg(argc, argv, "--zip", nullptr)) {
+                    med::StoreZip z(zip);
+                    for (const fs::path& f : stems.files())
+                        z.add(f, f.filename().string());
+                    z.finish();
+                }
+                std::printf("%zu of %d tracks\n", stems.files().size(), stems.trackCount());
+                return 0;
+            }
             const int maxSeconds = std::atoi(arg(argc, argv, "--max-seconds", "600"));
             med::RecordProgress last;
             const bool ok = med::recordSongToDisk(*app.player, song, argv[3], rs,

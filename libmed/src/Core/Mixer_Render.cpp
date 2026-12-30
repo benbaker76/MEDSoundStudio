@@ -246,6 +246,12 @@ void Mixer::fillBuffer(uint32_t timeMs, int32_t* out, unsigned bytes)
     groups->beginMix(int(bytes));
     for (uint32_t c = 0; c < numChannels && c < uint32_t(MaxMixChannels); ++c)
         channels[c].outBuffer = groups->trackMixBuf[c];
+    if (soloChannel >= 0) {
+        droppedMix.assign(bytes / sizeof(int32_t), 0);
+        for (uint32_t c = 0; c < numChannels && c < uint32_t(MaxMixChannels); ++c)
+            if (isDropped(int(c)))
+                channels[c].outBuffer = droppedMix.data();
+    }
 
     uint32_t frames = bytes >> 2;
     if (stereo)

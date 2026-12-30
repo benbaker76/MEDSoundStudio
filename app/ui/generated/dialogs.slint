@@ -32,6 +32,10 @@ export global DialogEvents {
     callback text(int, int, string);
     // WM_HSCROLL / WM_VSCROLL / UDN_DELTAPOS: the new position.
     callback scroll(int, int, int);
+    // A number typed into an up-down's field, not yet set (scroll does that
+    // on Enter or when the field is left), and Esc or no number any more.
+    callback typed(int, int, int);
+    callback typing-dropped(int, int);
     // A list or combo box selection (also sent as command code 1).
     callback select(int, int, int);
     // WM_HELP (F1 in the dialog).
@@ -122,18 +126,18 @@ component D114Part1 inherits Rectangle {
     DlgTip { x: 103px; y: 201px; width: 105px; height: 24px; visible: D114.c[15].visible; tip: D114.c[15].tip; }
     WinGroupFrame { x: 12px; y: 103px; width: 497px; height: 75px; visible: D114.c[16].visible; caption: D114.c[16].text; }
     WinLabel { x: 40px; y: 122px; width: 46px; height: 22px; visible: D114.c[17].visible; text: D114.c[17].text; color: D114.c[17].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 94px; y: 122px; width: 66px; height: 22px; visible: D114.c[18].visible; enabled: D114.c[18].enabled; controlled: true; minimum: D114.c[19].minimum; maximum: D114.c[19].maximum; value: D114.c[19].value; edited(v) => { DialogEvents.scroll(114, 1021, v); } }
+    WinNumUpDown { x: 94px; y: 122px; width: 66px; height: 22px; visible: D114.c[18].visible; enabled: D114.c[18].enabled; controlled: true; minimum: D114.c[19].minimum; maximum: D114.c[19].maximum; value: D114.c[19].value; edited(v) => { DialogEvents.scroll(114, 1021, v); } typed(v) => { DialogEvents.typed(114, 1021, v); } typing-dropped => { DialogEvents.typing-dropped(114, 1021); } }
     DlgTip { x: 94px; y: 122px; width: 66px; height: 22px; visible: D114.c[18].visible; tip: D114.c[18].tip; }
     WinLabel { x: 166px; y: 126px; width: 28px; height: 15px; visible: D114.c[20].visible; text: D114.c[20].text; color: D114.c[20].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 198px; y: 126px; width: 19px; height: 15px; visible: D114.c[21].visible; text: D114.c[21].text; color: D114.c[21].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 23px; y: 148px; width: 63px; height: 22px; visible: D114.c[22].visible; text: D114.c[22].text; color: D114.c[22].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 94px; y: 148px; width: 66px; height: 22px; visible: D114.c[23].visible; enabled: D114.c[23].enabled; controlled: true; minimum: D114.c[24].minimum; maximum: D114.c[24].maximum; value: D114.c[24].value; edited(v) => { DialogEvents.scroll(114, 1023, v); } }
+    WinNumUpDown { x: 94px; y: 148px; width: 66px; height: 22px; visible: D114.c[23].visible; enabled: D114.c[23].enabled; controlled: true; minimum: D114.c[24].minimum; maximum: D114.c[24].maximum; value: D114.c[24].value; edited(v) => { DialogEvents.scroll(114, 1023, v); } typed(v) => { DialogEvents.typed(114, 1023, v); } typing-dropped => { DialogEvents.typing-dropped(114, 1023); } }
     DlgTip { x: 94px; y: 148px; width: 66px; height: 22px; visible: D114.c[23].visible; tip: D114.c[23].tip; }
     WinLabel { x: 229px; y: 122px; width: 32px; height: 22px; visible: D114.c[25].visible; text: D114.c[25].text; color: D114.c[25].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 270px; y: 122px; width: 66px; height: 22px; visible: D114.c[26].visible; enabled: D114.c[26].enabled; controlled: true; minimum: D114.c[27].minimum; maximum: D114.c[27].maximum; value: D114.c[27].value; edited(v) => { DialogEvents.scroll(114, 1027, v); } }
+    WinNumUpDown { x: 270px; y: 122px; width: 66px; height: 22px; visible: D114.c[26].visible; enabled: D114.c[26].enabled; controlled: true; minimum: D114.c[27].minimum; maximum: D114.c[27].maximum; value: D114.c[27].value; edited(v) => { DialogEvents.scroll(114, 1027, v); } typed(v) => { DialogEvents.typed(114, 1027, v); } typing-dropped => { DialogEvents.typing-dropped(114, 1027); } }
     DlgTip { x: 270px; y: 122px; width: 66px; height: 22px; visible: D114.c[26].visible; tip: D114.c[26].tip; }
     WinLabel { x: 219px; y: 148px; width: 42px; height: 22px; visible: D114.c[28].visible; text: D114.c[28].text; color: D114.c[28].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 270px; y: 148px; width: 66px; height: 22px; visible: D114.c[29].visible; enabled: D114.c[29].enabled; controlled: true; minimum: D114.c[30].minimum; maximum: D114.c[30].maximum; value: D114.c[30].value; edited(v) => { DialogEvents.scroll(114, 1029, v); } }
+    WinNumUpDown { x: 270px; y: 148px; width: 66px; height: 22px; visible: D114.c[29].visible; enabled: D114.c[29].enabled; controlled: true; minimum: D114.c[30].minimum; maximum: D114.c[30].maximum; value: D114.c[30].value; edited(v) => { DialogEvents.scroll(114, 1029, v); } typed(v) => { DialogEvents.typed(114, 1029, v); } typing-dropped => { DialogEvents.typing-dropped(114, 1029); } }
     DlgTip { x: 270px; y: 148px; width: 66px; height: 22px; visible: D114.c[29].visible; tip: D114.c[29].tip; }
     WinCheckBox { x: 376px; y: 122px; width: 75px; height: 22px; visible: D114.c[31].visible; text: D114.c[31].text; enabled: D114.c[31].enabled; checked: D114.c[31].checked; toggled => { DialogEvents.command(114, 1017, 0); } }
     DlgTip { x: 376px; y: 122px; width: 75px; height: 22px; visible: D114.c[31].visible; tip: D114.c[31].tip; }
@@ -158,14 +162,14 @@ component D114Part2 inherits Rectangle {
     DlgEdit { x: 282px; y: 253px; width: 77px; height: 22px; visible: D114.c[40].visible; text: D114.c[40].text; read-only: false; enabled: D114.c[40].enabled; plain: D114.c[40].plain-edit; edited(t) => { DialogEvents.text(114, 1014, t); DialogEvents.command(114, 1014, 768); } commit(t) => { DialogEvents.text(114, 1014, t); DialogEvents.command(114, 1014, 512); } revert => { DialogEvents.command(114, 1014, 33035); } default-button => { DialogEvents.command(114, 1, 0); } }
     DlgTip { x: 282px; y: 253px; width: 77px; height: 22px; visible: D114.c[40].visible; tip: D114.c[40].tip; }
     WinLabel { x: 368px; y: 225px; width: 60px; height: 22px; visible: D114.c[41].visible; text: D114.c[41].text; color: D114.c[41].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 427px; y: 225px; width: 66px; height: 22px; visible: D114.c[42].visible; enabled: D114.c[42].enabled; controlled: true; minimum: D114.c[43].minimum; maximum: D114.c[43].maximum; value: D114.c[43].value; edited(v) => { DialogEvents.scroll(114, 1025, v); } }
+    WinNumUpDown { x: 427px; y: 225px; width: 66px; height: 22px; visible: D114.c[42].visible; enabled: D114.c[42].enabled; controlled: true; minimum: D114.c[43].minimum; maximum: D114.c[43].maximum; value: D114.c[43].value; edited(v) => { DialogEvents.scroll(114, 1025, v); } typed(v) => { DialogEvents.typed(114, 1025, v); } typing-dropped => { DialogEvents.typing-dropped(114, 1025); } }
     DlgTip { x: 427px; y: 225px; width: 66px; height: 22px; visible: D114.c[42].visible; tip: D114.c[42].tip; }
     WinGroupFrame { x: 12px; y: 292px; width: 497px; height: 120px; visible: D114.c[44].visible; caption: D114.c[44].text; }
     WinLabel { x: 16px; y: 309px; width: 70px; height: 22px; visible: D114.c[45].visible; text: D114.c[45].text; color: D114.c[45].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 91px; y: 309px; width: 66px; height: 22px; visible: D114.c[46].visible; enabled: D114.c[46].enabled; controlled: true; minimum: D114.c[47].minimum; maximum: D114.c[47].maximum; value: D114.c[47].value; edited(v) => { DialogEvents.scroll(114, 1031, v); } }
+    WinNumUpDown { x: 91px; y: 309px; width: 66px; height: 22px; visible: D114.c[46].visible; enabled: D114.c[46].enabled; controlled: true; minimum: D114.c[47].minimum; maximum: D114.c[47].maximum; value: D114.c[47].value; edited(v) => { DialogEvents.scroll(114, 1031, v); } typed(v) => { DialogEvents.typed(114, 1031, v); } typing-dropped => { DialogEvents.typing-dropped(114, 1031); } }
     DlgTip { x: 91px; y: 309px; width: 66px; height: 22px; visible: D114.c[46].visible; tip: D114.c[46].tip; }
     WinLabel { x: 33px; y: 336px; width: 52px; height: 22px; visible: D114.c[48].visible; text: D114.c[48].text; color: D114.c[48].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 89px; y: 336px; width: 66px; height: 22px; visible: D114.c[49].visible; enabled: D114.c[49].enabled; controlled: true; minimum: D114.c[50].minimum; maximum: D114.c[50].maximum; value: D114.c[50].value; edited(v) => { DialogEvents.scroll(114, 1033, v); } }
+    WinNumUpDown { x: 89px; y: 336px; width: 66px; height: 22px; visible: D114.c[49].visible; enabled: D114.c[49].enabled; controlled: true; minimum: D114.c[50].minimum; maximum: D114.c[50].maximum; value: D114.c[50].value; edited(v) => { DialogEvents.scroll(114, 1033, v); } typed(v) => { DialogEvents.typed(114, 1033, v); } typing-dropped => { DialogEvents.typing-dropped(114, 1033); } }
     DlgTip { x: 89px; y: 336px; width: 66px; height: 22px; visible: D114.c[49].visible; tip: D114.c[49].tip; }
     WinCheckBox { x: 19px; y: 362px; width: 152px; height: 19px; visible: D114.c[51].visible; text: D114.c[51].text; enabled: D114.c[51].enabled; checked: D114.c[51].checked; toggled => { DialogEvents.command(114, 1018, 0); } }
     DlgTip { x: 19px; y: 362px; width: 152px; height: 19px; visible: D114.c[51].visible; tip: D114.c[51].tip; }
@@ -181,12 +185,12 @@ component D114Part3 inherits Rectangle {
     WinComboBox { x: 236px; y: 332px; width: 261px; height: 21px; visible: D114.c[55].visible; model: D114.c[55].items; current-index: D114.c[55].index; selected(i) => { DialogEvents.select(114, 1034, i); DialogEvents.command(114, 1034, 1); } }
     DlgTip { x: 236px; y: 332px; width: 261px; height: 21px; visible: D114.c[55].visible; tip: D114.c[55].tip; }
     WinLabel { x: 191px; y: 358px; width: 40px; height: 22px; visible: D114.c[56].visible; text: D114.c[56].text; color: D114.c[56].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 236px; y: 358px; width: 66px; height: 22px; visible: D114.c[57].visible; enabled: D114.c[57].enabled; controlled: true; minimum: D114.c[58].minimum; maximum: D114.c[58].maximum; value: D114.c[58].value; edited(v) => { DialogEvents.scroll(114, 1044, v); } }
+    WinNumUpDown { x: 236px; y: 358px; width: 66px; height: 22px; visible: D114.c[57].visible; enabled: D114.c[57].enabled; controlled: true; minimum: D114.c[58].minimum; maximum: D114.c[58].maximum; value: D114.c[58].value; edited(v) => { DialogEvents.scroll(114, 1044, v); } typed(v) => { DialogEvents.typed(114, 1044, v); } typing-dropped => { DialogEvents.typing-dropped(114, 1044); } }
     DlgTip { x: 236px; y: 358px; width: 66px; height: 22px; visible: D114.c[57].visible; tip: D114.c[57].tip; }
     WinComboBox { x: 308px; y: 358px; width: 189px; height: 21px; visible: D114.c[59].visible; model: D114.c[59].items; current-index: D114.c[59].index; selected(i) => { DialogEvents.select(114, 1046, i); DialogEvents.command(114, 1046, 1); } }
     DlgTip { x: 308px; y: 358px; width: 189px; height: 21px; visible: D114.c[59].visible; tip: D114.c[59].tip; }
     WinLabel { x: 191px; y: 384px; width: 40px; height: 22px; visible: D114.c[60].visible; text: D114.c[60].text; color: D114.c[60].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 236px; y: 384px; width: 66px; height: 22px; visible: D114.c[61].visible; enabled: D114.c[61].enabled; controlled: true; minimum: D114.c[62].minimum; maximum: D114.c[62].maximum; value: D114.c[62].value; edited(v) => { DialogEvents.scroll(114, 1037, v); } }
+    WinNumUpDown { x: 236px; y: 384px; width: 66px; height: 22px; visible: D114.c[61].visible; enabled: D114.c[61].enabled; controlled: true; minimum: D114.c[62].minimum; maximum: D114.c[62].maximum; value: D114.c[62].value; edited(v) => { DialogEvents.scroll(114, 1037, v); } typed(v) => { DialogEvents.typed(114, 1037, v); } typing-dropped => { DialogEvents.typing-dropped(114, 1037); } }
     DlgTip { x: 236px; y: 384px; width: 66px; height: 22px; visible: D114.c[61].visible; tip: D114.c[61].tip; }
     WinComboBox { x: 308px; y: 384px; width: 189px; height: 21px; visible: D114.c[63].visible; model: D114.c[63].items; current-index: D114.c[63].index; selected(i) => { DialogEvents.select(114, 1039, i); DialogEvents.command(114, 1039, 1); } }
     DlgTip { x: 308px; y: 384px; width: 189px; height: 21px; visible: D114.c[63].visible; tip: D114.c[63].tip; }
@@ -307,7 +311,7 @@ component D116Part1 inherits Rectangle {
     WinLabel { x: 250px; y: 188px; width: 116px; height: 22px; visible: D116.c[23].visible; text: D116.c[23].text; color: D116.c[23].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     DlgEdit { x: 371px; y: 188px; width: 68px; height: 22px; visible: D116.c[24].visible; text: D116.c[24].text; read-only: false; enabled: D116.c[24].enabled; plain: D116.c[24].plain-edit; edited(t) => { DialogEvents.text(116, 1051, t); DialogEvents.command(116, 1051, 768); } commit(t) => { DialogEvents.text(116, 1051, t); DialogEvents.command(116, 1051, 512); } revert => { DialogEvents.command(116, 1051, 33035); } default-button => { DialogEvents.command(116, 1, 0); } }
     DlgTip { x: 371px; y: 188px; width: 68px; height: 22px; visible: D116.c[24].visible; tip: D116.c[24].tip; }
-    WinNumUpDown { x: 186px; y: 214px; width: 47px; height: 22px; visible: D116.c[25].visible; enabled: D116.c[25].enabled; controlled: true; minimum: D116.c[26].minimum; maximum: D116.c[26].maximum; value: D116.c[26].value; edited(v) => { DialogEvents.scroll(116, 1403, v); } }
+    WinNumUpDown { x: 186px; y: 214px; width: 47px; height: 22px; visible: D116.c[25].visible; enabled: D116.c[25].enabled; controlled: true; minimum: D116.c[26].minimum; maximum: D116.c[26].maximum; value: D116.c[26].value; edited(v) => { DialogEvents.scroll(116, 1403, v); } typed(v) => { DialogEvents.typed(116, 1403, v); } typing-dropped => { DialogEvents.typing-dropped(116, 1403); } }
     DlgTip { x: 186px; y: 214px; width: 47px; height: 22px; visible: D116.c[25].visible; tip: D116.c[25].tip; }
     WinLabel { x: 47px; y: 214px; width: 135px; height: 22px; visible: D116.c[27].visible; text: D116.c[27].text; color: D116.c[27].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 257px; y: 214px; width: 42px; height: 22px; visible: D116.c[28].visible; text: D116.c[28].text; color: D116.c[28].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -371,10 +375,10 @@ component D117Part0 inherits Rectangle {
     WinCheckBox { x: 126px; y: 79px; width: 282px; height: 19px; visible: D117.c[6].visible; text: D117.c[6].text; enabled: D117.c[6].enabled; checked: D117.c[6].checked; toggled => { DialogEvents.command(117, 1315, 0); } }
     DlgTip { x: 126px; y: 79px; width: 282px; height: 19px; visible: D117.c[6].visible; tip: D117.c[6].tip; }
     WinLabel { x: 26px; y: 122px; width: 130px; height: 22px; visible: D117.c[7].visible; text: D117.c[7].text; color: D117.c[7].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 161px; y: 122px; width: 58px; height: 22px; visible: D117.c[8].visible; enabled: D117.c[8].enabled; controlled: true; minimum: D117.c[9].minimum; maximum: D117.c[9].maximum; value: D117.c[9].value; edited(v) => { DialogEvents.scroll(117, 1063, v); } }
+    WinNumUpDown { x: 161px; y: 122px; width: 58px; height: 22px; visible: D117.c[8].visible; enabled: D117.c[8].enabled; controlled: true; minimum: D117.c[9].minimum; maximum: D117.c[9].maximum; value: D117.c[9].value; edited(v) => { DialogEvents.scroll(117, 1063, v); } typed(v) => { DialogEvents.typed(117, 1063, v); } typing-dropped => { DialogEvents.typing-dropped(117, 1063); } }
     DlgTip { x: 161px; y: 122px; width: 58px; height: 22px; visible: D117.c[8].visible; tip: D117.c[8].tip; }
     WinLabel { x: 236px; y: 122px; width: 130px; height: 22px; visible: D117.c[10].visible; text: D117.c[10].text; color: D117.c[10].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 371px; y: 122px; width: 58px; height: 22px; visible: D117.c[11].visible; enabled: D117.c[11].enabled; controlled: true; minimum: D117.c[12].minimum; maximum: D117.c[12].maximum; value: D117.c[12].value; edited(v) => { DialogEvents.scroll(117, 1065, v); } }
+    WinNumUpDown { x: 371px; y: 122px; width: 58px; height: 22px; visible: D117.c[11].visible; enabled: D117.c[11].enabled; controlled: true; minimum: D117.c[12].minimum; maximum: D117.c[12].maximum; value: D117.c[12].value; edited(v) => { DialogEvents.scroll(117, 1065, v); } typed(v) => { DialogEvents.typed(117, 1065, v); } typing-dropped => { DialogEvents.typing-dropped(117, 1065); } }
     DlgTip { x: 371px; y: 122px; width: 58px; height: 22px; visible: D117.c[11].visible; tip: D117.c[11].tip; }
     WinLabel { x: 26px; y: 150px; width: 130px; height: 19px; visible: D117.c[13].visible; text: D117.c[13].text; color: D117.c[13].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     WinTrackBar { x: 161px; y: 150px; width: 229px; height: 19px; visible: D117.c[14].visible; enabled: D117.c[14].enabled; minimum: D117.c[14].minimum; maximum: D117.c[14].maximum; value: D117.c[14].value; changed-value(v) => { DialogEvents.scroll(117, 1121, v); } }
@@ -434,10 +438,10 @@ export component D118Body inherits Rectangle {
     DlgEdit { x: 294px; y: 45px; width: 51px; height: 22px; visible: D118.c[4].visible; text: D118.c[4].text; read-only: false; enabled: D118.c[4].enabled; plain: D118.c[4].plain-edit; edited(t) => { DialogEvents.text(118, 1071, t); DialogEvents.command(118, 1071, 768); } commit(t) => { DialogEvents.text(118, 1071, t); DialogEvents.command(118, 1071, 512); } revert => { DialogEvents.command(118, 1071, 33035); } default-button => { DialogEvents.command(118, 1, 0); } }
     DlgTip { x: 294px; y: 45px; width: 51px; height: 22px; visible: D118.c[4].visible; tip: D118.c[4].tip; }
     WinLabel { x: 12px; y: 73px; width: 35px; height: 22px; visible: D118.c[5].visible; text: D118.c[5].text; color: D118.c[5].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 54px; y: 73px; width: 51px; height: 22px; visible: D118.c[6].visible; enabled: D118.c[6].enabled; controlled: true; minimum: D118.c[7].minimum; maximum: D118.c[7].maximum; value: D118.c[7].value; edited(v) => { DialogEvents.scroll(118, 1068, v); } }
+    WinNumUpDown { x: 54px; y: 73px; width: 51px; height: 22px; visible: D118.c[6].visible; enabled: D118.c[6].enabled; controlled: true; minimum: D118.c[7].minimum; maximum: D118.c[7].maximum; value: D118.c[7].value; edited(v) => { DialogEvents.scroll(118, 1068, v); } typed(v) => { DialogEvents.typed(118, 1068, v); } typing-dropped => { DialogEvents.typing-dropped(118, 1068); } }
     DlgTip { x: 54px; y: 73px; width: 51px; height: 22px; visible: D118.c[6].visible; tip: D118.c[6].tip; }
     WinLabel { x: 191px; y: 71px; width: 98px; height: 22px; visible: D118.c[8].visible; text: D118.c[8].text; color: D118.c[8].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 294px; y: 71px; width: 51px; height: 22px; visible: D118.c[9].visible; enabled: D118.c[9].enabled; controlled: true; minimum: D118.c[10].minimum; maximum: D118.c[10].maximum; value: D118.c[10].value; edited(v) => { DialogEvents.scroll(118, 1070, v); } }
+    WinNumUpDown { x: 294px; y: 71px; width: 51px; height: 22px; visible: D118.c[9].visible; enabled: D118.c[9].enabled; controlled: true; minimum: D118.c[10].minimum; maximum: D118.c[10].maximum; value: D118.c[10].value; edited(v) => { DialogEvents.scroll(118, 1070, v); } typed(v) => { DialogEvents.typed(118, 1070, v); } typing-dropped => { DialogEvents.typing-dropped(118, 1070); } }
     DlgTip { x: 294px; y: 71px; width: 51px; height: 22px; visible: D118.c[9].visible; tip: D118.c[9].tip; }
     WinButton { x: 135px; y: 109px; width: 88px; height: 26px; visible: D118.c[11].visible; text: D118.c[11].text; enabled: D118.c[11].enabled; clicked => { DialogEvents.command(118, 1, 0); } }
 }
@@ -516,7 +520,7 @@ component D120Part0 inherits Rectangle {
     WinGroupFrame { x: 12px; y: 2px; width: 301px; height: 75px; visible: D120.c[0].visible; caption: D120.c[0].text; }
     WinLabel { x: 19px; y: 24px; width: 38px; height: 21px; visible: D120.c[1].visible; text: D120.c[1].text; color: D120.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     DlgTip { x: 19px; y: 24px; width: 38px; height: 21px; visible: D120.c[1].visible; tip: D120.c[1].tip; }
-    WinNumUpDown { x: 58px; y: 22px; width: 28px; height: 22px; visible: D120.c[2].visible; enabled: D120.c[2].enabled; controlled: true; minimum: D120.c[2].minimum; maximum: D120.c[2].maximum; value: D120.c[2].value; edited(v) => { DialogEvents.scroll(120, 1084, v); } }
+    WinNumUpDown { x: 58px; y: 22px; width: 28px; height: 22px; visible: D120.c[2].visible; enabled: D120.c[2].enabled; controlled: true; minimum: D120.c[2].minimum; maximum: D120.c[2].maximum; value: D120.c[2].value; edited(v) => { DialogEvents.scroll(120, 1084, v); } typed(v) => { DialogEvents.typed(120, 1084, v); } typing-dropped => { DialogEvents.typing-dropped(120, 1084); } }
     WinButton { x: 86px; y: 22px; width: 75px; height: 22px; visible: D120.c[3].visible; text: D120.c[3].text; enabled: D120.c[3].enabled; clicked => { DialogEvents.command(120, 1085, 0); } }
     DlgTip { x: 86px; y: 22px; width: 75px; height: 22px; visible: D120.c[3].visible; tip: D120.c[3].tip; }
     WinButton { x: 163px; y: 22px; width: 80px; height: 22px; visible: D120.c[4].visible; text: D120.c[4].text; enabled: D120.c[4].enabled; clicked => { DialogEvents.command(120, 1086, 0); } }
@@ -543,7 +547,7 @@ component D120Part1 inherits Rectangle {
     width: 326px;
     height: 274px;
     WinLabel { x: 82px; y: 111px; width: 23px; height: 22px; visible: D120.c[14].visible; text: D120.c[14].text; color: D120.c[14].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 107px; y: 111px; width: 54px; height: 22px; visible: D120.c[15].visible; enabled: D120.c[15].enabled; controlled: true; minimum: D120.c[16].minimum; maximum: D120.c[16].maximum; value: D120.c[16].value; edited(v) => { DialogEvents.scroll(120, 1097, v); } }
+    WinNumUpDown { x: 107px; y: 111px; width: 54px; height: 22px; visible: D120.c[15].visible; enabled: D120.c[15].enabled; controlled: true; minimum: D120.c[16].minimum; maximum: D120.c[16].maximum; value: D120.c[16].value; edited(v) => { DialogEvents.scroll(120, 1097, v); } typed(v) => { DialogEvents.typed(120, 1097, v); } typing-dropped => { DialogEvents.typing-dropped(120, 1097); } }
     DlgTip { x: 107px; y: 111px; width: 54px; height: 22px; visible: D120.c[15].visible; tip: D120.c[15].tip; }
     WinButton { x: 163px; y: 111px; width: 75px; height: 22px; visible: D120.c[17].visible; text: D120.c[17].text; enabled: D120.c[17].enabled; clicked => { DialogEvents.command(120, 1094, 0); } }
     DlgTip { x: 163px; y: 111px; width: 75px; height: 22px; visible: D120.c[17].visible; tip: D120.c[17].tip; }
@@ -601,7 +605,7 @@ export component D122Body inherits Rectangle {
     WinLabel { x: 12px; y: 26px; width: 26px; height: 22px; visible: D122.c[4].visible; text: D122.c[4].text; color: D122.c[4].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 40px; y: 26px; width: 35px; height: 22px; visible: D122.c[5].visible; text: D122.c[5].text; color: D122.c[5].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 79px; y: 26px; width: 28px; height: 22px; visible: D122.c[6].visible; text: D122.c[6].text; color: D122.c[6].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 107px; y: 26px; width: 54px; height: 22px; visible: D122.c[7].visible; enabled: D122.c[7].enabled; controlled: true; minimum: D122.c[8].minimum; maximum: D122.c[8].maximum; value: D122.c[8].value; edited(v) => { DialogEvents.scroll(122, 1108, v); } }
+    WinNumUpDown { x: 107px; y: 26px; width: 54px; height: 22px; visible: D122.c[7].visible; enabled: D122.c[7].enabled; controlled: true; minimum: D122.c[8].minimum; maximum: D122.c[8].maximum; value: D122.c[8].value; edited(v) => { DialogEvents.scroll(122, 1108, v); } typed(v) => { DialogEvents.typed(122, 1108, v); } typing-dropped => { DialogEvents.typing-dropped(122, 1108); } }
     DlgTip { x: 107px; y: 26px; width: 54px; height: 22px; visible: D122.c[7].visible; tip: D122.c[7].tip; }
     WinButton { x: 163px; y: 26px; width: 75px; height: 22px; visible: D122.c[9].visible; text: D122.c[9].text; enabled: D122.c[9].enabled; clicked => { DialogEvents.command(122, 1109, 0); } }
     DlgTip { x: 163px; y: 26px; width: 75px; height: 22px; visible: D122.c[9].visible; tip: D122.c[9].tip; }
@@ -683,7 +687,7 @@ component D124Part0 inherits Rectangle {
     height: 332px;
     WinLabel { x: 12px; y: 6px; width: 96px; height: 19px; visible: D124.c[0].visible; text: D124.c[0].text; color: D124.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     DlgTip { x: 12px; y: 6px; width: 96px; height: 19px; visible: D124.c[0].visible; tip: D124.c[0].tip; }
-    WinNumUpDown { x: 110px; y: 6px; width: 30px; height: 19px; visible: D124.c[1].visible; enabled: D124.c[1].enabled; controlled: true; minimum: D124.c[1].minimum; maximum: D124.c[1].maximum; value: D124.c[1].value; edited(v) => { DialogEvents.scroll(124, 1131, v); } }
+    WinNumUpDown { x: 110px; y: 6px; width: 30px; height: 19px; visible: D124.c[1].visible; enabled: D124.c[1].enabled; controlled: true; minimum: D124.c[1].minimum; maximum: D124.c[1].maximum; value: D124.c[1].value; edited(v) => { DialogEvents.scroll(124, 1131, v); } typed(v) => { DialogEvents.typed(124, 1131, v); } typing-dropped => { DialogEvents.typing-dropped(124, 1131); } }
     DlgEdit { x: 145px; y: 4px; width: 231px; height: 22px; visible: D124.c[2].visible; text: D124.c[2].text; read-only: false; enabled: D124.c[2].enabled; plain: D124.c[2].plain-edit; edited(t) => { DialogEvents.text(124, 1127, t); DialogEvents.command(124, 1127, 768); } commit(t) => { DialogEvents.text(124, 1127, t); DialogEvents.command(124, 1127, 512); } revert => { DialogEvents.command(124, 1127, 33035); } default-button => {  } }
     DlgTip { x: 145px; y: 4px; width: 231px; height: 22px; visible: D124.c[2].visible; tip: D124.c[2].tip; }
     WinButton { x: 12px; y: 30px; width: 77px; height: 24px; visible: D124.c[3].visible; text: D124.c[3].text; enabled: D124.c[3].enabled; clicked => { DialogEvents.command(124, 1125, 0); } }
@@ -701,7 +705,7 @@ component D124Part0 inherits Rectangle {
     WinComboBox { x: 96px; y: 139px; width: 152px; height: 21px; visible: D124.c[11].visible; model: D124.c[11].items; current-index: D124.c[11].index; selected(i) => { DialogEvents.select(124, 1133, i); DialogEvents.command(124, 1133, 1); } }
     DlgTip { x: 96px; y: 139px; width: 152px; height: 21px; visible: D124.c[11].visible; tip: D124.c[11].tip; }
     WinLabel { x: 254px; y: 139px; width: 35px; height: 22px; visible: D124.c[12].visible; text: D124.c[12].text; color: D124.c[12].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 289px; y: 139px; width: 49px; height: 22px; visible: D124.c[13].visible; enabled: D124.c[13].enabled; controlled: true; minimum: D124.c[14].minimum; maximum: D124.c[14].maximum; value: D124.c[14].value; edited(v) => { DialogEvents.scroll(124, 1425, v); } }
+    WinNumUpDown { x: 289px; y: 139px; width: 49px; height: 22px; visible: D124.c[13].visible; enabled: D124.c[13].enabled; controlled: true; minimum: D124.c[14].minimum; maximum: D124.c[14].maximum; value: D124.c[14].value; edited(v) => { DialogEvents.scroll(124, 1425, v); } typed(v) => { DialogEvents.typed(124, 1425, v); } typing-dropped => { DialogEvents.typing-dropped(124, 1425); } }
     DlgTip { x: 289px; y: 139px; width: 49px; height: 22px; visible: D124.c[13].visible; tip: D124.c[13].tip; }
     WinLabel { x: 341px; y: 139px; width: 35px; height: 22px; visible: D124.c[15].visible; text: D124.c[15].text; color: D124.c[15].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 12px; y: 167px; width: 44px; height: 22px; visible: D124.c[16].visible; text: D124.c[16].text; color: D124.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -710,7 +714,7 @@ component D124Part0 inherits Rectangle {
 component D124Part1 inherits Rectangle {
     width: 388px;
     height: 332px;
-    WinNumUpDown { x: 58px; y: 167px; width: 60px; height: 22px; visible: D124.c[17].visible; enabled: D124.c[17].enabled; controlled: true; minimum: D124.c[18].minimum; maximum: D124.c[18].maximum; value: D124.c[18].value; edited(v) => { DialogEvents.scroll(124, 1451, v); } }
+    WinNumUpDown { x: 58px; y: 167px; width: 60px; height: 22px; visible: D124.c[17].visible; enabled: D124.c[17].enabled; controlled: true; minimum: D124.c[18].minimum; maximum: D124.c[18].maximum; value: D124.c[18].value; edited(v) => { DialogEvents.scroll(124, 1451, v); } typed(v) => { DialogEvents.typed(124, 1451, v); } typing-dropped => { DialogEvents.typing-dropped(124, 1451); } }
     DlgTip { x: 58px; y: 167px; width: 60px; height: 22px; visible: D124.c[17].visible; tip: D124.c[17].tip; }
     WinLabel { x: 121px; y: 167px; width: 35px; height: 22px; visible: D124.c[19].visible; text: D124.c[19].text; color: D124.c[19].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     DlgEdit { x: 158px; y: 167px; width: 110px; height: 22px; visible: D124.c[20].visible; text: D124.c[20].text; read-only: false; enabled: D124.c[20].enabled; plain: D124.c[20].plain-edit; edited(t) => { DialogEvents.text(124, 1426, t); DialogEvents.command(124, 1426, 768); } commit(t) => { DialogEvents.text(124, 1426, t); DialogEvents.command(124, 1426, 512); } revert => { DialogEvents.command(124, 1426, 33035); } default-button => {  } }
@@ -761,7 +765,7 @@ export component D128Body inherits Rectangle {
     width: 306px;
     height: 112px;
     WinLabel { x: 12px; y: 13px; width: 119px; height: 22px; visible: D128.c[0].visible; text: D128.c[0].text; color: D128.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 138px; y: 13px; width: 66px; height: 22px; visible: D128.c[1].visible; enabled: D128.c[1].enabled; controlled: true; minimum: D128.c[2].minimum; maximum: D128.c[2].maximum; value: D128.c[2].value; edited(v) => { DialogEvents.scroll(128, 1139, v); } }
+    WinNumUpDown { x: 138px; y: 13px; width: 66px; height: 22px; visible: D128.c[1].visible; enabled: D128.c[1].enabled; controlled: true; minimum: D128.c[2].minimum; maximum: D128.c[2].maximum; value: D128.c[2].value; edited(v) => { DialogEvents.scroll(128, 1139, v); } typed(v) => { DialogEvents.typed(128, 1139, v); } typing-dropped => { DialogEvents.typing-dropped(128, 1139); } }
     DlgTip { x: 138px; y: 13px; width: 66px; height: 22px; visible: D128.c[1].visible; tip: D128.c[1].tip; }
     WinLabel { x: 215px; y: 13px; width: 79px; height: 22px; visible: D128.c[3].visible; text: D128.c[3].text; color: D128.c[3].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinButton { x: 60px; y: 41px; width: 189px; height: 22px; visible: D128.c[4].visible; text: D128.c[4].text; enabled: D128.c[4].enabled; clicked => { DialogEvents.command(128, 1140, 0); } }
@@ -804,7 +808,7 @@ component D129Part0 inherits Rectangle {
     WinCheckBox { x: 12px; y: 111px; width: 103px; height: 22px; visible: D129.c[6].visible; text: D129.c[6].text; enabled: D129.c[6].enabled; checked: D129.c[6].checked; toggled => { DialogEvents.command(129, 1145, 0); } }
     DlgTip { x: 12px; y: 111px; width: 103px; height: 22px; visible: D129.c[6].visible; tip: D129.c[6].tip; }
     WinLabel { x: 136px; y: 111px; width: 52px; height: 22px; visible: D129.c[7].visible; text: D129.c[7].text; color: D129.c[7].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 192px; y: 111px; width: 66px; height: 22px; visible: D129.c[8].visible; enabled: D129.c[8].enabled; controlled: true; minimum: D129.c[9].minimum; maximum: D129.c[9].maximum; value: D129.c[9].value; edited(v) => { DialogEvents.scroll(129, 1147, v); } }
+    WinNumUpDown { x: 192px; y: 111px; width: 66px; height: 22px; visible: D129.c[8].visible; enabled: D129.c[8].enabled; controlled: true; minimum: D129.c[9].minimum; maximum: D129.c[9].maximum; value: D129.c[9].value; edited(v) => { DialogEvents.scroll(129, 1147, v); } typed(v) => { DialogEvents.typed(129, 1147, v); } typing-dropped => { DialogEvents.typing-dropped(129, 1147); } }
     DlgTip { x: 192px; y: 111px; width: 66px; height: 22px; visible: D129.c[8].visible; tip: D129.c[8].tip; }
     WinLabel { x: 273px; y: 111px; width: 14px; height: 22px; visible: D129.c[10].visible; text: D129.c[10].text; color: D129.c[10].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinGroupFrame { x: 12px; y: 141px; width: 301px; height: 86px; visible: D129.c[11].visible; caption: D129.c[11].text; }
@@ -874,7 +878,7 @@ export component D130Body inherits Rectangle {
     DlgEdit { x: 294px; y: 56px; width: 66px; height: 22px; visible: D130.c[8].visible; text: D130.c[8].text; read-only: false; enabled: D130.c[8].enabled; plain: D130.c[8].plain-edit; edited(t) => { DialogEvents.text(130, 1158, t); DialogEvents.command(130, 1158, 768); } commit(t) => { DialogEvents.text(130, 1158, t); DialogEvents.command(130, 1158, 512); } revert => { DialogEvents.command(130, 1158, 33035); } default-button => { DialogEvents.command(130, 1, 0); } }
     DlgTip { x: 294px; y: 56px; width: 66px; height: 22px; visible: D130.c[8].visible; tip: D130.c[8].tip; }
     WinLabel { x: 226px; y: 88px; width: 56px; height: 22px; visible: D130.c[9].visible; text: D130.c[9].text; color: D130.c[9].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 294px; y: 88px; width: 66px; height: 22px; visible: D130.c[10].visible; enabled: D130.c[10].enabled; controlled: true; minimum: D130.c[11].minimum; maximum: D130.c[11].maximum; value: D130.c[11].value; edited(v) => { DialogEvents.scroll(130, 1182, v); } }
+    WinNumUpDown { x: 294px; y: 88px; width: 66px; height: 22px; visible: D130.c[10].visible; enabled: D130.c[10].enabled; controlled: true; minimum: D130.c[11].minimum; maximum: D130.c[11].maximum; value: D130.c[11].value; edited(v) => { DialogEvents.scroll(130, 1182, v); } typed(v) => { DialogEvents.typed(130, 1182, v); } typing-dropped => { DialogEvents.typing-dropped(130, 1182); } }
     DlgTip { x: 294px; y: 88px; width: 66px; height: 22px; visible: D130.c[10].visible; tip: D130.c[10].tip; }
     WinButton { x: 12px; y: 124px; width: 122px; height: 26px; visible: D130.c[12].visible; text: D130.c[12].text; enabled: D130.c[12].enabled; clicked => { DialogEvents.command(130, 1, 0); } }
     WinButton { x: 273px; y: 124px; width: 88px; height: 26px; visible: D130.c[13].visible; text: D130.c[13].text; enabled: D130.c[13].enabled; clicked => { DialogEvents.command(130, 2, 0); } }
@@ -952,7 +956,7 @@ export component D132Body inherits Rectangle {
     width: 250px;
     height: 84px;
     WinLabel { x: 47px; y: 13px; width: 70px; height: 22px; visible: D132.c[0].visible; text: D132.c[0].text; color: D132.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 126px; y: 13px; width: 56px; height: 22px; visible: D132.c[1].visible; enabled: D132.c[1].enabled; controlled: true; minimum: D132.c[2].minimum; maximum: D132.c[2].maximum; value: D132.c[2].value; edited(v) => { DialogEvents.scroll(132, 1168, v); } }
+    WinNumUpDown { x: 126px; y: 13px; width: 56px; height: 22px; visible: D132.c[1].visible; enabled: D132.c[1].enabled; controlled: true; minimum: D132.c[2].minimum; maximum: D132.c[2].maximum; value: D132.c[2].value; edited(v) => { DialogEvents.scroll(132, 1168, v); } typed(v) => { DialogEvents.typed(132, 1168, v); } typing-dropped => { DialogEvents.typing-dropped(132, 1168); } }
     DlgTip { x: 126px; y: 13px; width: 56px; height: 22px; visible: D132.c[1].visible; tip: D132.c[1].tip; }
     WinButton { x: 12px; y: 45px; width: 96px; height: 26px; visible: D132.c[3].visible; text: D132.c[3].text; enabled: D132.c[3].enabled; clicked => { DialogEvents.command(132, 1, 0); } }
     WinButton { x: 150px; y: 45px; width: 88px; height: 26px; visible: D132.c[4].visible; text: D132.c[4].text; enabled: D132.c[4].enabled; clicked => { DialogEvents.command(132, 2, 0); } }
@@ -994,7 +998,7 @@ export component D133Body inherits Rectangle {
     DlgTip { x: 93px; y: 39px; width: 166px; height: 22px; visible: D133.c[5].visible; tip: D133.c[5].tip; }
     WinLabel { x: 273px; y: 43px; width: 24px; height: 15px; visible: D133.c[6].visible; text: D133.c[6].text; color: D133.c[6].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 12px; y: 69px; width: 122px; height: 22px; visible: D133.c[7].visible; text: D133.c[7].text; color: D133.c[7].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 145px; y: 69px; width: 70px; height: 22px; visible: D133.c[8].visible; enabled: D133.c[8].enabled; controlled: true; minimum: D133.c[9].minimum; maximum: D133.c[9].maximum; value: D133.c[9].value; edited(v) => { DialogEvents.scroll(133, 1173, v); } }
+    WinNumUpDown { x: 145px; y: 69px; width: 70px; height: 22px; visible: D133.c[8].visible; enabled: D133.c[8].enabled; controlled: true; minimum: D133.c[9].minimum; maximum: D133.c[9].maximum; value: D133.c[9].value; edited(v) => { DialogEvents.scroll(133, 1173, v); } typed(v) => { DialogEvents.typed(133, 1173, v); } typing-dropped => { DialogEvents.typing-dropped(133, 1173); } }
     DlgTip { x: 145px; y: 69px; width: 70px; height: 22px; visible: D133.c[8].visible; tip: D133.c[8].tip; }
     WinCheckBox { x: 12px; y: 101px; width: 201px; height: 19px; visible: D133.c[10].visible; text: D133.c[10].text; enabled: D133.c[10].enabled; checked: D133.c[10].checked; toggled => { DialogEvents.command(133, 1174, 0); } }
     DlgTip { x: 12px; y: 101px; width: 201px; height: 19px; visible: D133.c[10].visible; tip: D133.c[10].tip; }
@@ -1097,10 +1101,10 @@ export component D136Body inherits Rectangle {
     width: 285px;
     height: 167px;
     WinLabel { x: 12px; y: 13px; width: 156px; height: 22px; visible: D136.c[0].visible; text: D136.c[0].text; color: D136.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 173px; y: 13px; width: 84px; height: 22px; visible: D136.c[1].visible; enabled: D136.c[1].enabled; controlled: true; minimum: D136.c[2].minimum; maximum: D136.c[2].maximum; value: D136.c[2].value; edited(v) => { DialogEvents.scroll(136, 1187, v); } }
+    WinNumUpDown { x: 173px; y: 13px; width: 84px; height: 22px; visible: D136.c[1].visible; enabled: D136.c[1].enabled; controlled: true; minimum: D136.c[2].minimum; maximum: D136.c[2].maximum; value: D136.c[2].value; edited(v) => { DialogEvents.scroll(136, 1187, v); } typed(v) => { DialogEvents.typed(136, 1187, v); } typing-dropped => { DialogEvents.typing-dropped(136, 1187); } }
     DlgTip { x: 173px; y: 13px; width: 84px; height: 22px; visible: D136.c[1].visible; tip: D136.c[1].tip; }
     WinLabel { x: 12px; y: 43px; width: 256px; height: 15px; visible: D136.c[3].visible; text: D136.c[3].text; color: D136.c[3].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 173px; y: 64px; width: 84px; height: 22px; visible: D136.c[4].visible; enabled: D136.c[4].enabled; controlled: true; minimum: D136.c[5].minimum; maximum: D136.c[5].maximum; value: D136.c[5].value; edited(v) => { DialogEvents.scroll(136, 1192, v); } }
+    WinNumUpDown { x: 173px; y: 64px; width: 84px; height: 22px; visible: D136.c[4].visible; enabled: D136.c[4].enabled; controlled: true; minimum: D136.c[5].minimum; maximum: D136.c[5].maximum; value: D136.c[5].value; edited(v) => { DialogEvents.scroll(136, 1192, v); } typed(v) => { DialogEvents.typed(136, 1192, v); } typing-dropped => { DialogEvents.typing-dropped(136, 1192); } }
     DlgTip { x: 173px; y: 64px; width: 84px; height: 22px; visible: D136.c[4].visible; tip: D136.c[4].tip; }
     WinCheckBox { x: 12px; y: 96px; width: 194px; height: 19px; visible: D136.c[6].visible; text: D136.c[6].text; enabled: D136.c[6].enabled; checked: D136.c[6].checked; toggled => { DialogEvents.command(136, 1217, 0); } }
     DlgTip { x: 12px; y: 96px; width: 194px; height: 19px; visible: D136.c[6].visible; tip: D136.c[6].tip; }
@@ -1378,13 +1382,13 @@ export component D141Body inherits Rectangle {
     WinLabel { x: 12px; y: 15px; width: 88px; height: 24px; visible: D141.c[0].visible; text: D141.c[0].text; color: D141.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTrackBar { x: 108px; y: 15px; width: 282px; height: 26px; visible: D141.c[1].visible; enabled: D141.c[1].enabled; minimum: D141.c[1].minimum; maximum: D141.c[1].maximum; value: D141.c[1].value; changed-value(v) => { DialogEvents.scroll(141, 1237, v); } }
     DlgTip { x: 108px; y: 15px; width: 282px; height: 26px; visible: D141.c[1].visible; tip: D141.c[1].tip; }
-    WinNumUpDown { x: 394px; y: 15px; width: 54px; height: 24px; visible: D141.c[2].visible; enabled: D141.c[2].enabled; controlled: true; minimum: D141.c[3].minimum; maximum: D141.c[3].maximum; value: D141.c[3].value; edited(v) => { DialogEvents.scroll(141, 1342, v); } }
+    WinNumUpDown { x: 394px; y: 15px; width: 54px; height: 24px; visible: D141.c[2].visible; enabled: D141.c[2].enabled; controlled: true; minimum: D141.c[3].minimum; maximum: D141.c[3].maximum; value: D141.c[3].value; edited(v) => { DialogEvents.scroll(141, 1342, v); } typed(v) => { DialogEvents.typed(141, 1342, v); } typing-dropped => { DialogEvents.typing-dropped(141, 1342); } }
     WinLabel { x: 12px; y: 47px; width: 65px; height: 24px; visible: D141.c[4].visible; text: D141.c[4].text; color: D141.c[4].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 86px; y: 47px; width: 54px; height: 24px; visible: D141.c[5].visible; enabled: D141.c[5].enabled; controlled: true; minimum: D141.c[6].minimum; maximum: D141.c[6].maximum; value: D141.c[6].value; edited(v) => { DialogEvents.scroll(141, 1344, v); } }
+    WinNumUpDown { x: 86px; y: 47px; width: 54px; height: 24px; visible: D141.c[5].visible; enabled: D141.c[5].enabled; controlled: true; minimum: D141.c[6].minimum; maximum: D141.c[6].maximum; value: D141.c[6].value; edited(v) => { DialogEvents.scroll(141, 1344, v); } typed(v) => { DialogEvents.typed(141, 1344, v); } typing-dropped => { DialogEvents.typing-dropped(141, 1344); } }
     WinLabel { x: 149px; y: 47px; width: 66px; height: 24px; visible: D141.c[7].visible; text: D141.c[7].text; color: D141.c[7].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinTrackBar { x: 219px; y: 45px; width: 172px; height: 28px; visible: D141.c[8].visible; enabled: D141.c[8].enabled; minimum: D141.c[8].minimum; maximum: D141.c[8].maximum; value: D141.c[8].value; changed-value(v) => { DialogEvents.scroll(141, 1239, v); } }
     DlgTip { x: 219px; y: 45px; width: 172px; height: 28px; visible: D141.c[8].visible; tip: D141.c[8].tip; }
-    WinNumUpDown { x: 394px; y: 47px; width: 54px; height: 24px; visible: D141.c[9].visible; enabled: D141.c[9].enabled; controlled: true; minimum: D141.c[10].minimum; maximum: D141.c[10].maximum; value: D141.c[10].value; edited(v) => { DialogEvents.scroll(141, 1349, v); } }
+    WinNumUpDown { x: 394px; y: 47px; width: 54px; height: 24px; visible: D141.c[9].visible; enabled: D141.c[9].enabled; controlled: true; minimum: D141.c[10].minimum; maximum: D141.c[10].maximum; value: D141.c[10].value; edited(v) => { DialogEvents.scroll(141, 1349, v); } typed(v) => { DialogEvents.typed(141, 1349, v); } typing-dropped => { DialogEvents.typing-dropped(141, 1349); } }
     WinLabel { x: 12px; y: 82px; width: 37px; height: 15px; visible: D141.c[11].visible; text: D141.c[11].text; color: D141.c[11].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinRadioButton { x: 54px; y: 82px; width: 54px; height: 19px; visible: D141.c[12].visible; text: D141.c[12].text; enabled: D141.c[12].enabled; checked: D141.c[12].checked; clicked => { DialogEvents.command(141, 1235, 0); } }
     DlgTip { x: 54px; y: 82px; width: 54px; height: 19px; visible: D141.c[12].visible; tip: D141.c[12].tip; }
@@ -1447,12 +1451,12 @@ component D142Part1 inherits Rectangle {
     width: 616px;
     height: 362px;
     WinLabel { x: 12px; y: 180px; width: 38px; height: 15px; visible: D142.c[12].visible; text: D142.c[12].text; color: D142.c[12].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 51px; y: 176px; width: 51px; height: 24px; visible: D142.c[13].visible; enabled: D142.c[13].enabled; controlled: true; minimum: D142.c[14].minimum; maximum: D142.c[14].maximum; value: D142.c[14].value; edited(v) => { DialogEvents.scroll(142, 1249, v); } }
+    WinNumUpDown { x: 51px; y: 176px; width: 51px; height: 24px; visible: D142.c[13].visible; enabled: D142.c[13].enabled; controlled: true; minimum: D142.c[14].minimum; maximum: D142.c[14].maximum; value: D142.c[14].value; edited(v) => { DialogEvents.scroll(142, 1249, v); } typed(v) => { DialogEvents.typed(142, 1249, v); } typing-dropped => { DialogEvents.typing-dropped(142, 1249); } }
     DlgTip { x: 51px; y: 176px; width: 51px; height: 24px; visible: D142.c[13].visible; tip: D142.c[13].tip; }
     WinLabel { x: 107px; y: 180px; width: 28px; height: 15px; visible: D142.c[15].visible; text: D142.c[15].text; color: D142.c[15].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     DlgTip { x: 107px; y: 180px; width: 28px; height: 15px; visible: D142.c[15].visible; tip: D142.c[15].tip; }
     WinLabel { x: 142px; y: 180px; width: 44px; height: 15px; visible: D142.c[16].visible; text: D142.c[16].text; color: D142.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 187px; y: 176px; width: 51px; height: 24px; visible: D142.c[17].visible; enabled: D142.c[17].enabled; controlled: true; minimum: D142.c[18].minimum; maximum: D142.c[18].maximum; value: D142.c[18].value; edited(v) => { DialogEvents.scroll(142, 1264, v); } }
+    WinNumUpDown { x: 187px; y: 176px; width: 51px; height: 24px; visible: D142.c[17].visible; enabled: D142.c[17].enabled; controlled: true; minimum: D142.c[18].minimum; maximum: D142.c[18].maximum; value: D142.c[18].value; edited(v) => { DialogEvents.scroll(142, 1264, v); } typed(v) => { DialogEvents.typed(142, 1264, v); } typing-dropped => { DialogEvents.typing-dropped(142, 1264); } }
     DlgTip { x: 187px; y: 176px; width: 51px; height: 24px; visible: D142.c[17].visible; tip: D142.c[17].tip; }
     WinButton { x: 12px; y: 206px; width: 46px; height: 24px; visible: D142.c[19].visible; text: D142.c[19].text; enabled: D142.c[19].enabled; clicked => { DialogEvents.command(142, 1250, 0); } }
     DlgTip { x: 12px; y: 206px; width: 46px; height: 24px; visible: D142.c[19].visible; tip: D142.c[19].tip; }
@@ -1488,10 +1492,10 @@ component D142Part2 inherits Rectangle {
     DlgTip { x: 201px; y: 287px; width: 28px; height: 24px; visible: D142.c[32].visible; tip: D142.c[32].tip; }
     WinGroupFrame { x: 245px; y: 178px; width: 124px; height: 81px; visible: D142.c[33].visible; caption: D142.c[33].text; }
     WinLabel { x: 264px; y: 204px; width: 32px; height: 15px; visible: D142.c[34].visible; text: D142.c[34].text; color: D142.c[34].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 303px; y: 199px; width: 56px; height: 24px; visible: D142.c[35].visible; enabled: D142.c[35].enabled; controlled: true; minimum: D142.c[36].minimum; maximum: D142.c[36].maximum; value: D142.c[36].value; edited(v) => { DialogEvents.scroll(142, 1269, v); } }
+    WinNumUpDown { x: 303px; y: 199px; width: 56px; height: 24px; visible: D142.c[35].visible; enabled: D142.c[35].enabled; controlled: true; minimum: D142.c[36].minimum; maximum: D142.c[36].maximum; value: D142.c[36].value; edited(v) => { DialogEvents.scroll(142, 1269, v); } typed(v) => { DialogEvents.typed(142, 1269, v); } typing-dropped => { DialogEvents.typing-dropped(142, 1269); } }
     DlgTip { x: 303px; y: 199px; width: 56px; height: 24px; visible: D142.c[35].visible; tip: D142.c[35].tip; }
     WinLabel { x: 268px; y: 234px; width: 28px; height: 15px; visible: D142.c[37].visible; text: D142.c[37].text; color: D142.c[37].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 303px; y: 229px; width: 56px; height: 24px; visible: D142.c[38].visible; enabled: D142.c[38].enabled; controlled: true; minimum: D142.c[39].minimum; maximum: D142.c[39].maximum; value: D142.c[39].value; edited(v) => { DialogEvents.scroll(142, 1268, v); } }
+    WinNumUpDown { x: 303px; y: 229px; width: 56px; height: 24px; visible: D142.c[38].visible; enabled: D142.c[38].enabled; controlled: true; minimum: D142.c[39].minimum; maximum: D142.c[39].maximum; value: D142.c[39].value; edited(v) => { DialogEvents.scroll(142, 1268, v); } typed(v) => { DialogEvents.typed(142, 1268, v); } typing-dropped => { DialogEvents.typing-dropped(142, 1268); } }
     DlgTip { x: 303px; y: 229px; width: 56px; height: 24px; visible: D142.c[38].visible; tip: D142.c[38].tip; }
     WinGroupFrame { x: 374px; y: 176px; width: 229px; height: 146px; visible: D142.c[40].visible; caption: D142.c[40].text; }
     GlArea { x: 387px; y: 197px; width: 158px; height: 90px; visible: D142.c[41].visible; slot: 9306153; }   // SynthProgClass
@@ -1508,10 +1512,10 @@ component D142Part3 inherits Rectangle {
     WinButton { x: 551px; y: 242px; width: 42px; height: 24px; visible: D142.c[44].visible; text: D142.c[44].text; enabled: D142.c[44].enabled; clicked => { DialogEvents.command(142, 1279, 0); } }
     DlgTip { x: 551px; y: 242px; width: 42px; height: 24px; visible: D142.c[44].visible; tip: D142.c[44].tip; }
     WinLabel { x: 380px; y: 294px; width: 63px; height: 15px; visible: D142.c[45].visible; text: D142.c[45].text; color: D142.c[45].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 444px; y: 291px; width: 46px; height: 24px; visible: D142.c[46].visible; enabled: D142.c[46].enabled; controlled: true; minimum: D142.c[47].minimum; maximum: D142.c[47].maximum; value: D142.c[47].value; edited(v) => { DialogEvents.scroll(142, 1274, v); } }
+    WinNumUpDown { x: 444px; y: 291px; width: 46px; height: 24px; visible: D142.c[46].visible; enabled: D142.c[46].enabled; controlled: true; minimum: D142.c[47].minimum; maximum: D142.c[47].maximum; value: D142.c[47].value; edited(v) => { DialogEvents.scroll(142, 1274, v); } typed(v) => { DialogEvents.typed(142, 1274, v); } typing-dropped => { DialogEvents.typing-dropped(142, 1274); } }
     DlgTip { x: 444px; y: 291px; width: 46px; height: 24px; visible: D142.c[46].visible; tip: D142.c[46].tip; }
     WinLabel { x: 492px; y: 294px; width: 63px; height: 15px; visible: D142.c[48].visible; text: D142.c[48].text; color: D142.c[48].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 555px; y: 291px; width: 46px; height: 24px; visible: D142.c[49].visible; enabled: D142.c[49].enabled; controlled: true; minimum: D142.c[50].minimum; maximum: D142.c[50].maximum; value: D142.c[50].value; edited(v) => { DialogEvents.scroll(142, 1276, v); } }
+    WinNumUpDown { x: 555px; y: 291px; width: 46px; height: 24px; visible: D142.c[49].visible; enabled: D142.c[49].enabled; controlled: true; minimum: D142.c[50].minimum; maximum: D142.c[50].maximum; value: D142.c[50].value; edited(v) => { DialogEvents.scroll(142, 1276, v); } typed(v) => { DialogEvents.typed(142, 1276, v); } typing-dropped => { DialogEvents.typing-dropped(142, 1276); } }
     DlgTip { x: 555px; y: 291px; width: 46px; height: 24px; visible: D142.c[49].visible; tip: D142.c[49].tip; }
     WinButton { x: 262px; y: 322px; width: 88px; height: 26px; visible: D142.c[51].visible; text: D142.c[51].text; enabled: D142.c[51].enabled; clicked => { DialogEvents.command(142, 1, 0); } }
 }
@@ -1550,7 +1554,7 @@ export component D144Body inherits Rectangle {
     width: 210px;
     height: 84px;
     WinLabel { x: 26px; y: 13px; width: 94px; height: 24px; visible: D144.c[0].visible; text: D144.c[0].text; color: D144.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 126px; y: 13px; width: 56px; height: 24px; visible: D144.c[1].visible; enabled: D144.c[1].enabled; controlled: true; minimum: D144.c[2].minimum; maximum: D144.c[2].maximum; value: D144.c[2].value; edited(v) => { DialogEvents.scroll(144, 1283, v); } }
+    WinNumUpDown { x: 126px; y: 13px; width: 56px; height: 24px; visible: D144.c[1].visible; enabled: D144.c[1].enabled; controlled: true; minimum: D144.c[2].minimum; maximum: D144.c[2].maximum; value: D144.c[2].value; edited(v) => { DialogEvents.scroll(144, 1283, v); } typed(v) => { DialogEvents.typed(144, 1283, v); } typing-dropped => { DialogEvents.typing-dropped(144, 1283); } }
     DlgTip { x: 126px; y: 13px; width: 56px; height: 24px; visible: D144.c[1].visible; tip: D144.c[1].tip; }
     WinButton { x: 12px; y: 45px; width: 88px; height: 26px; visible: D144.c[3].visible; text: D144.c[3].text; enabled: D144.c[3].enabled; clicked => { DialogEvents.command(144, 1, 0); } }
     WinButton { x: 110px; y: 45px; width: 88px; height: 26px; visible: D144.c[4].visible; text: D144.c[4].text; enabled: D144.c[4].enabled; clicked => { DialogEvents.command(144, 2, 0); } }
@@ -1581,7 +1585,7 @@ export component D145Body inherits Rectangle {
     width: 210px;
     height: 84px;
     WinLabel { x: 42px; y: 13px; width: 61px; height: 24px; visible: D145.c[0].visible; text: D145.c[0].text; color: D145.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 108px; y: 13px; width: 56px; height: 24px; visible: D145.c[1].visible; enabled: D145.c[1].enabled; controlled: true; minimum: D145.c[2].minimum; maximum: D145.c[2].maximum; value: D145.c[2].value; edited(v) => { DialogEvents.scroll(145, 1285, v); } }
+    WinNumUpDown { x: 108px; y: 13px; width: 56px; height: 24px; visible: D145.c[1].visible; enabled: D145.c[1].enabled; controlled: true; minimum: D145.c[2].minimum; maximum: D145.c[2].maximum; value: D145.c[2].value; edited(v) => { DialogEvents.scroll(145, 1285, v); } typed(v) => { DialogEvents.typed(145, 1285, v); } typing-dropped => { DialogEvents.typing-dropped(145, 1285); } }
     DlgTip { x: 108px; y: 13px; width: 56px; height: 24px; visible: D145.c[1].visible; tip: D145.c[1].tip; }
     WinButton { x: 12px; y: 45px; width: 88px; height: 26px; visible: D145.c[3].visible; text: D145.c[3].text; enabled: D145.c[3].enabled; clicked => { DialogEvents.command(145, 1, 0); } }
     WinButton { x: 110px; y: 45px; width: 88px; height: 26px; visible: D145.c[4].visible; text: D145.c[4].text; enabled: D145.c[4].enabled; clicked => { DialogEvents.command(145, 2, 0); } }
@@ -1631,7 +1635,7 @@ component D146Part0 inherits Rectangle {
     WinComboBox { x: 434px; y: 34px; width: 117px; height: 21px; visible: D146.c[11].visible; model: D146.c[11].items; current-index: D146.c[11].index; selected(i) => { DialogEvents.select(146, 1292, i); DialogEvents.command(146, 1292, 1); } }
     DlgTip { x: 434px; y: 34px; width: 117px; height: 21px; visible: D146.c[11].visible; tip: D146.c[11].tip; }
     WinLabel { x: 368px; y: 62px; width: 65px; height: 22px; visible: D146.c[12].visible; text: D146.c[12].text; color: D146.c[12].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 434px; y: 62px; width: 74px; height: 22px; visible: D146.c[13].visible; enabled: D146.c[13].enabled; controlled: true; minimum: D146.c[14].minimum; maximum: D146.c[14].maximum; value: D146.c[14].value; edited(v) => { DialogEvents.scroll(146, 1294, v); } }
+    WinNumUpDown { x: 434px; y: 62px; width: 74px; height: 22px; visible: D146.c[13].visible; enabled: D146.c[13].enabled; controlled: true; minimum: D146.c[14].minimum; maximum: D146.c[14].maximum; value: D146.c[14].value; edited(v) => { DialogEvents.scroll(146, 1294, v); } typed(v) => { DialogEvents.typed(146, 1294, v); } typing-dropped => { DialogEvents.typing-dropped(146, 1294); } }
     DlgTip { x: 434px; y: 62px; width: 74px; height: 22px; visible: D146.c[13].visible; tip: D146.c[13].tip; }
     WinLabel { x: 513px; y: 66px; width: 24px; height: 15px; visible: D146.c[15].visible; text: D146.c[15].text; color: D146.c[15].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 360px; y: 90px; width: 72px; height: 22px; visible: D146.c[16].visible; text: D146.c[16].text; color: D146.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -1651,7 +1655,7 @@ component D146Part1 inherits Rectangle {
     WinButton { x: 553px; y: 105px; width: 21px; height: 21px; visible: D146.c[21].visible; text: D146.c[21].text; enabled: D146.c[21].enabled; clicked => { DialogEvents.command(146, 1538, 0); } }
     DlgTip { x: 553px; y: 105px; width: 21px; height: 21px; visible: D146.c[21].visible; tip: D146.c[21].tip; }
     WinLabel { x: 360px; y: 129px; width: 105px; height: 22px; visible: D146.c[22].visible; text: D146.c[22].text; color: D146.c[22].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 469px; y: 129px; width: 49px; height: 22px; visible: D146.c[23].visible; enabled: D146.c[23].enabled; controlled: true; minimum: D146.c[24].minimum; maximum: D146.c[24].maximum; value: D146.c[24].value; edited(v) => { DialogEvents.scroll(146, 1297, v); } }
+    WinNumUpDown { x: 469px; y: 129px; width: 49px; height: 22px; visible: D146.c[23].visible; enabled: D146.c[23].enabled; controlled: true; minimum: D146.c[24].minimum; maximum: D146.c[24].maximum; value: D146.c[24].value; edited(v) => { DialogEvents.scroll(146, 1297, v); } typed(v) => { DialogEvents.typed(146, 1297, v); } typing-dropped => { DialogEvents.typing-dropped(146, 1297); } }
     DlgTip { x: 469px; y: 129px; width: 49px; height: 22px; visible: D146.c[23].visible; tip: D146.c[23].tip; }
     WinLabel { x: 359px; y: 163px; width: 32px; height: 22px; visible: D146.c[25].visible; text: D146.c[25].text; color: D146.c[25].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 392px; y: 163px; width: 130px; height: 22px; visible: D146.c[26].visible; text: D146.c[26].text; color: D146.c[26].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
@@ -1680,7 +1684,7 @@ export component D146Window inherits WinDialog {
     D146Body { x: 0; y: 0; }
 }
 
-// DIALOG 147 "Record Song As Sample (.WAV)" (202 x 165 dlu)
+// DIALOG 147 "Record Song As Sample (.WAV)" (202 x 178 dlu)
 export global D147 {
     in-out property <bool> shown;
     // false: modeless (MED's CreateDialog windows), the window stays usable
@@ -1691,7 +1695,7 @@ export global D147 {
 
 component D147Part0 inherits Rectangle {
     width: 354px;
-    height: 309px;
+    height: 334px;
     WinGroupFrame { x: 12px; y: 13px; width: 329px; height: 81px; visible: D147.c[0].visible; caption: D147.c[0].text; }
     WinButton { x: 23px; y: 30px; width: 61px; height: 24px; visible: D147.c[1].visible; text: D147.c[1].text; enabled: D147.c[1].enabled; clicked => { DialogEvents.command(147, 1300, 0); } }
     DlgTip { x: 23px; y: 30px; width: 61px; height: 24px; visible: D147.c[1].visible; tip: D147.c[1].tip; }
@@ -1708,31 +1712,33 @@ component D147Part0 inherits Rectangle {
     DlgTip { x: 12px; y: 148px; width: 128px; height: 24px; visible: D147.c[7].visible; tip: D147.c[7].tip; }
     WinButton { x: 12px; y: 172px; width: 128px; height: 24px; visible: D147.c[8].visible; text: D147.c[8].text; enabled: D147.c[8].enabled; clicked => { DialogEvents.command(147, 1305, 0); } }
     DlgTip { x: 12px; y: 172px; width: 128px; height: 24px; visible: D147.c[8].visible; tip: D147.c[8].tip; }
-    WinButton { x: 12px; y: 204px; width: 128px; height: 24px; visible: D147.c[9].visible; text: D147.c[9].text; enabled: D147.c[9].enabled; clicked => { DialogEvents.command(147, 1307, 0); } }
-    DlgTip { x: 12px; y: 204px; width: 128px; height: 24px; visible: D147.c[9].visible; tip: D147.c[9].tip; }
-    WinLabel { x: 196px; y: 101px; width: 105px; height: 15px; visible: D147.c[10].visible; text: D147.c[10].text; color: D147.c[10].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinLabel { x: 156px; y: 118px; width: 186px; height: 22px; visible: D147.c[11].visible; text: D147.c[11].text; color: D147.c[11].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
-    DlgTip { x: 156px; y: 118px; width: 186px; height: 22px; visible: D147.c[11].visible; tip: D147.c[11].tip; }
-    WinLabel { x: 194px; y: 144px; width: 110px; height: 15px; visible: D147.c[12].visible; text: D147.c[12].text; color: D147.c[12].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinLabel { x: 156px; y: 161px; width: 186px; height: 22px; visible: D147.c[13].visible; text: D147.c[13].text; color: D147.c[13].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
-    DlgTip { x: 156px; y: 161px; width: 186px; height: 22px; visible: D147.c[13].visible; tip: D147.c[13].tip; }
+    WinButton { x: 12px; y: 197px; width: 128px; height: 24px; visible: D147.c[9].visible; text: D147.c[9].text; enabled: D147.c[9].enabled; clicked => { DialogEvents.command(147, 3002, 0); } }
+    DlgTip { x: 12px; y: 197px; width: 128px; height: 24px; visible: D147.c[9].visible; tip: D147.c[9].tip; }
+    WinButton { x: 12px; y: 229px; width: 128px; height: 24px; visible: D147.c[10].visible; text: D147.c[10].text; enabled: D147.c[10].enabled; clicked => { DialogEvents.command(147, 1307, 0); } }
+    DlgTip { x: 12px; y: 229px; width: 128px; height: 24px; visible: D147.c[10].visible; tip: D147.c[10].tip; }
+    WinLabel { x: 196px; y: 101px; width: 105px; height: 15px; visible: D147.c[11].visible; text: D147.c[11].text; color: D147.c[11].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
+    WinLabel { x: 156px; y: 118px; width: 186px; height: 22px; visible: D147.c[12].visible; text: D147.c[12].text; color: D147.c[12].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
+    DlgTip { x: 156px; y: 118px; width: 186px; height: 22px; visible: D147.c[12].visible; tip: D147.c[12].tip; }
+    WinLabel { x: 194px; y: 144px; width: 110px; height: 15px; visible: D147.c[13].visible; text: D147.c[13].text; color: D147.c[13].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
 }
 
 component D147Part1 inherits Rectangle {
     width: 354px;
-    height: 309px;
-    WinLabel { x: 191px; y: 188px; width: 116px; height: 15px; visible: D147.c[14].visible; text: D147.c[14].text; color: D147.c[14].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinLabel { x: 156px; y: 204px; width: 186px; height: 22px; visible: D147.c[15].visible; text: D147.c[15].text; color: D147.c[15].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
-    DlgTip { x: 156px; y: 204px; width: 186px; height: 22px; visible: D147.c[15].visible; tip: D147.c[15].tip; }
-    WinLabel { x: 12px; y: 240px; width: 219px; height: 22px; visible: D147.c[16].visible; text: D147.c[16].text; color: D147.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 236px; y: 240px; width: 63px; height: 22px; visible: D147.c[17].visible; enabled: D147.c[17].enabled; controlled: true; minimum: D147.c[18].minimum; maximum: D147.c[18].maximum; value: D147.c[18].value; edited(v) => { DialogEvents.scroll(147, 1312, v); } }
-    DlgTip { x: 236px; y: 240px; width: 63px; height: 22px; visible: D147.c[17].visible; tip: D147.c[17].tip; }
-    WinButton { x: 133px; y: 270px; width: 88px; height: 26px; visible: D147.c[19].visible; text: D147.c[19].text; enabled: D147.c[19].enabled; clicked => { DialogEvents.command(147, 1, 0); } }
+    height: 334px;
+    WinLabel { x: 156px; y: 161px; width: 186px; height: 22px; visible: D147.c[14].visible; text: D147.c[14].text; color: D147.c[14].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
+    DlgTip { x: 156px; y: 161px; width: 186px; height: 22px; visible: D147.c[14].visible; tip: D147.c[14].tip; }
+    WinLabel { x: 191px; y: 188px; width: 116px; height: 15px; visible: D147.c[15].visible; text: D147.c[15].text; color: D147.c[15].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
+    WinLabel { x: 156px; y: 204px; width: 186px; height: 22px; visible: D147.c[16].visible; text: D147.c[16].text; color: D147.c[16].enabled ? Win.text : Win.disabled-text; horizontal-alignment: center; vertical-alignment: top; wrap: word-wrap; }
+    DlgTip { x: 156px; y: 204px; width: 186px; height: 22px; visible: D147.c[16].visible; tip: D147.c[16].tip; }
+    WinLabel { x: 12px; y: 264px; width: 219px; height: 22px; visible: D147.c[17].visible; text: D147.c[17].text; color: D147.c[17].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
+    WinNumUpDown { x: 236px; y: 264px; width: 63px; height: 22px; visible: D147.c[18].visible; enabled: D147.c[18].enabled; controlled: true; minimum: D147.c[19].minimum; maximum: D147.c[19].maximum; value: D147.c[19].value; edited(v) => { DialogEvents.scroll(147, 1312, v); } typed(v) => { DialogEvents.typed(147, 1312, v); } typing-dropped => { DialogEvents.typing-dropped(147, 1312); } }
+    DlgTip { x: 236px; y: 264px; width: 63px; height: 22px; visible: D147.c[18].visible; tip: D147.c[18].tip; }
+    WinButton { x: 133px; y: 294px; width: 88px; height: 26px; visible: D147.c[20].visible; text: D147.c[20].text; enabled: D147.c[20].enabled; clicked => { DialogEvents.command(147, 1, 0); } }
 }
 
 export component D147Body inherits Rectangle {
     width: 354px;
-    height: 309px;
+    height: 334px;
     D147Part0 { x: 0; y: 0; }
     D147Part1 { x: 0; y: 0; }
 }
@@ -1741,7 +1747,7 @@ export component D147Window inherits WinDialog {
     title: D147.title;
     modal: D147.modal;
     client-width: 354px;
-    client-height: 309px;
+    client-height: 334px;
     close => { DialogEvents.command(147, 2, 0); }
     cancelled => { DialogEvents.command(147, 2, 0); }
     help => { DialogEvents.help(147); }
@@ -1775,13 +1781,13 @@ export component D148Body inherits Rectangle {
     WinCheckBox { x: 313px; y: 58px; width: 86px; height: 19px; visible: D148.c[7].visible; text: D148.c[7].text; enabled: D148.c[7].enabled; checked: D148.c[7].checked; toggled => { DialogEvents.command(148, 1324, 0); } }
     DlgTip { x: 313px; y: 58px; width: 86px; height: 19px; visible: D148.c[7].visible; tip: D148.c[7].tip; }
     WinLabel { x: 12px; y: 79px; width: 63px; height: 24px; visible: D148.c[8].visible; text: D148.c[8].text; color: D148.c[8].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 80px; y: 79px; width: 58px; height: 24px; visible: D148.c[9].visible; enabled: D148.c[9].enabled; controlled: true; minimum: D148.c[10].minimum; maximum: D148.c[10].maximum; value: D148.c[10].value; edited(v) => { DialogEvents.scroll(148, 1325, v); } }
+    WinNumUpDown { x: 80px; y: 79px; width: 58px; height: 24px; visible: D148.c[9].visible; enabled: D148.c[9].enabled; controlled: true; minimum: D148.c[10].minimum; maximum: D148.c[10].maximum; value: D148.c[10].value; edited(v) => { DialogEvents.scroll(148, 1325, v); } typed(v) => { DialogEvents.typed(148, 1325, v); } typing-dropped => { DialogEvents.typing-dropped(148, 1325); } }
     DlgTip { x: 80px; y: 79px; width: 58px; height: 24px; visible: D148.c[9].visible; tip: D148.c[9].tip; }
     WinLabel { x: 144px; y: 79px; width: 63px; height: 24px; visible: D148.c[11].visible; text: D148.c[11].text; color: D148.c[11].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 212px; y: 79px; width: 58px; height: 24px; visible: D148.c[12].visible; enabled: D148.c[12].enabled; controlled: true; minimum: D148.c[13].minimum; maximum: D148.c[13].maximum; value: D148.c[13].value; edited(v) => { DialogEvents.scroll(148, 1326, v); } }
+    WinNumUpDown { x: 212px; y: 79px; width: 58px; height: 24px; visible: D148.c[12].visible; enabled: D148.c[12].enabled; controlled: true; minimum: D148.c[13].minimum; maximum: D148.c[13].maximum; value: D148.c[13].value; edited(v) => { DialogEvents.scroll(148, 1326, v); } typed(v) => { DialogEvents.typed(148, 1326, v); } typing-dropped => { DialogEvents.typing-dropped(148, 1326); } }
     DlgTip { x: 212px; y: 79px; width: 58px; height: 24px; visible: D148.c[12].visible; tip: D148.c[12].tip; }
     WinLabel { x: 273px; y: 79px; width: 63px; height: 24px; visible: D148.c[14].visible; text: D148.c[14].text; color: D148.c[14].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 341px; y: 79px; width: 58px; height: 24px; visible: D148.c[15].visible; enabled: D148.c[15].enabled; controlled: true; minimum: D148.c[16].minimum; maximum: D148.c[16].maximum; value: D148.c[16].value; edited(v) => { DialogEvents.scroll(148, 1327, v); } }
+    WinNumUpDown { x: 341px; y: 79px; width: 58px; height: 24px; visible: D148.c[15].visible; enabled: D148.c[15].enabled; controlled: true; minimum: D148.c[16].minimum; maximum: D148.c[16].maximum; value: D148.c[16].value; edited(v) => { DialogEvents.scroll(148, 1327, v); } typed(v) => { DialogEvents.typed(148, 1327, v); } typing-dropped => { DialogEvents.typing-dropped(148, 1327); } }
     DlgTip { x: 341px; y: 79px; width: 58px; height: 24px; visible: D148.c[15].visible; tip: D148.c[15].tip; }
     WinButton { x: 161px; y: 114px; width: 88px; height: 26px; visible: D148.c[17].visible; text: D148.c[17].text; enabled: D148.c[17].enabled; clicked => { DialogEvents.command(148, 1, 0); } }
 }
@@ -1926,7 +1932,7 @@ export component D154Body inherits Rectangle {
     DlgTip { x: 12px; y: 13px; width: 212px; height: 21px; visible: D154.c[0].visible; tip: D154.c[0].tip; }
     WinLabel { x: 12px; y: 45px; width: 144px; height: 26px; visible: D154.c[1].visible; text: D154.c[1].text; color: D154.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
     DlgTip { x: 12px; y: 45px; width: 144px; height: 26px; visible: D154.c[1].visible; tip: D154.c[1].tip; }
-    WinNumUpDown { x: 163px; y: 45px; width: 61px; height: 26px; visible: D154.c[2].visible; enabled: D154.c[2].enabled; controlled: true; minimum: D154.c[3].minimum; maximum: D154.c[3].maximum; value: D154.c[3].value; edited(v) => { DialogEvents.scroll(154, 1348, v); } }
+    WinNumUpDown { x: 163px; y: 45px; width: 61px; height: 26px; visible: D154.c[2].visible; enabled: D154.c[2].enabled; controlled: true; minimum: D154.c[3].minimum; maximum: D154.c[3].maximum; value: D154.c[3].value; edited(v) => { DialogEvents.scroll(154, 1348, v); } typed(v) => { DialogEvents.typed(154, 1348, v); } typing-dropped => { DialogEvents.typing-dropped(154, 1348); } }
     DlgTip { x: 163px; y: 45px; width: 61px; height: 26px; visible: D154.c[2].visible; tip: D154.c[2].tip; }
     WinButton { x: 75px; y: 82px; width: 88px; height: 26px; visible: D154.c[4].visible; text: D154.c[4].text; enabled: D154.c[4].enabled; clicked => { DialogEvents.command(154, 1, 0); } }
 }
@@ -2104,13 +2110,13 @@ component D157Part1 inherits Rectangle {
     DlgTip { x: 289px; y: 219px; width: 122px; height: 24px; visible: D157.c[21].visible; tip: D157.c[21].tip; }
     WinGroupFrame { x: 12px; y: 291px; width: 404px; height: 84px; visible: D157.c[22].visible; caption: D157.c[22].text; }
     WinLabel { x: 23px; y: 311px; width: 140px; height: 24px; visible: D157.c[23].visible; text: D157.c[23].text; color: D157.c[23].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 163px; y: 311px; width: 60px; height: 24px; visible: D157.c[24].visible; enabled: D157.c[24].enabled; controlled: true; minimum: D157.c[25].minimum; maximum: D157.c[25].maximum; value: D157.c[25].value; edited(v) => { DialogEvents.scroll(157, 1372, v); } }
+    WinNumUpDown { x: 163px; y: 311px; width: 60px; height: 24px; visible: D157.c[24].visible; enabled: D157.c[24].enabled; controlled: true; minimum: D157.c[25].minimum; maximum: D157.c[25].maximum; value: D157.c[25].value; edited(v) => { DialogEvents.scroll(157, 1372, v); } typed(v) => { DialogEvents.typed(157, 1372, v); } typing-dropped => { DialogEvents.typing-dropped(157, 1372); } }
     DlgTip { x: 163px; y: 311px; width: 60px; height: 24px; visible: D157.c[24].visible; tip: D157.c[24].tip; }
     WinLabel { x: 93px; y: 341px; width: 70px; height: 24px; visible: D157.c[26].visible; text: D157.c[26].text; color: D157.c[26].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 163px; y: 341px; width: 60px; height: 24px; visible: D157.c[27].visible; enabled: D157.c[27].enabled; controlled: true; minimum: D157.c[28].minimum; maximum: D157.c[28].maximum; value: D157.c[28].value; edited(v) => { DialogEvents.scroll(157, 1373, v); } }
+    WinNumUpDown { x: 163px; y: 341px; width: 60px; height: 24px; visible: D157.c[27].visible; enabled: D157.c[27].enabled; controlled: true; minimum: D157.c[28].minimum; maximum: D157.c[28].maximum; value: D157.c[28].value; edited(v) => { DialogEvents.scroll(157, 1373, v); } typed(v) => { DialogEvents.typed(157, 1373, v); } typing-dropped => { DialogEvents.typing-dropped(157, 1373); } }
     DlgTip { x: 163px; y: 341px; width: 60px; height: 24px; visible: D157.c[27].visible; tip: D157.c[27].tip; }
     WinLabel { x: 247px; y: 311px; width: 96px; height: 24px; visible: D157.c[29].visible; text: D157.c[29].text; color: D157.c[29].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 346px; y: 311px; width: 60px; height: 24px; visible: D157.c[30].visible; enabled: D157.c[30].enabled; controlled: true; minimum: D157.c[31].minimum; maximum: D157.c[31].maximum; value: D157.c[31].value; edited(v) => { DialogEvents.scroll(157, 1374, v); } }
+    WinNumUpDown { x: 346px; y: 311px; width: 60px; height: 24px; visible: D157.c[30].visible; enabled: D157.c[30].enabled; controlled: true; minimum: D157.c[31].minimum; maximum: D157.c[31].maximum; value: D157.c[31].value; edited(v) => { DialogEvents.scroll(157, 1374, v); } typed(v) => { DialogEvents.typed(157, 1374, v); } typing-dropped => { DialogEvents.typing-dropped(157, 1374); } }
     DlgTip { x: 346px; y: 311px; width: 60px; height: 24px; visible: D157.c[30].visible; tip: D157.c[30].tip; }
     WinButton { x: 170px; y: 384px; width: 88px; height: 26px; visible: D157.c[32].visible; text: D157.c[32].text; enabled: D157.c[32].enabled; clicked => { DialogEvents.command(157, 1, 0); } }
 }
@@ -2148,10 +2154,10 @@ export component D160Body inherits Rectangle {
     height: 148px;
     WinGroupFrame { x: 12px; y: 13px; width: 284px; height: 88px; visible: D160.c[0].visible; caption: D160.c[0].text; }
     WinLabel { x: 23px; y: 36px; width: 186px; height: 24px; visible: D160.c[1].visible; text: D160.c[1].text; color: D160.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 215px; y: 36px; width: 65px; height: 24px; visible: D160.c[2].visible; enabled: D160.c[2].enabled; controlled: true; minimum: D160.c[3].minimum; maximum: D160.c[3].maximum; value: D160.c[3].value; edited(v) => { DialogEvents.scroll(160, 1381, v); } }
+    WinNumUpDown { x: 215px; y: 36px; width: 65px; height: 24px; visible: D160.c[2].visible; enabled: D160.c[2].enabled; controlled: true; minimum: D160.c[3].minimum; maximum: D160.c[3].maximum; value: D160.c[3].value; edited(v) => { DialogEvents.scroll(160, 1381, v); } typed(v) => { DialogEvents.typed(160, 1381, v); } typing-dropped => { DialogEvents.typing-dropped(160, 1381); } }
     DlgTip { x: 215px; y: 36px; width: 65px; height: 24px; visible: D160.c[2].visible; tip: D160.c[2].tip; }
     WinLabel { x: 23px; y: 68px; width: 186px; height: 24px; visible: D160.c[4].visible; text: D160.c[4].text; color: D160.c[4].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 215px; y: 68px; width: 65px; height: 24px; visible: D160.c[5].visible; enabled: D160.c[5].enabled; controlled: true; minimum: D160.c[6].minimum; maximum: D160.c[6].maximum; value: D160.c[6].value; edited(v) => { DialogEvents.scroll(160, 1385, v); } }
+    WinNumUpDown { x: 215px; y: 68px; width: 65px; height: 24px; visible: D160.c[5].visible; enabled: D160.c[5].enabled; controlled: true; minimum: D160.c[6].minimum; maximum: D160.c[6].maximum; value: D160.c[6].value; edited(v) => { DialogEvents.scroll(160, 1385, v); } typed(v) => { DialogEvents.typed(160, 1385, v); } typing-dropped => { DialogEvents.typing-dropped(160, 1385); } }
     DlgTip { x: 215px; y: 68px; width: 65px; height: 24px; visible: D160.c[5].visible; tip: D160.c[5].tip; }
     WinButton { x: 12px; y: 109px; width: 122px; height: 26px; visible: D160.c[7].visible; text: D160.c[7].text; enabled: D160.c[7].enabled; clicked => { DialogEvents.command(160, 1387, 0); } }
     DlgTip { x: 12px; y: 109px; width: 122px; height: 26px; visible: D160.c[7].visible; tip: D160.c[7].tip; }
@@ -2288,7 +2294,7 @@ export component D168Body inherits Rectangle {
     height: 146px;
     WinButton { x: 12px; y: 107px; width: 105px; height: 26px; visible: D168.c[0].visible; text: D168.c[0].text; enabled: D168.c[0].enabled; clicked => { DialogEvents.command(168, 1, 0); } }
     WinButton { x: 158px; y: 107px; width: 88px; height: 26px; visible: D168.c[1].visible; text: D168.c[1].text; enabled: D168.c[1].enabled; clicked => { DialogEvents.command(168, 2, 0); } }
-    WinNumUpDown { x: 140px; y: 13px; width: 66px; height: 22px; visible: D168.c[2].visible; enabled: D168.c[2].enabled; controlled: true; minimum: D168.c[3].minimum; maximum: D168.c[3].maximum; value: D168.c[3].value; edited(v) => { DialogEvents.scroll(168, 1407, v); } }
+    WinNumUpDown { x: 140px; y: 13px; width: 66px; height: 22px; visible: D168.c[2].visible; enabled: D168.c[2].enabled; controlled: true; minimum: D168.c[3].minimum; maximum: D168.c[3].maximum; value: D168.c[3].value; edited(v) => { DialogEvents.scroll(168, 1407, v); } typed(v) => { DialogEvents.typed(168, 1407, v); } typing-dropped => { DialogEvents.typing-dropped(168, 1407); } }
     DlgTip { x: 140px; y: 13px; width: 66px; height: 22px; visible: D168.c[2].visible; tip: D168.c[2].tip; }
     WinLabel { x: 52px; y: 13px; width: 80px; height: 22px; visible: D168.c[4].visible; text: D168.c[4].text; color: D168.c[4].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     WinLabel { x: 70px; y: 45px; width: 63px; height: 22px; visible: D168.c[5].visible; text: D168.c[5].text; color: D168.c[5].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
@@ -2368,7 +2374,7 @@ export component D170Body inherits Rectangle {
     WinButton { x: 236px; y: 66px; width: 58px; height: 26px; visible: D170.c[11].visible; text: D170.c[11].text; enabled: D170.c[11].enabled; clicked => { DialogEvents.command(170, 1416, 0); } }
     WinButton { x: 310px; y: 66px; width: 58px; height: 26px; visible: D170.c[12].visible; text: D170.c[12].text; enabled: D170.c[12].enabled; clicked => { DialogEvents.command(170, 1420, 0); } }
     WinLabel { x: 248px; y: 98px; width: 103px; height: 15px; visible: D170.c[13].visible; text: D170.c[13].text; color: D170.c[13].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 259px; y: 116px; width: 75px; height: 26px; visible: D170.c[14].visible; enabled: D170.c[14].enabled; controlled: true; minimum: D170.c[15].minimum; maximum: D170.c[15].maximum; value: D170.c[15].value; edited(v) => { DialogEvents.scroll(170, 1422, v); } }
+    WinNumUpDown { x: 259px; y: 116px; width: 75px; height: 26px; visible: D170.c[14].visible; enabled: D170.c[14].enabled; controlled: true; minimum: D170.c[15].minimum; maximum: D170.c[15].maximum; value: D170.c[15].value; edited(v) => { DialogEvents.scroll(170, 1422, v); } typed(v) => { DialogEvents.typed(170, 1422, v); } typing-dropped => { DialogEvents.typing-dropped(170, 1422); } }
     WinButton { x: 147px; y: 150px; width: 88px; height: 26px; visible: D170.c[16].visible; text: D170.c[16].text; enabled: D170.c[16].enabled; clicked => { DialogEvents.command(170, 1, 0); } }
 }
 
@@ -2467,7 +2473,7 @@ component D173Part0 inherits Rectangle {
     width: 502px;
     height: 221px;
     WinLabel { x: 12px; y: 15px; width: 40px; height: 15px; visible: D173.c[0].visible; text: D173.c[0].text; color: D173.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 56px; y: 11px; width: 60px; height: 24px; visible: D173.c[1].visible; enabled: D173.c[1].enabled; controlled: true; minimum: D173.c[2].minimum; maximum: D173.c[2].maximum; value: D173.c[2].value; edited(v) => { DialogEvents.scroll(173, 1459, v); } }
+    WinNumUpDown { x: 56px; y: 11px; width: 60px; height: 24px; visible: D173.c[1].visible; enabled: D173.c[1].enabled; controlled: true; minimum: D173.c[2].minimum; maximum: D173.c[2].maximum; value: D173.c[2].value; edited(v) => { DialogEvents.scroll(173, 1459, v); } typed(v) => { DialogEvents.typed(173, 1459, v); } typing-dropped => { DialogEvents.typing-dropped(173, 1459); } }
     DlgTip { x: 56px; y: 11px; width: 60px; height: 24px; visible: D173.c[1].visible; tip: D173.c[1].tip; }
     WinLabel { x: 122px; y: 15px; width: 46px; height: 15px; visible: D173.c[3].visible; text: D173.c[3].text; color: D173.c[3].enabled ? Win.text : Win.disabled-text; horizontal-alignment: left; vertical-alignment: top; wrap: word-wrap; }
     DlgTip { x: 122px; y: 15px; width: 46px; height: 15px; visible: D173.c[3].visible; tip: D173.c[3].tip; }
@@ -2538,7 +2544,7 @@ export component D177Body inherits Rectangle {
     width: 280px;
     height: 88px;
     WinLabel { x: 30px; y: 13px; width: 131px; height: 22px; visible: D177.c[0].visible; text: D177.c[0].text; color: D177.c[0].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 166px; y: 13px; width: 61px; height: 22px; visible: D177.c[1].visible; enabled: D177.c[1].enabled; controlled: true; minimum: D177.c[2].minimum; maximum: D177.c[2].maximum; value: D177.c[2].value; edited(v) => { DialogEvents.scroll(177, 1474, v); } }
+    WinNumUpDown { x: 166px; y: 13px; width: 61px; height: 22px; visible: D177.c[1].visible; enabled: D177.c[1].enabled; controlled: true; minimum: D177.c[2].minimum; maximum: D177.c[2].maximum; value: D177.c[2].value; edited(v) => { DialogEvents.scroll(177, 1474, v); } typed(v) => { DialogEvents.typed(177, 1474, v); } typing-dropped => { DialogEvents.typing-dropped(177, 1474); } }
     DlgTip { x: 166px; y: 13px; width: 61px; height: 22px; visible: D177.c[1].visible; tip: D177.c[1].tip; }
     WinButton { x: 12px; y: 49px; width: 88px; height: 26px; visible: D177.c[3].visible; text: D177.c[3].text; enabled: D177.c[3].enabled; clicked => { DialogEvents.command(177, 1527, 0); } }
     WinButton { x: 180px; y: 49px; width: 88px; height: 26px; visible: D177.c[4].visible; text: D177.c[4].text; enabled: D177.c[4].enabled; clicked => { DialogEvents.command(177, 1529, 0); } }
@@ -2569,28 +2575,28 @@ component D178Part0 inherits Rectangle {
     height: 221px;
     WinGroupFrame { x: 12px; y: 13px; width: 178px; height: 139px; visible: D178.c[0].visible; caption: D178.c[0].text; }
     WinLabel { x: 24px; y: 32px; width: 84px; height: 22px; visible: D178.c[1].visible; text: D178.c[1].text; color: D178.c[1].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 112px; y: 32px; width: 68px; height: 22px; visible: D178.c[2].visible; enabled: D178.c[2].enabled; controlled: true; minimum: D178.c[3].minimum; maximum: D178.c[3].maximum; value: D178.c[3].value; edited(v) => { DialogEvents.scroll(178, 1476, v); } }
+    WinNumUpDown { x: 112px; y: 32px; width: 68px; height: 22px; visible: D178.c[2].visible; enabled: D178.c[2].enabled; controlled: true; minimum: D178.c[3].minimum; maximum: D178.c[3].maximum; value: D178.c[3].value; edited(v) => { DialogEvents.scroll(178, 1476, v); } typed(v) => { DialogEvents.typed(178, 1476, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1476); } }
     DlgTip { x: 112px; y: 32px; width: 68px; height: 22px; visible: D178.c[2].visible; tip: D178.c[2].tip; }
     WinLabel { x: 24px; y: 60px; width: 84px; height: 22px; visible: D178.c[4].visible; text: D178.c[4].text; color: D178.c[4].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 112px; y: 60px; width: 68px; height: 22px; visible: D178.c[5].visible; enabled: D178.c[5].enabled; controlled: true; minimum: D178.c[6].minimum; maximum: D178.c[6].maximum; value: D178.c[6].value; edited(v) => { DialogEvents.scroll(178, 1478, v); } }
+    WinNumUpDown { x: 112px; y: 60px; width: 68px; height: 22px; visible: D178.c[5].visible; enabled: D178.c[5].enabled; controlled: true; minimum: D178.c[6].minimum; maximum: D178.c[6].maximum; value: D178.c[6].value; edited(v) => { DialogEvents.scroll(178, 1478, v); } typed(v) => { DialogEvents.typed(178, 1478, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1478); } }
     DlgTip { x: 112px; y: 60px; width: 68px; height: 22px; visible: D178.c[5].visible; tip: D178.c[5].tip; }
     WinLabel { x: 24px; y: 88px; width: 84px; height: 22px; visible: D178.c[7].visible; text: D178.c[7].text; color: D178.c[7].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 112px; y: 88px; width: 68px; height: 22px; visible: D178.c[8].visible; enabled: D178.c[8].enabled; controlled: true; minimum: D178.c[9].minimum; maximum: D178.c[9].maximum; value: D178.c[9].value; edited(v) => { DialogEvents.scroll(178, 1480, v); } }
+    WinNumUpDown { x: 112px; y: 88px; width: 68px; height: 22px; visible: D178.c[8].visible; enabled: D178.c[8].enabled; controlled: true; minimum: D178.c[9].minimum; maximum: D178.c[9].maximum; value: D178.c[9].value; edited(v) => { DialogEvents.scroll(178, 1480, v); } typed(v) => { DialogEvents.typed(178, 1480, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1480); } }
     DlgTip { x: 112px; y: 88px; width: 68px; height: 22px; visible: D178.c[8].visible; tip: D178.c[8].tip; }
     WinLabel { x: 24px; y: 114px; width: 84px; height: 22px; visible: D178.c[10].visible; text: D178.c[10].text; color: D178.c[10].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 112px; y: 114px; width: 68px; height: 22px; visible: D178.c[11].visible; enabled: D178.c[11].enabled; controlled: true; minimum: D178.c[12].minimum; maximum: D178.c[12].maximum; value: D178.c[12].value; edited(v) => { DialogEvents.scroll(178, 1503, v); } }
+    WinNumUpDown { x: 112px; y: 114px; width: 68px; height: 22px; visible: D178.c[11].visible; enabled: D178.c[11].enabled; controlled: true; minimum: D178.c[12].minimum; maximum: D178.c[12].maximum; value: D178.c[12].value; edited(v) => { DialogEvents.scroll(178, 1503, v); } typed(v) => { DialogEvents.typed(178, 1503, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1503); } }
     DlgTip { x: 112px; y: 114px; width: 68px; height: 22px; visible: D178.c[11].visible; tip: D178.c[11].tip; }
     WinCheckBox { x: 12px; y: 156px; width: 180px; height: 19px; visible: D178.c[13].visible; text: D178.c[13].text; enabled: D178.c[13].enabled; checked: D178.c[13].checked; toggled => { DialogEvents.command(178, 1444, 0); } }
     DlgTip { x: 12px; y: 156px; width: 180px; height: 19px; visible: D178.c[13].visible; tip: D178.c[13].tip; }
     WinGroupFrame { x: 200px; y: 13px; width: 322px; height: 161px; visible: D178.c[14].visible; caption: D178.c[14].text; }
     WinLabel { x: 206px; y: 32px; width: 77px; height: 22px; visible: D178.c[15].visible; text: D178.c[15].text; color: D178.c[15].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 287px; y: 32px; width: 68px; height: 22px; visible: D178.c[16].visible; enabled: D178.c[16].enabled; controlled: true; minimum: D178.c[17].minimum; maximum: D178.c[17].maximum; value: D178.c[17].value; edited(v) => { DialogEvents.scroll(178, 1482, v); } }
+    WinNumUpDown { x: 287px; y: 32px; width: 68px; height: 22px; visible: D178.c[16].visible; enabled: D178.c[16].enabled; controlled: true; minimum: D178.c[17].minimum; maximum: D178.c[17].maximum; value: D178.c[17].value; edited(v) => { DialogEvents.scroll(178, 1482, v); } typed(v) => { DialogEvents.typed(178, 1482, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1482); } }
     DlgTip { x: 287px; y: 32px; width: 68px; height: 22px; visible: D178.c[16].visible; tip: D178.c[16].tip; }
     WinLabel { x: 206px; y: 60px; width: 77px; height: 22px; visible: D178.c[18].visible; text: D178.c[18].text; color: D178.c[18].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 287px; y: 60px; width: 68px; height: 22px; visible: D178.c[19].visible; enabled: D178.c[19].enabled; controlled: true; minimum: D178.c[20].minimum; maximum: D178.c[20].maximum; value: D178.c[20].value; edited(v) => { DialogEvents.scroll(178, 1486, v); } }
+    WinNumUpDown { x: 287px; y: 60px; width: 68px; height: 22px; visible: D178.c[19].visible; enabled: D178.c[19].enabled; controlled: true; minimum: D178.c[20].minimum; maximum: D178.c[20].maximum; value: D178.c[20].value; edited(v) => { DialogEvents.scroll(178, 1486, v); } typed(v) => { DialogEvents.typed(178, 1486, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1486); } }
     DlgTip { x: 287px; y: 60px; width: 68px; height: 22px; visible: D178.c[19].visible; tip: D178.c[19].tip; }
     WinLabel { x: 205px; y: 88px; width: 77px; height: 22px; visible: D178.c[21].visible; text: D178.c[21].text; color: D178.c[21].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 285px; y: 88px; width: 68px; height: 22px; visible: D178.c[22].visible; enabled: D178.c[22].enabled; controlled: true; minimum: D178.c[23].minimum; maximum: D178.c[23].maximum; value: D178.c[23].value; edited(v) => { DialogEvents.scroll(178, 1488, v); } }
+    WinNumUpDown { x: 285px; y: 88px; width: 68px; height: 22px; visible: D178.c[22].visible; enabled: D178.c[22].enabled; controlled: true; minimum: D178.c[23].minimum; maximum: D178.c[23].maximum; value: D178.c[23].value; edited(v) => { DialogEvents.scroll(178, 1488, v); } typed(v) => { DialogEvents.typed(178, 1488, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1488); } }
 }
 
 component D178Part1 inherits Rectangle {
@@ -2598,22 +2604,22 @@ component D178Part1 inherits Rectangle {
     height: 221px;
     DlgTip { x: 285px; y: 88px; width: 68px; height: 22px; visible: D178.c[22].visible; tip: D178.c[22].tip; }
     WinLabel { x: 205px; y: 116px; width: 77px; height: 22px; visible: D178.c[24].visible; text: D178.c[24].text; color: D178.c[24].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 285px; y: 116px; width: 68px; height: 22px; visible: D178.c[25].visible; enabled: D178.c[25].enabled; controlled: true; minimum: D178.c[26].minimum; maximum: D178.c[26].maximum; value: D178.c[26].value; edited(v) => { DialogEvents.scroll(178, 1499, v); } }
+    WinNumUpDown { x: 285px; y: 116px; width: 68px; height: 22px; visible: D178.c[25].visible; enabled: D178.c[25].enabled; controlled: true; minimum: D178.c[26].minimum; maximum: D178.c[26].maximum; value: D178.c[26].value; edited(v) => { DialogEvents.scroll(178, 1499, v); } typed(v) => { DialogEvents.typed(178, 1499, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1499); } }
     DlgTip { x: 285px; y: 116px; width: 68px; height: 22px; visible: D178.c[25].visible; tip: D178.c[25].tip; }
     WinLabel { x: 205px; y: 142px; width: 77px; height: 22px; visible: D178.c[27].visible; text: D178.c[27].text; color: D178.c[27].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 285px; y: 142px; width: 68px; height: 22px; visible: D178.c[28].visible; enabled: D178.c[28].enabled; controlled: true; minimum: D178.c[29].minimum; maximum: D178.c[29].maximum; value: D178.c[29].value; edited(v) => { DialogEvents.scroll(178, 1505, v); } }
+    WinNumUpDown { x: 285px; y: 142px; width: 68px; height: 22px; visible: D178.c[28].visible; enabled: D178.c[28].enabled; controlled: true; minimum: D178.c[29].minimum; maximum: D178.c[29].maximum; value: D178.c[29].value; edited(v) => { DialogEvents.scroll(178, 1505, v); } typed(v) => { DialogEvents.typed(178, 1505, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1505); } }
     DlgTip { x: 285px; y: 142px; width: 68px; height: 22px; visible: D178.c[28].visible; tip: D178.c[28].tip; }
     WinLabel { x: 366px; y: 32px; width: 77px; height: 22px; visible: D178.c[30].visible; text: D178.c[30].text; color: D178.c[30].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 446px; y: 32px; width: 68px; height: 22px; visible: D178.c[31].visible; enabled: D178.c[31].enabled; controlled: true; minimum: D178.c[32].minimum; maximum: D178.c[32].maximum; value: D178.c[32].value; edited(v) => { DialogEvents.scroll(178, 1491, v); } }
+    WinNumUpDown { x: 446px; y: 32px; width: 68px; height: 22px; visible: D178.c[31].visible; enabled: D178.c[31].enabled; controlled: true; minimum: D178.c[32].minimum; maximum: D178.c[32].maximum; value: D178.c[32].value; edited(v) => { DialogEvents.scroll(178, 1491, v); } typed(v) => { DialogEvents.typed(178, 1491, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1491); } }
     DlgTip { x: 446px; y: 32px; width: 68px; height: 22px; visible: D178.c[31].visible; tip: D178.c[31].tip; }
     WinLabel { x: 366px; y: 60px; width: 77px; height: 22px; visible: D178.c[33].visible; text: D178.c[33].text; color: D178.c[33].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 446px; y: 60px; width: 68px; height: 22px; visible: D178.c[34].visible; enabled: D178.c[34].enabled; controlled: true; minimum: D178.c[35].minimum; maximum: D178.c[35].maximum; value: D178.c[35].value; edited(v) => { DialogEvents.scroll(178, 1494, v); } }
+    WinNumUpDown { x: 446px; y: 60px; width: 68px; height: 22px; visible: D178.c[34].visible; enabled: D178.c[34].enabled; controlled: true; minimum: D178.c[35].minimum; maximum: D178.c[35].maximum; value: D178.c[35].value; edited(v) => { DialogEvents.scroll(178, 1494, v); } typed(v) => { DialogEvents.typed(178, 1494, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1494); } }
     DlgTip { x: 446px; y: 60px; width: 68px; height: 22px; visible: D178.c[34].visible; tip: D178.c[34].tip; }
     WinLabel { x: 366px; y: 88px; width: 77px; height: 22px; visible: D178.c[36].visible; text: D178.c[36].text; color: D178.c[36].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 446px; y: 88px; width: 68px; height: 22px; visible: D178.c[37].visible; enabled: D178.c[37].enabled; controlled: true; minimum: D178.c[38].minimum; maximum: D178.c[38].maximum; value: D178.c[38].value; edited(v) => { DialogEvents.scroll(178, 1496, v); } }
+    WinNumUpDown { x: 446px; y: 88px; width: 68px; height: 22px; visible: D178.c[37].visible; enabled: D178.c[37].enabled; controlled: true; minimum: D178.c[38].minimum; maximum: D178.c[38].maximum; value: D178.c[38].value; edited(v) => { DialogEvents.scroll(178, 1496, v); } typed(v) => { DialogEvents.typed(178, 1496, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1496); } }
     DlgTip { x: 446px; y: 88px; width: 68px; height: 22px; visible: D178.c[37].visible; tip: D178.c[37].tip; }
     WinLabel { x: 360px; y: 116px; width: 82px; height: 22px; visible: D178.c[39].visible; text: D178.c[39].text; color: D178.c[39].enabled ? Win.text : Win.disabled-text; horizontal-alignment: right; vertical-alignment: top; wrap: word-wrap; }
-    WinNumUpDown { x: 446px; y: 116px; width: 68px; height: 22px; visible: D178.c[40].visible; enabled: D178.c[40].enabled; controlled: true; minimum: D178.c[41].minimum; maximum: D178.c[41].maximum; value: D178.c[41].value; edited(v) => { DialogEvents.scroll(178, 1501, v); } }
+    WinNumUpDown { x: 446px; y: 116px; width: 68px; height: 22px; visible: D178.c[40].visible; enabled: D178.c[40].enabled; controlled: true; minimum: D178.c[41].minimum; maximum: D178.c[41].maximum; value: D178.c[41].value; edited(v) => { DialogEvents.scroll(178, 1501, v); } typed(v) => { DialogEvents.typed(178, 1501, v); } typing-dropped => { DialogEvents.typing-dropped(178, 1501); } }
     DlgTip { x: 446px; y: 116px; width: 68px; height: 22px; visible: D178.c[40].visible; tip: D178.c[40].tip; }
     WinButton { x: 222px; y: 182px; width: 88px; height: 26px; visible: D178.c[42].visible; text: D178.c[42].text; enabled: D178.c[42].enabled; clicked => { DialogEvents.command(178, 1, 0); } }
 }
