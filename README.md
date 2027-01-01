@@ -102,4 +102,8 @@ versions by Andrew Philpotts, James Killian, Ray Burt-Frost and George
 Yohng; RBF Software. The full credits are in the program (Help > Credits &
 Thanks).
 
-Third-party components and licences: THIRD-PARTY.md.
+## Licence
+
+The port's source code is licensed under the GNU General Public License,
+version 3: see [LICENSE](LICENSE). Third-party components and the demo songs
+keep their own licences: see [THIRD-PARTY.md](THIRD-PARTY.md).
