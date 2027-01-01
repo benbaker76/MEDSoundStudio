@@ -1,13 +1,16 @@
 // Help > Credits & Thanks. MED opened htm\credits.chm here (cmd_helpCredits
 // 0x44A910); the port shows its text (thanks.htm, as RBF Software wrote it)
 // in the window, under the banner of MED's own credits dialog (DIALOG 205,
-// bitmap 194), with the dedication, and what the port is built with.
+// bitmap 194), with the dedication, what the port is built with, and the
+// "Made with Slint" credit that Slint's royalty-free licence asks for.
 
+import { AboutSlint } from "std-widgets.slint";
 import { Win, WinDialog, WinButton } from "win.slint";
 
 export global CreditsUi {
     in-out property <bool> shown;
     callback closed();
+    callback open-slint();
 }
 
 component Heading inherits Text {
@@ -23,6 +26,12 @@ component Line inherits Text {
     wrap: no-wrap;
 }
 
+component Notice inherits Text {
+    font-size: Win.ui-font-size;
+    color: Win.text;
+    wrap: word-wrap;
+}
+
 export component CreditsLayer inherits Rectangle {
     if CreditsUi.shown: dlg := WinDialog {
         x: 0;
@@ -31,7 +40,7 @@ export component CreditsLayer inherits Rectangle {
         height: root.height;
         title: "Credits & Thanks";
         client-width: 520px;
-        client-height: min(560px, root.height - 60px);
+        client-height: min(620px, root.height - 60px);
         close => { CreditsUi.closed(); }
         cancelled => { CreditsUi.closed(); }
         accepted => { CreditsUi.closed(); }
@@ -58,7 +67,7 @@ export component CreditsLayer inherits Rectangle {
             x: 16px;
             y: 112px;
             width: dlg.client-width - 32px;
-            height: dlg.client-height - 112px - 48px;
+            height: dlg.client-height - 112px - 112px;
             border-width: 1px;
             border-color: Win.frame;
             background: Win.window;
@@ -121,6 +130,7 @@ export component CreditsLayer inherits Rectangle {
                     Heading { text: "This port"; }
                     Line { text: "MED SoundStudio in C++ with SDL3, OpenGL and Slint,"; }
                     Line { text: "    after Vortex Tracker 3."; }
+                    Line { text: "Free software: GNU General Public License, version 3."; }
                     Line { text: "HighLife sampler engine © discoDSP (BSD licence)."; }
                     Line { text: "Amiga packed songs: ancient © Teemu Suutari (BSD-2-Clause)."; }
                     Line { text: "MP3 decoding: minimp3 by lieff (CC0). MIDI: RtMidi © Gary P. Scavone."; }
@@ -128,11 +138,36 @@ export component CreditsLayer inherits Rectangle {
                     Line { text: "Windows, audio and input: SDL3 (zlib)."; }
                     Line { text: "Icons: Tabler Icons © Paweł Kuna (MIT)."; }
                     Line { text: "Full notices: THIRD-PARTY.md."; color: Win.disabled-text; }
+                    Rectangle { height: 10px; }
+                    Heading { text: "HighLife licence"; }
+                    Notice { text: "Copyright © discoDSP. All rights reserved."; }
+                    Notice { text: "Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:"; }
+                    Notice { text: "1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer."; }
+                    Notice { text: "2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution."; }
+                    Notice { text: "3. Neither the name of copyright holders nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission."; }
+                    Notice { text: "4. All advertising materials mentioning features or use of this software must display the following acknowledgement: This product includes software developed by discoDSP http://www.discodsp.com/ and contributors."; }
+                    Notice { text: "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL COPYRIGHT HOLDERS OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."; }
                 }
             }
         }
+        // The click is ours: Slint's own goes to Platform.open-url, which
+        // the SDL platform doesn't have.
+        AboutSlint {
+            x: 4px;
+            y: dlg.client-height - 108px;
+            width: 128px;
+            height: 104px;
+        }
+        TouchArea {
+            x: 4px;
+            y: dlg.client-height - 108px;
+            width: 128px;
+            height: 104px;
+            mouse-cursor: pointer;
+            clicked => { CreditsUi.open-slint(); }
+        }
         WinButton {
-            x: (dlg.client-width - 88px) / 2;
+            x: dlg.client-width - 88px - 16px;
             y: dlg.client-height - 38px;
             width: 88px;
             height: 26px;

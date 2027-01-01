@@ -5,6 +5,7 @@
 #include "App.h"
 #include "Commands.h"
 #include "ui/Startup.h"
+#include <SDL3/SDL.h>
 
 namespace mainwin {
 
@@ -15,6 +16,7 @@ MED_UI_STARTUP(61)
         (*TheApp().ui)->global<CreditsUi>().set_shown(false);
         TheApp().dirty = true;
     });
+    g.on_open_slint([] { SDL_OpenURL("https://slint.dev/"); });
     commands::Register(40298, {[] {
         (*TheApp().ui)->global<CreditsUi>().set_shown(true);
         TheApp().dirty = true;

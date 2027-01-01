@@ -120,8 +120,9 @@ MED embeds discoDSP HighLife instruments and saves them as raw structs.
 The public source (`third_party/highlife`, the same as discoDSP's own 2023
 upload `reales/HighLife`, GPL-2.0) is the 2009 Andreas Sumerauer
 revision; MED.exe was built from the earlier release. The BSD copy is used,
-not the GPL-2.0 one: GPL-2.0-only would not combine with Slint's GPLv3
-option.
+not the GPL-2.0 one: GPL-2.0-only would not combine with the port's GPLv3.
+The BSD copy's advertising clause needs the exception in
+`LICENSE-EXCEPTION.md`, and Slint is used under its royalty-free licence.
 
 **MED's records** (`libmed/src/HighLife/HighLifeCompat.h`, with the evidence
 per field). Established from MED's save / load (0x415EB0 / 0x415F50), zone

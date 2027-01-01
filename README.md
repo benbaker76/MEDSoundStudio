@@ -105,5 +105,7 @@ Thanks).
 ## Licence
 
 The port's source code is licensed under the GNU General Public License,
-version 3: see [LICENSE](LICENSE). Third-party components and the demo songs
+version 3: see [LICENSE](LICENSE), with an additional permission to combine
+it with the HighLife sampler engine and Slint: see
+[LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md). Third-party components and the demo songs
 keep their own licences: see [THIRD-PARTY.md](THIRD-PARTY.md).
